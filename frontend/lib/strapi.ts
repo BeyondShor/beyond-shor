@@ -320,10 +320,11 @@ export async function getAbout(locale = 'de'): Promise<About | null> {
 
 export async function getImpressum(locale = 'de'): Promise<About | null> {
   try {
+    // No slider in this dynamic zone: Strapi 5.65 rejects 'blocks.files' ("Invalid key
+    // files"), and Next.js would keep serving the last cached version indefinitely.
     const res = await strapiGet<StrapiSingleResponse<About>>('impressum', {
       'populate[0]': 'blocks',
       'populate[1]': 'blocks.file',
-      'populate[2]': 'blocks.files',
       locale,
     });
     return res.data;
@@ -335,10 +336,11 @@ export async function getImpressum(locale = 'de'): Promise<About | null> {
 
 export async function getDatenschutz(locale = 'de'): Promise<About | null> {
   try {
+    // No slider in this dynamic zone: Strapi 5.65 rejects 'blocks.files' ("Invalid key
+    // files"), and Next.js would keep serving the last cached version indefinitely.
     const res = await strapiGet<StrapiSingleResponse<About>>('datenschutz', {
       'populate[0]': 'blocks',
       'populate[1]': 'blocks.file',
-      'populate[2]': 'blocks.files',
       locale,
     });
     return res.data;
