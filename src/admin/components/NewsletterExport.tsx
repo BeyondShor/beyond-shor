@@ -22,8 +22,8 @@ export function NewsletterExport() {
   async function handleExport() {
     setBusy(true);
     try {
-      const { data } = await get('/newsletter-export/subscribers');
-      const rows: Record<string, unknown>[] = data?.subscribers ?? [];
+      const { data } = await get<{ subscribers?: Record<string, unknown>[] }>('/newsletter-export/subscribers');
+      const rows = data?.subscribers ?? [];
       const csv = [COLUMNS.join(','), ...rows.map((r) => COLUMNS.map((c) => csvCell(r[c])).join(','))].join('\r\n');
       const blob = new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8' });
       const url = URL.createObjectURL(blob);
