@@ -589,6 +589,7 @@
     "pageTitle": "Cryptographic Inventory",
     "metaDescription": "Cryptography inventory of beyond-shor.eu: {count} assets across {libs} libraries, scanned with ShorSight, published as a signed CycloneDX CBOM with a risk analysis following BSI Standard 200-3.",
     "intro": "What cryptography does beyond-shor.eu use, and where? The answer comes from ShorSight, a cryptography inventory tool. It analyzes source code semantically rather than by pattern matching, backs every finding with a file and line, and assesses it twice: against classical attacks and against quantum computers. In this website it found {count} cryptographic assets across {libs} libraries.",
+    "sourceNote": "ShorSight is open source (Apache 2.0): the code is on <github>GitHub</github>, and it installs from <pypi>PyPI</pypi> with <code>pipx install \"shorsight[all]\"</code>. So every finding here can be checked with the same tool, and the tool can be pointed at your own systems.",
     "scopeNote": "What is inventoried is what does cryptographic work in this repository. The hosting provider’s TLS layer, Node’s internal hashes for package integrity and build tooling are deliberately out of scope.",
     "metaScanner": "scanner",
     "metaScanned": "scanned",

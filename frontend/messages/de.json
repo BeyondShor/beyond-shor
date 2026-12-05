@@ -589,6 +589,7 @@
     "pageTitle": "Kryptografisches Inventar",
     "metaDescription": "Kryptografie-Inventar von beyond-shor.eu: {count} Assets aus {libs} Bibliotheken, gescannt mit ShorSight, als signierte CycloneDX-CBOM mit Risikoanalyse nach BSI-Standard 200-3.",
     "intro": "Welche Kryptografie steckt in beyond-shor.eu, und an welcher Stelle? Die Antwort liefert ShorSight, ein Werkzeug zur Kryptografie-Inventarisierung. Es analysiert Quellcode semantisch statt per Mustersuche, belegt jeden Fund mit Datei und Zeile und bewertet ihn zweifach: klassisch und mit Blick auf Quantencomputer. In dieser Website hat es {count} kryptografische Assets aus {libs} Bibliotheken gefunden.",
+    "sourceNote": "ShorSight ist Open Source (Apache 2.0): Der Quellcode liegt auf <github>GitHub</github>, installieren lässt es sich über <pypi>PyPI</pypi> mit <code>pipx install \"shorsight[all]\"</code>. Damit lässt sich jeder Befund hier mit demselben Werkzeug nachprüfen und auf eigene Systeme anwenden.",
     "scopeNote": "Erfasst wird, was in diesem Repository kryptografische Arbeit leistet. Der TLS-Layer des Hosters, Node-interne Hashes zur Paketintegrität und Build-Werkzeuge sind bewusst nicht Teil des Inventars.",
     "metaScanner": "Scanner",
     "metaScanned": "gescannt",

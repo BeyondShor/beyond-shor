@@ -20,6 +20,9 @@ const SHORSIGHT_PAGE = '/shorsight/inventory.html';
 const assets = cbomData.components.filter(c => c.type === 'cryptographic-asset');
 const libs   = cbomData.components.filter(c => c.type === 'library');
 const tool   = cbomData.metadata.tools.components[0];
+const SHORSIGHT_REPO = 'https://github.com/BeyondShor/ShorSight';
+const SHORSIGHT_PYPI = 'https://pypi.org/project/shorsight/';
+const LINK = 'underline underline-offset-2 text-[var(--color-primary)] transition-opacity hover:opacity-80';
 const commit = (() => {
   const prov = cbomData.metadata.properties?.find(p => p.name === 'crypto:provenance');
   try { return prov ? (JSON.parse(prov.value) as { commit?: string }).commit : undefined; }
@@ -84,6 +87,13 @@ export default async function CbomPage({ params }: PageProps) {
               {t('intro', { count: assets.length, libs: libs.length })}
             </p>
             <p className="text-[var(--color-text-muted)] leading-relaxed">
+              {t.rich('sourceNote', {
+                github: c => <a href={SHORSIGHT_REPO} target="_blank" rel="noopener noreferrer" className={LINK}>{c}</a>,
+                pypi:   c => <a href={SHORSIGHT_PYPI} target="_blank" rel="noopener noreferrer" className={LINK}>{c}</a>,
+                code:   c => <code className="font-mono text-sm text-[var(--color-text-base)]">{c}</code>,
+              })}
+            </p>
+            <p className="text-[var(--color-text-muted)] leading-relaxed">
               <span className="hidden lg:inline">{t('embedNote')} </span>
               <span className="lg:hidden">{t('compactNote')} </span>
               {t('detailNote')}
@@ -95,7 +105,16 @@ export default async function CbomPage({ params }: PageProps) {
           <dl className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-[var(--color-text-muted)]">
             <div>
               <dt className="inline">{t('metaScanner')}: </dt>
-              <dd className="inline text-[var(--color-text-base)]">{tool?.name ?? 'shorsight'} {tool?.version}</dd>
+              <dd className="inline text-[var(--color-text-base)]">
+                <a
+                  href={tool?.version ? `${SHORSIGHT_REPO}/releases/tag/v${tool.version}` : SHORSIGHT_REPO}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={LINK}
+                >
+                  {tool?.name ?? 'shorsight'} {tool?.version}
+                </a>
+              </dd>
             </div>
             <div>
               <dt className="inline">{t('metaScanned')}: </dt>
