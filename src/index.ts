@@ -4,16 +4,20 @@ import { ISSUE_UID } from './newsletter/dispatch';
 import { SUBSCRIBER_UID } from './newsletter/subscribers';
 
 /**
- * Publishing a newsletter issue is the approval to send it, so it must stay an
- * admin action. A custom API token with create/update could otherwise publish
+ * Publishing must stay an admin action, for articles (going live) as for newsletter
+ * issues (the approval to send). A custom API token with create/update could otherwise publish
  * through the REST API: the core REST service defaults create/update to
  * `status: 'published'`, and the document service publishes inside
  * create/update without a separate publish permission. API clients (Hermes)
- * therefore have to send `?status=draft`; anything else is refused here.
+ * therefore have to send `?status=draft`; anything else is refused here. Article updates
+ * through the API (an editing token) thus only ever change the draft.
  */
+const ARTICLE_UID = 'api::article.article';
+const ADMIN_ONLY_PUBLISH = new Set<string>([ISSUE_UID, ARTICLE_UID]);
+
 function blockContentApiPublish(strapi: Core.Strapi) {
   strapi.documents.use(async (ctx: any, next: any) => {
-    if (ctx.uid !== ISSUE_UID) return next();
+    if (!ADMIN_ONLY_PUBLISH.has(ctx.uid)) return next();
     const publishing =
       ctx.action === 'publish' ||
       ((ctx.action === 'create' || ctx.action === 'update') && ctx.params?.status === 'published');
@@ -21,7 +25,7 @@ function blockContentApiPublish(strapi: Core.Strapi) {
       const req = strapi.requestContext.get() as any;
       if (req?.state?.route?.info?.type === 'content-api') {
         throw new errors.PolicyError(
-          'Newsletter issues can only be published in the Strapi admin. Create and update drafts with ?status=draft.',
+          'Articles and newsletter issues can only be published in the Strapi admin. Create and update drafts with ?status=draft.',
         );
       }
     }
