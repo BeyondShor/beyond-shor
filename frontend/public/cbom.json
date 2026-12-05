@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:72a931b1-f08a-487a-86b2-46fb157d4cc6",
+  "serialNumber": "urn:uuid:f8519ddb-74d2-4970-81da-a0fb06579c65",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-27T14:29:55.190733+00:00",
+    "timestamp": "2026-12-05T13:48:18.604241+00:00",
     "tools": {
       "components": [
         {
@@ -22,7 +22,7 @@
     "properties": [
       {
         "name": "crypto:sinkCount",
-        "value": "26"
+        "value": "30"
       },
       {
         "name": "crypto:source",
@@ -30,7 +30,7 @@
       },
       {
         "name": "crypto:provenance",
-        "value": "{\"label\": \"beyond-shor\", \"webUrl\": \"https://github.com/BeyondShor/beyond-shor\", \"host\": \"github\", \"commit\": \"52c3d81664941b7fe05eccb2d935bed73c992b6c\", \"pathPrefix\": \"\"}"
+        "value": "{\"label\": \"beyond-shor\", \"webUrl\": \"https://github.com/BeyondShor/beyond-shor\", \"host\": \"github\", \"commit\": \"c01eabebe1b50eb62069daff8cc6b26baf2ea45f\", \"pathPrefix\": \"\"}"
       },
       {
         "name": "crypto:sink",
@@ -98,19 +98,31 @@
       },
       {
         "name": "crypto:sink",
-        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 302}"
+        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/lib/newsletter.ts\", \"line\": 117}"
       },
       {
         "name": "crypto:sink",
-        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 296}"
+        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/lib/newsletter.ts\", \"line\": 37}"
       },
       {
         "name": "crypto:sink",
-        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 238}"
+        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 349}"
       },
       {
         "name": "crypto:sink",
-        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 223}"
+        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 343}"
+      },
+      {
+        "name": "crypto:sink",
+        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 285}"
+      },
+      {
+        "name": "crypto:sink",
+        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 270}"
+      },
+      {
+        "name": "crypto:sink",
+        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 224}"
       },
       {
         "name": "crypto:sink",
@@ -131,6 +143,10 @@
       {
         "name": "crypto:sink",
         "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/app/api/thumbnail/youtube/[id]/route.ts\", \"line\": 24}"
+      },
+      {
+        "name": "crypto:sink",
+        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/app/api/newsletter-fields/route.ts\", \"line\": 35}"
       },
       {
         "name": "crypto:sink",
@@ -739,6 +755,12 @@
       "evidence": {
         "occurrences": [
           {
+            "location": "beyond-shor::src/newsletter/tokens.ts",
+            "line": 23,
+            "additionalContext": "return crypto",
+            "symbol": "node:crypto.createHmac"
+          },
+          {
             "location": "beyond-shor::pqc-lagebild/scan/panel.mjs",
             "line": 17,
             "additionalContext": "return (site) => createHmac('sha256', key).update(site).digest('hex').slice(0, 32);",
@@ -895,6 +917,12 @@
       "evidence": {
         "occurrences": [
           {
+            "location": "beyond-shor::src/newsletter/signing.ts",
+            "line": 19,
+            "additionalContext": "const sig = ml_dsa65.sign(buildIssueMessage(documentId, locale, edition, subject, body), Uint8Array.from(Buffer.from(hex, 'hex')));",
+            "symbol": "@noble/post-quantum/ml-dsa.js.ml_dsa65.sign"
+          },
+          {
             "location": "beyond-shor::src/api/article/content-types/article/lifecycles.ts",
             "line": 109,
             "additionalContext": "const sig = ml_dsa65.sign(msg, getPrivateKey());",
@@ -1016,14 +1044,20 @@
           },
           {
             "location": "beyond-shor::frontend/components/SignatureVerifier.tsx",
-            "line": 315,
+            "line": 362,
             "additionalContext": "const valid = ml_dsa65.verify(hexToBytes(sigHex), dataBuf, hexToBytes(lagebildPublicKey));",
             "symbol": "@noble/post-quantum/ml-dsa.js.ml_dsa65.verify"
           },
           {
             "location": "beyond-shor::frontend/components/SignatureVerifier.tsx",
-            "line": 266,
+            "line": 313,
             "additionalContext": "const valid     = ml_dsa65.verify(sigBytes, msgBytes, publicKey);",
+            "symbol": "@noble/post-quantum/ml-dsa.js.ml_dsa65.verify"
+          },
+          {
+            "location": "beyond-shor::frontend/components/SignatureVerifier.tsx",
+            "line": 247,
+            "additionalContext": "const valid = ml_dsa65.verify(hexToBytes(sigValue), rawBytes, hexToBytes(PUBLIC_KEY_HEX));",
             "symbol": "@noble/post-quantum/ml-dsa.js.ml_dsa65.verify"
           },
           {
@@ -1247,6 +1281,18 @@
       },
       "evidence": {
         "occurrences": [
+          {
+            "location": "beyond-shor::src/newsletter/tokens.ts",
+            "line": 23,
+            "additionalContext": "return crypto",
+            "symbol": "node:crypto.createHmac"
+          },
+          {
+            "location": "beyond-shor::src/newsletter/tokens.ts",
+            "line": 13,
+            "additionalContext": "return crypto.createHash('sha256').update(token, 'utf8').digest('hex');",
+            "symbol": "node:crypto.createHash"
+          },
           {
             "location": "beyond-shor::src/api/article/content-types/article/lifecycles.ts",
             "line": 16,
@@ -2051,6 +2097,9 @@
           },
           {
             "location": "src/api/article/content-types/article/lifecycles.ts"
+          },
+          {
+            "location": "src/newsletter/signing.ts"
           }
         ]
       },
@@ -2109,6 +2158,12 @@
           },
           {
             "location": "src/api/article/content-types/article/lifecycles.ts"
+          },
+          {
+            "location": "src/api/newsletter/policies/internal-secret.ts"
+          },
+          {
+            "location": "src/newsletter/tokens.ts"
           }
         ]
       },
