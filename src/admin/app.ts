@@ -1,5 +1,6 @@
 import type { StrapiApp } from '@strapi/strapi/admin';
 import { TablePanel } from './components/TablePanel';
+import { NewsletterExport } from './components/NewsletterExport';
 
 export default {
   config: {
@@ -12,5 +13,6 @@ export default {
     if (cm?.apis?.addEditViewSidePanel) {
       cm.apis.addEditViewSidePanel([TablePanel]);
     }
+    cm?.injectComponent?.('listView', 'actions', { name: 'newsletter-export', Component: NewsletterExport });
   },
 };

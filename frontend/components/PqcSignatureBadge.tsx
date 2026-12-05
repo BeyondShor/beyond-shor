@@ -7,6 +7,8 @@ import { Link } from '@/i18n/navigation';
 interface PqcSignatureBadgeProps {
   signature: string;
   documentId: string;
+  /** Verifier mode the "verify" link opens in (articles by default). */
+  mode?: 'article' | 'newsletter';
 }
 
 type CopyState = 'idle' | 'copied';
@@ -20,6 +22,7 @@ function truncateHex(hex: string): string {
 export default function PqcSignatureBadge({
   signature,
   documentId,
+  mode = 'article',
 }: PqcSignatureBadgeProps) {
   const t = useTranslations('article');
   const [copied, setCopied] = useState<CopyState>('idle');
@@ -44,7 +47,12 @@ export default function PqcSignatureBadge({
         </div>
 
         <Link
-          href={{ pathname: '/verify', query: { sig: signature, docId: documentId } }}
+          href={{
+            pathname: '/verify',
+            query: mode === 'newsletter'
+              ? { mode, sig: signature, docId: documentId }
+              : { sig: signature, docId: documentId },
+          }}
           target="_blank"
           rel="noopener noreferrer"
           className="rounded px-3 py-1 text-xs font-mono font-semibold border transition-colors

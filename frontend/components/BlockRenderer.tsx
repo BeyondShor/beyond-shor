@@ -82,8 +82,8 @@ async function RichText({ body }: { block: RichTextBlock; body: string }) {
             // other pages of this site, written locale-free in Strapi ("/cbom", "/playground#pki"):
             // same tab, current locale
             const [pathname, hash] = href.split('#');
-            if (pathname in routing.pathnames && pathname !== '/blog/[slug]') {
-              const internal = pathname as Exclude<keyof typeof routing.pathnames, '/blog/[slug]'>;
+            if (pathname in routing.pathnames && !pathname.includes('[')) {
+              const internal = pathname as Exclude<keyof typeof routing.pathnames, '/blog/[slug]' | '/newsletter/[edition]'>;
               return <Link href={{ pathname: internal, hash }}>{children}</Link>;
             }
             return (

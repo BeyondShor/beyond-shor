@@ -1,0 +1,58 @@
+{
+  "kind": "collectionType",
+  "collectionName": "newsletter_deliveries",
+  "info": {
+    "singularName": "newsletter-delivery",
+    "pluralName": "newsletter-deliveries",
+    "displayName": "Newsletter-Versand",
+    "description": "Versandprotokoll je Ausgabe und Sprache. Wird vom Versand-Cron geschrieben; bei Abbruch setzt er beim nächsten Lauf an cursor fort."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "issueDocumentId": {
+      "type": "string",
+      "required": true
+    },
+    "edition": {
+      "type": "string"
+    },
+    "language": {
+      "type": "enumeration",
+      "enum": ["de", "en"],
+      "required": true
+    },
+    "state": {
+      "type": "enumeration",
+      "enum": ["sending", "paused", "done"],
+      "default": "sending",
+      "required": true
+    },
+    "recipients": {
+      "type": "integer",
+      "default": 0
+    },
+    "sent": {
+      "type": "integer",
+      "default": 0
+    },
+    "failed": {
+      "type": "integer",
+      "default": 0
+    },
+    "cursor": {
+      "type": "integer",
+      "default": 0
+    },
+    "startedAt": {
+      "type": "datetime"
+    },
+    "finishedAt": {
+      "type": "datetime"
+    },
+    "lastError": {
+      "type": "text"
+    }
+  }
+}

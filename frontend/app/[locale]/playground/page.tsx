@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { createHighlighter } from 'shiki';
 import PlaygroundWrapper from '@/components/PlaygroundWrapper';
+import NewsletterSignup from '@/components/NewsletterSignup';
 import type { KemAlgorithm } from '@/lib/playground-types';
 import type { DsaAlgorithm } from '@/lib/signature-types';
 import { getArticleBySlug, getPlaygroundPage } from '@/lib/strapi';
@@ -213,6 +214,8 @@ export default async function PlaygroundPage({ params }: PageProps) {
           sigRealWorldItems={sigRealWorldItems}
           publishedSlugs={publishedSlugs}
         />
+
+        <NewsletterSignup locale={locale} source="playground" className="mt-20" />
       </div>
     </div>
   );

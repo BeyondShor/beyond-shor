@@ -32,7 +32,8 @@ export default async function VerifyPage({ params, searchParams }: PageProps) {
   // Signature must be hex-only; documentId must be alphanumeric (Strapi format).
   const safeSig     = /^[0-9a-f\s]*$/i.test(sig   ?? '') ? (sig   ?? '') : '';
   const safeDocId   = /^[0-9a-zA-Z_-]*$/.test(docId ?? '') ? (docId ?? '') : '';
-  const defaultMode = mode === 'cbom' ? 'cbom' : mode === 'lagebild' ? 'lagebild' : 'article';
+  const defaultMode =
+    mode === 'cbom' ? 'cbom' : mode === 'lagebild' ? 'lagebild' : mode === 'newsletter' ? 'newsletter' : 'article';
   // Only files that actually exist (and match the published pattern) can be preselected.
   const lagebildFiles = listSignedFiles();
   const safeFile = file && lagebildFiles.includes(file) ? file : '';

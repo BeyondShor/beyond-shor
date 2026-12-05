@@ -11,6 +11,7 @@ import MatrixTable from '@/components/pqc-lagebild/MatrixTable';
 import LiveConnection from '@/components/pqc-lagebild/LiveConnection';
 import LagebildSignatureBadge from '@/components/pqc-lagebild/LagebildSignatureBadge';
 import { SectionTitle, SegmentedBar, COLORS, type Part } from '@/components/pqc-lagebild/charts';
+import NewsletterSignup from '@/components/NewsletterSignup';
 
 // Data arrives once a month from the pull job; re-read the directory at most hourly.
 export const revalidate = 3600;
@@ -159,6 +160,7 @@ export default async function PqcLagebildPage({ params }: PageProps) {
             <p className="mt-4 text-xs text-[var(--color-text-muted)]">{t('visitorsPrivacy')}</p>
           </section>
 
+          <NewsletterSignup locale={locale} source="lagebild" />
         </div>
       </div>
     </div>

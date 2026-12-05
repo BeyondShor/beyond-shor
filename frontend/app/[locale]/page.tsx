@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { getArticles } from '@/lib/strapi';
 import ArticleCard from '@/components/ArticleCard';
 import HndlTimeline from '@/components/HndlTimeline';
+import NewsletterSignup from '@/components/NewsletterSignup';
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -99,6 +100,11 @@ export default async function HomePage({ params }: PageProps) {
           </div>
         </div>
       </section>
+
+      {/* ── Newsletter ───────────────────────────────────────────────────── */}
+      <div className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-24">
+        <NewsletterSignup locale={locale} source="home" />
+      </div>
 
       {/* ── HNDL Timeline ────────────────────────────────────────────────── */}
       <HndlTimeline locale={locale} />

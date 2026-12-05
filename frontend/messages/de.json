@@ -17,7 +17,8 @@
     "datenschutz": "Datenschutz",
     "tagline": "Post-Quanten-Kryptografie, gründlich erklärt",
     "rights": "Alle Rechte vorbehalten",
-    "verify": "Verifier"
+    "verify": "Verifier",
+    "newsletter": "Newsletter"
   },
   "lang": {
     "de": "Deutsch",
@@ -218,7 +219,13 @@
     "lagebildStepFetchData": "Datei laden",
     "lagebildStepFetchSig": "Signatur laden",
     "lagebildResultValid": "Signatur gültig — Datei stammt unverändert vom Messserver.",
-    "lagebildResultInvalid": "Signatur ungültig — Datei wurde möglicherweise verändert."
+    "lagebildResultInvalid": "Signatur ungültig — Datei wurde möglicherweise verändert.",
+    "modeNewsletter": "Newsletter",
+    "descriptionNewsletter": "Auch jede Newsletter-Ausgabe ist mit ML-DSA-65 (NIST FIPS 204) signiert, mit demselben Schlüssel wie die Artikel. Hier können Sie prüfen, ob die Ausgabe im Archiv genau die ist, die verschickt wurde.",
+    "introNewsletter": "Die Signatur entsteht in dem Moment, in dem eine Ausgabe freigegeben wird, und deckt Ausgabe, Betreff und den Text im Markdown-Format ab. Ihr Browser lädt diese Felder, setzt die Nachricht zusammen und rechnet ML-DSA-65 lokal nach.",
+    "messageFormatDescNewsletter": "Die fünf Felder werden mit | verbunden und als UTF-8-Bytes direkt an ML-DSA-65 übergeben, ohne vorheriges Hashing.",
+    "newsletterResultValid": "Gültig: Die Ausgabe ist unverändert seit der Freigabe.",
+    "newsletterResultInvalid": "Ungültig: Die Ausgabe passt nicht zur Signatur."
   },
   "playground": {
     "pageTitle": "Playground für hybride Verschlüsselung",
@@ -1878,6 +1885,105 @@
     "overviewSplit": {
       "eu": "Zur EU-Ansicht gehören {n} der insgesamt {total} gemessenen Websites, davon {reachable} per TLS erreichbar. Die übrigen {extra} Websites ({extraReachable} erreichbar) stammen nur aus deutschen Behördenverzeichnissen und zählen allein in der Deutschland-Ansicht.",
       "de": "Zur Deutschland-Ansicht gehören {n} der insgesamt {total} gemessenen Websites: {fromEu} aus den EU-weiten Quellen und {extra} zusätzlich aus deutschen Behördenverzeichnissen. Per TLS erreichbar waren {reachable}."
+    }
+  },
+  "newsletter": {
+    "label": "// newsletter",
+    "variants": {
+      "home": {
+        "title": "Einmal im Monat: was sich bei PQC wirklich bewegt",
+        "text": "Das PQC-Lagebild mit den neuen Messwerten, die Artikel des Monats und die wichtigsten Entwicklungen in der Post-Quanten-Kryptografie, kompakt per E-Mail."
+      },
+      "article": {
+        "title": "Mehr davon? Einmal im Monat per E-Mail",
+        "text": "Neue Artikel, das aktuelle PQC-Lagebild und die wichtigsten Entwicklungen in der Post-Quanten-Kryptografie."
+      },
+      "lagebild": {
+        "title": "Das Lagebild jeden Monat im Postfach",
+        "text": "Sobald die neue Messung vorliegt: die wichtigsten Zahlen, was sich gegenüber dem Vormonat verändert hat und was dahintersteckt. Dazu neue Artikel und Entwicklungen rund um PQC."
+      },
+      "playground": {
+        "title": "Neue Demos und Hintergründe per E-Mail",
+        "text": "Einmal im Monat: neue Playground-Funktionen, Artikel und das PQC-Lagebild."
+      },
+      "archive": {
+        "title": "Newsletter abonnieren",
+        "text": "Einmal im Monat: das PQC-Lagebild mit den neuen Messwerten, neue Artikel und die wichtigsten Entwicklungen in der Post-Quanten-Kryptografie."
+      }
+    },
+    "promises": "Kein Tracking · jederzeit abbestellbar · jede Ausgabe ML-DSA-signiert",
+    "emailLabel": "E-Mail-Adresse",
+    "emailPlaceholder": "name@beispiel.de",
+    "languageLabel": "Sprache des Newsletters",
+    "langDe": "Deutsch",
+    "langEn": "English",
+    "captchaLabel": "Spam-Schutz",
+    "captchaLoading": "wird geladen …",
+    "captchaPlaceholder": "Ergebnis",
+    "consentPrefix": "Ich möchte den monatlichen Newsletter von Beyond Shor (Marvin Sprey) per E-Mail erhalten: PQC-Lagebild, neue Artikel, Neuigkeiten zur Post-Quanten-Kryptografie und gelegentlich Hinweise auf Angebote von Marvin Sprey rund um PQC. Meine Einwilligung kann ich jederzeit über den Link in jeder Ausgabe widerrufen. Details stehen in der",
+    "consentLink": "Datenschutzerklärung",
+    "consentSuffix": ".",
+    "submit": "// Abonnieren →",
+    "submitting": "// Sende …",
+    "success": "Fast geschafft: Bitte bestätigen Sie die Anmeldung über den Link in der E-Mail, die gerade unterwegs ist. Falls sie nicht ankommt, lohnt ein Blick in den Spam-Ordner.",
+    "errorEmail": "Bitte eine gültige E-Mail-Adresse eingeben.",
+    "errorConsent": "Bitte der Einwilligung zustimmen.",
+    "errorCaptcha": "Rechenaufgabe falsch gelöst. Hier ist eine neue.",
+    "errorSpam": "Spam erkannt.",
+    "errorTiming": "Bitte das Formular vollständig ausfüllen.",
+    "errorRateLimit": "Zu viele Anmeldeversuche von dieser IP-Adresse. Bitte in einer Stunde erneut versuchen.",
+    "errorSend": "Die Anmeldung hat gerade nicht geklappt. Bitte später erneut versuchen.",
+    "archiveLink": "Bisherige Ausgaben ansehen →",
+    "archive": {
+      "metaTitle": "Newsletter",
+      "metaDescription": "Der monatliche Newsletter von Beyond Shor: PQC-Lagebild, neue Artikel und die wichtigsten Entwicklungen in der Post-Quanten-Kryptografie. Alle Ausgaben, ML-DSA-signiert.",
+      "title": "Newsletter",
+      "intro": "Einmal im Monat fasse ich zusammen, was sich bei Post-Quanten-Kryptografie getan hat: die neuen Zahlen aus dem PQC-Lagebild, neue Artikel und Entwicklungen bei Standards, Regulierung und Software. Jede Ausgabe ist mit ML-DSA-65 signiert und erscheint nach dem Versand auch hier.",
+      "listTitle": "Bisherige Ausgaben",
+      "empty": "Die erste Ausgabe erscheint in Kürze.",
+      "read": "Lesen →"
+    },
+    "issue": {
+      "back": "← Alle Ausgaben",
+      "label": "// newsletter · {edition}",
+      "sentOn": "Versendet am {date}",
+      "signatureNote": "Diese Ausgabe ist mit ML-DSA-65 signiert, genau wie die Mail an die Abonnentinnen und Abonnenten. Die Signatur deckt Ausgabe, Betreff und Text ab."
+    },
+    "confirm": {
+      "metaTitle": "Newsletter-Anmeldung bestätigen",
+      "title": "Anmeldung bestätigen",
+      "intro": "Ein Klick noch, dann sind Sie dabei.",
+      "button": "// Anmeldung bestätigen →",
+      "pending": "// Bestätige …",
+      "why": "Warum ein Button statt direkt beim Öffnen des Links? Manche Mailprogramme rufen Links automatisch vorab auf. So wird niemand ohne eigenes Zutun angemeldet.",
+      "confirmedTitle": "Willkommen!",
+      "confirmed": "Ihre Anmeldung ist bestätigt. Die nächste Ausgabe kommt direkt in Ihr Postfach.",
+      "already": "Diese Anmeldung war bereits bestätigt. Sie erhalten den Newsletter.",
+      "invalid": "Dieser Link ist ungültig oder wurde durch einen neueren ersetzt. Bitte nutzen Sie den Link aus der neuesten Bestätigungsmail oder melden Sie sich neu an.",
+      "expired": "Dieser Link ist abgelaufen (er gilt sieben Tage). Bitte melden Sie sich einfach erneut an.",
+      "missing": "Der Bestätigungslink ist unvollständig. Bitte öffnen Sie ihn direkt aus der E-Mail.",
+      "error": "Das hat gerade nicht geklappt. Bitte versuchen Sie es in ein paar Minuten noch einmal.",
+      "toArchive": "Bisherige Ausgaben ansehen →"
+    },
+    "prefs": {
+      "metaTitle": "Newsletter-Einstellungen",
+      "title": "Newsletter-Einstellungen",
+      "for": "Einstellungen für {email}",
+      "statusConfirmed": "Sie erhalten den Newsletter.",
+      "statusPending": "Diese Anmeldung ist noch nicht bestätigt. Bitte nutzen Sie den Link in der Bestätigungsmail.",
+      "statusUnsubscribed": "Sie sind abgemeldet und erhalten keine weiteren Ausgaben.",
+      "statusBounced": "Mails an diese Adresse kamen zuletzt nicht an. Sie ist deshalb pausiert. Melden Sie sich bei Bedarf einfach neu an.",
+      "languageLabel": "Sprache des Newsletters",
+      "save": "// Sprache speichern",
+      "saved": "Gespeichert. Die nächste Ausgabe kommt in der gewählten Sprache.",
+      "unsubscribeTitle": "Abbestellen",
+      "unsubscribeText": "Sie erhalten danach keine Ausgaben mehr. Eine neue Anmeldung ist jederzeit möglich.",
+      "unsubscribe": "// Newsletter abbestellen",
+      "unsubscribed": "Sie sind abgemeldet. Schade, dass Sie gehen, und danke fürs Lesen.",
+      "resubscribe": "Doch wieder dabei sein? Hier können Sie sich neu anmelden:",
+      "invalid": "Dieser Link ist ungültig. Bitte öffnen Sie ihn direkt aus einer Newsletter-Mail.",
+      "error": "Das hat gerade nicht geklappt. Bitte versuchen Sie es in ein paar Minuten noch einmal.",
+      "pending": "// Speichere …"
     }
   }
 }

@@ -1,5 +1,5 @@
 /**
- * Spam protection utilities for the contact form.
+ * Spam protection utilities for the contact form and the newsletter sign-up.
  *
  * Four independent layers:
  *   1. Honeypot  — hidden field; bots fill it, humans don't
@@ -81,27 +81,33 @@ interface RateLimitEntry {
   resetAt: number;
 }
 
-const rateLimitStore = new Map<string, RateLimitEntry>();
-const RATE_LIMIT_MAX = 3;
-const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
+/**
+ * In-memory fixed-window limiter, one bucket per key (usually the client IP).
+ * Each form gets its own limiter so the contact form and the newsletter
+ * sign-up don't share a budget.
+ */
+export function createRateLimiter(max: number, windowMs: number): (key: string) => boolean {
+  const store = new Map<string, RateLimitEntry>();
+  return (key: string) => {
+    const now = Date.now();
 
-/** Returns true if the request is allowed, false if it should be blocked. */
-export function checkRateLimit(ip: string): boolean {
-  const now = Date.now();
-
-  // Periodically prune expired entries to prevent unbounded memory growth
-  if (rateLimitStore.size > 500) {
-    for (const [key, val] of rateLimitStore) {
-      if (val.resetAt < now) rateLimitStore.delete(key);
+    // Periodically prune expired entries to prevent unbounded memory growth
+    if (store.size > 500) {
+      for (const [k, val] of store) {
+        if (val.resetAt < now) store.delete(k);
+      }
     }
-  }
 
-  const entry = rateLimitStore.get(ip);
-  if (!entry || entry.resetAt < now) {
-    rateLimitStore.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    const entry = store.get(key);
+    if (!entry || entry.resetAt < now) {
+      store.set(key, { count: 1, resetAt: now + windowMs });
+      return true;
+    }
+    if (entry.count >= max) return false;
+    entry.count += 1;
     return true;
-  }
-  if (entry.count >= RATE_LIMIT_MAX) return false;
-  entry.count += 1;
-  return true;
+  };
 }
+
+/** Contact form: 3 submissions per IP per hour. Returns false if blocked. */
+export const checkRateLimit = createRateLimiter(3, 60 * 60 * 1000);

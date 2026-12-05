@@ -1,0 +1,62 @@
+{
+  "kind": "collectionType",
+  "collectionName": "newsletter_issues",
+  "info": {
+    "singularName": "newsletter-issue",
+    "pluralName": "newsletter-issues",
+    "displayName": "Newsletter-Ausgabe",
+    "description": "Monatliche Ausgabe des Newsletters. Entwürfe legt Hermes an; Veröffentlichen ist die Freigabe, versendet wird zum Zeitpunkt sendAt."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {
+    "i18n": {
+      "localized": true
+    }
+  },
+  "attributes": {
+    "edition": {
+      "type": "string",
+      "required": true,
+      "regex": "^\\d{4}-(0[1-9]|1[0-2])$",
+      "pluginOptions": {
+        "i18n": { "localized": false }
+      }
+    },
+    "subject": {
+      "type": "string",
+      "required": true,
+      "maxLength": 150,
+      "pluginOptions": {
+        "i18n": { "localized": true }
+      }
+    },
+    "preheader": {
+      "type": "string",
+      "maxLength": 200,
+      "pluginOptions": {
+        "i18n": { "localized": true }
+      }
+    },
+    "body": {
+      "type": "richtext",
+      "required": true,
+      "pluginOptions": {
+        "i18n": { "localized": true }
+      }
+    },
+    "sendAt": {
+      "type": "datetime",
+      "pluginOptions": {
+        "i18n": { "localized": false }
+      }
+    },
+    "pqcSignature": {
+      "type": "text",
+      "pluginOptions": {
+        "i18n": { "localized": true }
+      }
+    }
+  }
+}

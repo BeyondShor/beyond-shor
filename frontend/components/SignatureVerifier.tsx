@@ -6,7 +6,7 @@ import type { ContentBlock, MediaBlock, SliderBlock } from '@/lib/types';
 
 type StepStatus = 'done' | 'error';
 type VerifyStatus = 'idle' | 'verifying' | 'valid' | 'invalid' | 'error';
-type Mode = 'article' | 'cbom' | 'lagebild';
+type Mode = 'article' | 'newsletter' | 'cbom' | 'lagebild';
 
 interface Step {
   label: string;
@@ -211,6 +211,53 @@ export default function SignatureVerifier({
     }
   }
 
+  // ── Newsletter verification ───────────────────────────────────────────────
+  // Message: documentId | locale | edition | subject | body (Markdown), as in
+  // src/newsletter/signing.ts on the Strapi side.
+
+  async function verifyNewsletter(sigValue: string, docIdValue: string) {
+    if (status === 'verifying') return;
+    setStatus('verifying');
+    setSteps([]);
+
+    try {
+      const res = await fetch(
+        `/api/newsletter-fields?documentId=${encodeURIComponent(docIdValue.trim())}&locale=${locale}`,
+      );
+      if (!res.ok) {
+        const { error } = await res.json().catch(() => ({ error: 'Unknown error' }));
+        setSteps([{ label: t('stepFetch'), value: error ?? t('fetchError'), status: 'error' }]);
+        setStatus('error');
+        return;
+      }
+      const { edition, subject, body }: { edition: string; subject: string; body: string } = await res.json();
+      setSteps([{ label: t('stepFetch'), value: `${edition} · ${subject}`, status: 'done' }]);
+
+      const { ml_dsa65 } = await import('@noble/post-quantum/ml-dsa.js');
+      const rawBytes = new TextEncoder().encode([docIdValue.trim(), locale, edition, subject, body].join('|'));
+      setSteps((s) => [...s, { label: t('stepMessage'), value: `${rawBytes.length.toLocaleString()} B`, status: 'done' }]);
+
+      const sigClean = sigValue.replace(/\s+/g, '');
+      setSteps((s) => [...s, {
+        label: t('stepSig'),
+        value: `${truncateHex(sigClean, 16, 16)} (${(sigClean.length / 2).toLocaleString()} B)`,
+        status: 'done',
+      }]);
+
+      const valid = ml_dsa65.verify(hexToBytes(sigValue), rawBytes, hexToBytes(PUBLIC_KEY_HEX));
+      setSteps((s) => [...s, {
+        label: t('stepVerify'),
+        value: valid ? t('newsletterResultValid') : t('newsletterResultInvalid'),
+        status: valid ? 'done' : 'error',
+      }]);
+      setStatus(valid ? 'valid' : 'invalid');
+    } catch (err) {
+      console.error('[pqc-newsletter-verifier]', err);
+      setSteps((s) => [...s, { label: t('stepVerify'), value: t('resultError'), status: 'error' }]);
+      setStatus('error');
+    }
+  }
+
   // ── CBOM verification ─────────────────────────────────────────────────────
 
   async function verifyCbom() {
@@ -330,7 +377,8 @@ export default function SignatureVerifier({
 
   async function handleArticleVerify(e: React.FormEvent) {
     e.preventDefault();
-    await verifyArticle(sig, docId);
+    if (mode === 'newsletter') await verifyNewsletter(sig, docId);
+    else await verifyArticle(sig, docId);
   }
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -355,7 +403,7 @@ export default function SignatureVerifier({
         aria-label={t('modeToggleLabel')}
         className="mb-10 flex gap-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-base)] p-1 w-fit"
       >
-        {(['article', 'cbom', 'lagebild'] as const).map((m) => (
+        {(['article', 'newsletter', 'cbom', 'lagebild'] as const).map((m) => (
           <button
             key={m}
             role="tab"
@@ -367,7 +415,7 @@ export default function SignatureVerifier({
                 : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-base)]'
             }`}
           >
-            {m === 'article' ? t('modeArticle') : m === 'cbom' ? t('modeCbom') : t('modeLagebild')}
+            {m === 'article' ? t('modeArticle') : m === 'newsletter' ? t('modeNewsletter') : m === 'cbom' ? t('modeCbom') : t('modeLagebild')}
           </button>
         ))}
       </div>
@@ -375,10 +423,10 @@ export default function SignatureVerifier({
       {/* ── Description ──────────────────────────────────────────────── */}
       <div className="mb-8 space-y-3 max-w-3xl">
         <p className="text-[var(--color-text-muted)] leading-relaxed">
-          {mode === 'article' ? t('description') : mode === 'cbom' ? t('descriptionCbom') : t('descriptionLagebild')}
+          {mode === 'article' ? t('description') : mode === 'newsletter' ? t('descriptionNewsletter') : mode === 'cbom' ? t('descriptionCbom') : t('descriptionLagebild')}
         </p>
         <p className="text-[var(--color-text-muted)] leading-relaxed">
-          {mode === 'article' ? t('intro') : mode === 'cbom' ? t('introCbom') : t('introLagebild')}
+          {mode === 'article' ? t('intro') : mode === 'newsletter' ? t('introNewsletter') : mode === 'cbom' ? t('introCbom') : t('introLagebild')}
         </p>
       </div>
 
@@ -406,7 +454,7 @@ export default function SignatureVerifier({
       {/* ── Message format ───────────────────────────────────────────── */}
       <div className="mb-10">
         <p className="mono-label text-[var(--color-text-muted)] mb-2">
-          {mode === 'article' ? t('messageFormatLabel') : t('messageFormatLabelCbom')}
+          {mode === 'article' || mode === 'newsletter' ? t('messageFormatLabel') : t('messageFormatLabelCbom')}
         </p>
         <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-surface)] px-4 py-3">
           {mode === 'article' ? (
@@ -422,6 +470,18 @@ export default function SignatureVerifier({
               </code>
               <p className="mt-2 text-xs text-[var(--color-text-muted)]">
                 {t('messageFormatDesc')}
+              </p>
+            </>
+          ) : mode === 'newsletter' ? (
+            <>
+              <code className="text-xs font-mono text-[var(--color-text-muted)]">
+                documentId <span className="text-[var(--color-primary)]">|</span> locale{' '}
+                <span className="text-[var(--color-primary)]">|</span> edition{' '}
+                <span className="text-[var(--color-primary)]">|</span> subject{' '}
+                <span className="text-[var(--color-primary)]">|</span> body (Markdown)
+              </code>
+              <p className="mt-2 text-xs text-[var(--color-text-muted)]">
+                {t('messageFormatDescNewsletter')}
               </p>
             </>
           ) : mode === 'cbom' ? (
@@ -449,7 +509,7 @@ export default function SignatureVerifier({
       </div>
 
       {/* ── Article form ─────────────────────────────────────────────── */}
-      {mode === 'article' && (
+      {(mode === 'article' || mode === 'newsletter') && (
         <form onSubmit={handleArticleVerify} className="space-y-4">
           <p className="mono-label text-[var(--color-text-muted)] mb-1">{t('formLabel')}</p>
 

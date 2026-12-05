@@ -11,6 +11,7 @@ import PqcSignatureBadge from '@/components/PqcSignatureBadge';
 import ArticleCard from '@/components/ArticleCard';
 import TableOfContents from '@/components/TableOfContents';
 import ShareArticle from '@/components/ShareArticle';
+import NewsletterSignup from '@/components/NewsletterSignup';
 import { extractHeadings } from '@/lib/headings';
 import { goLiveDate } from '@/lib/types';
 
@@ -237,6 +238,8 @@ export default async function ArticlePage({ params }: PageProps) {
             labelCopy={t('shareCopyLink')}
           />
         </div>
+
+        <NewsletterSignup locale={locale} source="article" className="mt-12" />
       </article>
 
       {/* Related articles */}

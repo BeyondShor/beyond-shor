@@ -1,0 +1,64 @@
+{
+  "kind": "collectionType",
+  "collectionName": "newsletter_subscribers",
+  "info": {
+    "singularName": "newsletter-subscriber",
+    "pluralName": "newsletter-subscribers",
+    "displayName": "Newsletter-Abonnent",
+    "description": "Alle Anmeldungen mit Double-Opt-In-Nachweis. Kein REST-Endpunkt: nur im Admin, im Cockpit und über die internen Newsletter-Routen."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "email": {
+      "type": "email",
+      "required": true,
+      "unique": true
+    },
+    "language": {
+      "type": "enumeration",
+      "enum": ["de", "en"],
+      "default": "de",
+      "required": true
+    },
+    "state": {
+      "type": "enumeration",
+      "enum": ["pending", "confirmed", "unsubscribed", "bounced"],
+      "default": "pending",
+      "required": true
+    },
+    "source": {
+      "type": "string"
+    },
+    "requestedAt": {
+      "type": "datetime"
+    },
+    "confirmedAt": {
+      "type": "datetime"
+    },
+    "unsubscribedAt": {
+      "type": "datetime"
+    },
+    "consentVersion": {
+      "type": "string"
+    },
+    "consentText": {
+      "type": "text"
+    },
+    "lastMailAt": {
+      "type": "datetime"
+    },
+    "mailCount": {
+      "type": "integer",
+      "default": 0
+    },
+    "lastError": {
+      "type": "string"
+    },
+    "tokenHash": {
+      "type": "string",
+      "private": true
+    }
+  }
+}
