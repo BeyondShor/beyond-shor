@@ -1,6 +1,5 @@
 import type { MetadataRoute } from 'next';
 import { getAllArticleSlugs } from '@/lib/strapi';
-import { getSentIssues } from '@/lib/newsletter';
 import { getPathname } from '@/i18n/navigation';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
@@ -55,14 +54,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }
     } catch {
       // Strapi offline during build — skip article URLs for this locale
-    }
-  }
-
-  // ─── Newsletter issues (only sent ones) ───────────────────────────────────
-  for (const locale of LOCALES) {
-    for (const issue of await getSentIssues(locale)) {
-      const path = getPathname({ locale, href: { pathname: '/newsletter/[edition]', params: { edition: issue.edition } } });
-      entries.push({ url: `${BASE_URL}${path}`, changeFrequency: 'yearly', priority: 0.5 });
     }
   }
 

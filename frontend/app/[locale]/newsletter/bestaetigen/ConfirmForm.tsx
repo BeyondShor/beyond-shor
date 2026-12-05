@@ -2,7 +2,6 @@
 
 import { useActionState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
 import { confirmNewsletter, type ConfirmState } from '../actions';
 
 const INITIAL: ConfirmState = { status: 'idle' };
@@ -18,9 +17,6 @@ export default function ConfirmForm({ token }: { token: string }) {
         <p className="mt-3 text-[var(--color-text-muted)] leading-relaxed">
           {state.result === 'confirmed' ? t('confirmed') : t('already')}
         </p>
-        <Link href="/newsletter" className="mt-6 inline-block mono-label text-[var(--color-primary)] hover:underline">
-          {t('toArchive')}
-        </Link>
       </div>
     );
   }

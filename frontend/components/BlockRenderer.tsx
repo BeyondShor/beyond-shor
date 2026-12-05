@@ -83,7 +83,7 @@ async function RichText({ body }: { block: RichTextBlock; body: string }) {
             // same tab, current locale
             const [pathname, hash] = href.split('#');
             if (pathname in routing.pathnames && !pathname.includes('[')) {
-              const internal = pathname as Exclude<keyof typeof routing.pathnames, '/blog/[slug]' | '/newsletter/[edition]'>;
+              const internal = pathname as Exclude<keyof typeof routing.pathnames, '/blog/[slug]'>;
               return <Link href={{ pathname: internal, hash }}>{children}</Link>;
             }
             return (

@@ -17,8 +17,6 @@ const CHALLENGE_MAX_AGE_MS = 4 * 60 * 1000;
 interface Props {
   locale: string;
   source: Source;
-  /** Hide the "past issues" link (on the archive page itself). */
-  hideArchiveLink?: boolean;
   className?: string;
 }
 
@@ -28,7 +26,7 @@ interface Props {
  * (honeypot, timing, HMAC challenge, IP rate limit); the challenge is loaded
  * when the form scrolls into view so it also works on static pages.
  */
-export default function NewsletterSignup({ locale, source, hideArchiveLink, className = '' }: Props) {
+export default function NewsletterSignup({ locale, source, className = '' }: Props) {
   const t = useTranslations('newsletter');
   const rootRef = useRef<HTMLElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -203,7 +201,7 @@ export default function NewsletterSignup({ locale, source, hideArchiveLink, clas
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div>
               <button
                 type="submit"
                 disabled={pending || !canSubmit}
@@ -211,11 +209,6 @@ export default function NewsletterSignup({ locale, source, hideArchiveLink, clas
               >
                 {pending ? t('submitting') : t('submit')}
               </button>
-              {!hideArchiveLink && (
-                <Link href="/newsletter" className="mono-label text-[var(--color-primary)] hover:underline">
-                  {t('archiveLink')}
-                </Link>
-              )}
             </div>
           </form>
         )}

@@ -6,6 +6,18 @@ export function smtpConfigured(): boolean {
   return Boolean(process.env.NEWSLETTER_SMTP_HOST);
 }
 
+/**
+ * Host name for EHLO. Without it nodemailer uses os.hostname(), and the VPS's
+ * short name ("srv1535032", no dot) makes it fall back to "[127.0.0.1]". That
+ * ends up in the first Received header, a classic spam signal (web.de / GMX).
+ * beyond-shor.eu resolves to the sending VPS, so it is a consistent name.
+ */
+export function ehloName(): string {
+  if (process.env.NEWSLETTER_SMTP_NAME) return process.env.NEWSLETTER_SMTP_NAME;
+  const m = fromAddress().match(/@([^>\s]+)/);
+  return m ? m[1] : 'beyond-shor.eu';
+}
+
 /** One transporter per sending run (pooled, a single connection: Hostinger counts connections). */
 export function createTransport(pool = false): Transporter {
   const host = process.env.NEWSLETTER_SMTP_HOST;
@@ -15,6 +27,7 @@ export function createTransport(pool = false): Transporter {
   return nodemailer.createTransport({
     host,
     port,
+    name: ehloName(),
     secure: port === 465,
     // cbom: tls:newsletter-smtp
     requireTLS: port !== 465 && host !== 'localhost' && host !== '127.0.0.1',

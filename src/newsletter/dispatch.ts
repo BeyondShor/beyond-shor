@@ -35,6 +35,7 @@ function warnOnce(strapi: Core.Strapi, key: string, msg: string) {
 function contentOf(row: any): IssueContent {
   return {
     lang: row.locale,
+    documentId: row.documentId,
     edition: row.edition,
     subject: row.subject,
     preheader: row.preheader,

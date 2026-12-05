@@ -145,7 +145,6 @@ export function confirmMail(lang: Lang, link: string): Mail {
       html: layout({
         lang,
         title: 'Newsletter-Anmeldung bestätigen',
-        preheader: ask,
         content: `<h1 style="font-size:20px;margin:0 0 14px;">Fast geschafft</h1><p style="margin:0 0 14px;">${intro}</p><p style="margin:0 0 6px;">${ask}</p>${button(link, 'Anmeldung bestätigen')}<p style="margin:0 0 14px;font-size:13px;color:${C.muted};">${ignore}</p>`,
         footer: legal.html,
       }),
@@ -160,7 +159,6 @@ export function confirmMail(lang: Lang, link: string): Mail {
     html: layout({
       lang,
       title: 'Confirm your newsletter subscription',
-      preheader: ask,
       content: `<h1 style="font-size:20px;margin:0 0 14px;">Almost done</h1><p style="margin:0 0 14px;">${intro}</p><p style="margin:0 0 6px;">${ask}</p>${button(link, 'Confirm subscription')}<p style="margin:0 0 14px;font-size:13px;color:${C.muted};">${ignore}</p>`,
       footer: legal.html,
     }),
@@ -199,6 +197,7 @@ export function alreadySubscribedMail(lang: Lang, preferencesLink: string): Mail
 
 export interface IssueContent {
   lang: Lang;
+  documentId: string; // for the verifier link
   edition: string;
   subject: string;
   preheader?: string | null;
@@ -207,26 +206,27 @@ export interface IssueContent {
   signed: boolean;
 }
 
-export function issueUrl(lang: Lang, edition: string): string {
-  return `${siteUrl()}${PATHS[lang].archive}/${edition}`;
+/** Verifier, newsletter mode: loads subject, body and the stored signature by documentId. */
+export function verifyUrl(lang: Lang, documentId: string): string {
+  return `${siteUrl()}/${lang}/verify?mode=newsletter&docId=${encodeURIComponent(documentId)}`;
 }
 
 export function issueMail(issue: IssueContent, links: { preferences: string }, opts: { test?: boolean } = {}): Mail {
   const { lang } = issue;
   const legal = legalFooter(lang);
-  const web = issueUrl(lang, issue.edition);
+  const verify = verifyUrl(lang, issue.documentId);
   const t = lang === 'de'
     ? {
-        online: 'Im Browser lesen',
-        signed: 'Diese Ausgabe ist mit ML-DSA-65 signiert. Die Signatur lässt sich auf der Webversion prüfen.',
+        check: 'Signatur prüfen',
+        signed: 'Diese Ausgabe ist mit ML-DSA-65 signiert, die Signatur lässt sich im Verifier prüfen.',
         why: 'Sie erhalten diese Mail, weil Sie den Newsletter auf beyond-shor.eu abonniert haben.',
         prefs: 'Sprache ändern oder abmelden',
         reply: 'Antworten auf diese Mail lese ich persönlich.',
         test: 'TESTVERSAND – diese Mail ging nur an die Testadresse.',
       }
     : {
-        online: 'Read in your browser',
-        signed: 'This issue is signed with ML-DSA-65. You can verify the signature on the web version.',
+        check: 'Verify signature',
+        signed: 'This issue is signed with ML-DSA-65; you can verify the signature in the verifier.',
         why: 'You are receiving this email because you subscribed to the newsletter on beyond-shor.eu.',
         prefs: 'Change language or unsubscribe',
         reply: 'I read replies to this email personally.',
@@ -237,14 +237,14 @@ export function issueMail(issue: IssueContent, links: { preferences: string }, o
     ? `<p style="margin:0 0 18px;padding:8px 12px;border-radius:6px;background:#fef3c7;color:#92400e;font-size:13px;font-weight:600;">${t.test}</p>`
     : '';
   const signedLine = issue.signed
-    ? `<p style="margin:18px 0 0;font-size:12px;color:${C.muted};">${t.signed} <a href="${web}" style="color:${C.primary};">${t.online}</a></p>`
+    ? `<p style="margin:18px 0 0;font-size:12px;color:${C.muted};">${t.signed} <a href="${verify}" style="color:${C.primary};">${t.check}</a></p>`
     : '';
 
   const html = layout({
     lang,
     title: issue.subject,
     preheader: issue.preheader ?? undefined,
-    content: `${testBanner}<p style="margin:0 0 4px;font-family:Consolas,Menlo,monospace;font-size:12px;color:${C.muted};">${escapeHtml(issue.edition)} · <a href="${web}" style="color:${C.muted};">${t.online}</a></p>
+    content: `${testBanner}<p style="margin:0 0 4px;font-family:Consolas,Menlo,monospace;font-size:12px;color:${C.muted};">${escapeHtml(issue.edition)}</p>
 <h1 style="font-size:24px;line-height:1.3;margin:0 0 20px;color:${C.text};">${escapeHtml(issue.subject)}</h1>
 ${issue.bodyHtml}
 <hr style="border:none;border-top:1px solid ${C.border};margin:24px 0 12px;">
@@ -256,13 +256,13 @@ ${signedLine}`,
   const text = [
     opts.test ? `${t.test}\n` : '',
     `${issue.subject}`,
-    `${issue.edition} · ${t.online}: ${web}`,
+    issue.edition,
     '',
     issue.bodyText,
     '',
     '--',
     t.reply,
-    issue.signed ? `${t.signed}\n${web}` : '',
+    issue.signed ? `${t.signed}\n${t.check}: ${verify}` : '',
     '',
     t.why,
     `${t.prefs}: ${links.preferences}`,

@@ -88,7 +88,7 @@ export default function PreferencesForm({ id, token, locale, initial }: Props) {
       {(prefs.status === 'unsubscribed' || prefs.status === 'bounced') && (
         <div>
           <p className="mb-4 text-sm text-[var(--color-text-muted)]">{t('resubscribe')}</p>
-          <NewsletterSignup locale={locale} source="archive" hideArchiveLink />
+          <NewsletterSignup locale={locale} source="archive" />
         </div>
       )}
     </div>

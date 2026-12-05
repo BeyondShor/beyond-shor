@@ -7,7 +7,11 @@ const STRAPI_API_TOKEN = process.env.STRAPI_API_TOKEN ?? '';
 // 20 requests per IP per minute, like /api/article-fields.
 const limit = createRateLimiter(20, 60_000);
 
-/** Signed fields of a sent newsletter issue, for the verifier (mode "newsletter"). */
+/**
+ * Signed fields and stored signature of a sent newsletter issue, for the verifier
+ * (mode "newsletter"). Mails link to /verify?mode=newsletter&docId=… without the
+ * 6.6 kB signature; it is loaded here, just like cbom.sig for the CBOM.
+ */
 export async function GET(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown';
   if (!limit(ip)) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
@@ -26,6 +30,7 @@ export async function GET(req: NextRequest) {
   url.searchParams.set('fields[1]', 'subject');
   url.searchParams.set('fields[2]', 'body');
   url.searchParams.set('fields[3]', 'sendAt');
+  url.searchParams.set('fields[4]', 'pqcSignature');
 
   const headers: HeadersInit = { 'Content-Type': 'application/json' };
   if (STRAPI_API_TOKEN) headers.Authorization = `Bearer ${STRAPI_API_TOKEN}`;
@@ -43,5 +48,10 @@ export async function GET(req: NextRequest) {
   if (!issue || !issue.sendAt || new Date(issue.sendAt).getTime() > Date.now()) {
     return NextResponse.json({ error: 'Issue not found' }, { status: 404 });
   }
-  return NextResponse.json({ edition: issue.edition ?? '', subject: issue.subject ?? '', body: issue.body ?? '' });
+  return NextResponse.json({
+    edition: issue.edition ?? '',
+    subject: issue.subject ?? '',
+    body: issue.body ?? '',
+    signature: issue.pqcSignature ?? '',
+  });
 }

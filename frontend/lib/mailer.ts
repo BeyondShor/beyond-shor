@@ -29,9 +29,14 @@ export async function sendContactEmail(payload: ContactPayload): Promise<void> {
   const secure = port === 465;
   const from   = process.env.CONTACT_EMAIL_FROM ?? process.env.CONTACT_SMTP_USER ?? to;
 
+  // EHLO name: without it nodemailer falls back to "[127.0.0.1]" because the VPS's
+  // hostname has no dot, which spam filters (web.de, GMX) count against the mail.
+  const ehlo = process.env.CONTACT_SMTP_NAME ?? from.split('@').pop() ?? 'beyond-shor.eu';
+
   const transporter = nodemailer.createTransport({
     host,
     port,
+    name:   ehlo,
     secure,
     auth: {
       user: process.env.CONTACT_SMTP_USER,

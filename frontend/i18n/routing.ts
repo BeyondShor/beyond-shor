@@ -22,7 +22,6 @@ export const routing = defineRouting({
     '/impressum':  { de: '/impressum',  en: '/imprint'        },
     '/datenschutz': { de: '/datenschutz', en: '/privacy-policy' },
     '/newsletter':                '/newsletter',
-    '/newsletter/[edition]':      '/newsletter/[edition]',
     '/newsletter/bestaetigen':    { de: '/newsletter/bestaetigen',   en: '/newsletter/confirm'     },
     '/newsletter/einstellungen':  { de: '/newsletter/einstellungen', en: '/newsletter/preferences' },
   },

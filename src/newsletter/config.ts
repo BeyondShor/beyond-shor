@@ -9,6 +9,7 @@
  * NEWSLETTER_SECRET        HMAC key for the per-subscriber preference/unsubscribe links
  * NEWSLETTER_INTERNAL_SECRET  shared with the Next.js server; guards /api/newsletter/*
  * NEWSLETTER_RATE_PER_MINUTE  sending throttle (default 20, i.e. 1,200 mails per hour)
+ * NEWSLETTER_SMTP_NAME     host name for EHLO (default: domain of NEWSLETTER_FROM)
  */
 
 export type Lang = 'de' | 'en';
@@ -52,19 +53,17 @@ export const MAX_CONFIRM_MAILS = 3;
 export const STALE_SEND_MS = 3 * 24 * 60 * 60 * 1000;
 
 // Localised paths on the Next.js site (see frontend/i18n/routing.ts).
-export const PATHS: Record<Lang, { confirm: string; preferences: string; imprint: string; privacy: string; archive: string }> = {
+export const PATHS: Record<Lang, { confirm: string; preferences: string; imprint: string; privacy: string }> = {
   de: {
     confirm: '/de/newsletter/bestaetigen',
     preferences: '/de/newsletter/einstellungen',
     imprint: '/de/impressum',
     privacy: '/de/datenschutz',
-    archive: '/de/newsletter',
   },
   en: {
     confirm: '/en/newsletter/confirm',
     preferences: '/en/newsletter/preferences',
     imprint: '/en/imprint',
     privacy: '/en/privacy-policy',
-    archive: '/en/newsletter',
   },
 };

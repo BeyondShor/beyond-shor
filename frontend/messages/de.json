@@ -221,11 +221,15 @@
     "lagebildResultValid": "Signatur gültig — Datei stammt unverändert vom Messserver.",
     "lagebildResultInvalid": "Signatur ungültig — Datei wurde möglicherweise verändert.",
     "modeNewsletter": "Newsletter",
-    "descriptionNewsletter": "Auch jede Newsletter-Ausgabe ist mit ML-DSA-65 (NIST FIPS 204) signiert, mit demselben Schlüssel wie die Artikel. Hier können Sie prüfen, ob die Ausgabe im Archiv genau die ist, die verschickt wurde.",
-    "introNewsletter": "Die Signatur entsteht in dem Moment, in dem eine Ausgabe freigegeben wird, und deckt Ausgabe, Betreff und den Text im Markdown-Format ab. Ihr Browser lädt diese Felder, setzt die Nachricht zusammen und rechnet ML-DSA-65 lokal nach.",
+    "descriptionNewsletter": "Jede Newsletter-Ausgabe ist mit ML-DSA-65 (NIST FIPS 204) signiert, mit demselben Schlüssel wie die Artikel. Hier können Sie prüfen, dass eine Ausgabe seit ihrer Freigabe nicht verändert wurde.",
+    "introNewsletter": "Die Signatur entsteht in dem Moment, in dem eine Ausgabe freigegeben wird, und deckt Ausgabe, Betreff und Text im Markdown-Format ab. Ihr Browser lädt diese Felder und die gespeicherte Signatur, setzt die Nachricht zusammen und rechnet ML-DSA-65 lokal nach. Betreff und Ausgabe in den Prüfschritten sollten mit Ihrer Mail übereinstimmen.",
     "messageFormatDescNewsletter": "Die fünf Felder werden mit | verbunden und als UTF-8-Bytes direkt an ML-DSA-65 übergeben, ohne vorheriges Hashing.",
     "newsletterResultValid": "Gültig: Die Ausgabe ist unverändert seit der Freigabe.",
-    "newsletterResultInvalid": "Ungültig: Die Ausgabe passt nicht zur Signatur."
+    "newsletterResultInvalid": "Ungültig: Die Ausgabe passt nicht zur Signatur.",
+    "fieldSignatureOptional": "Signatur (optional, sonst wird die gespeicherte geladen)",
+    "newsletterSigPlaceholder": "leer lassen, um die gespeicherte Signatur zu prüfen",
+    "newsletterStepFetch": "Ausgabe",
+    "newsletterStepSigStored": "Signatur (gespeichert)"
   },
   "playground": {
     "pageTitle": "Playground für hybride Verschlüsselung",
@@ -1933,21 +1937,11 @@
     "errorTiming": "Bitte das Formular vollständig ausfüllen.",
     "errorRateLimit": "Zu viele Anmeldeversuche von dieser IP-Adresse. Bitte in einer Stunde erneut versuchen.",
     "errorSend": "Die Anmeldung hat gerade nicht geklappt. Bitte später erneut versuchen.",
-    "archiveLink": "Bisherige Ausgaben ansehen →",
     "archive": {
       "metaTitle": "Newsletter",
-      "metaDescription": "Der monatliche Newsletter von Beyond Shor: PQC-Lagebild, neue Artikel und die wichtigsten Entwicklungen in der Post-Quanten-Kryptografie. Alle Ausgaben, ML-DSA-signiert.",
+      "metaDescription": "Der monatliche Newsletter von Beyond Shor: PQC-Lagebild, neue Artikel und die wichtigsten Entwicklungen in der Post-Quanten-Kryptografie, auf Deutsch oder Englisch.",
       "title": "Newsletter",
-      "intro": "Einmal im Monat fasse ich zusammen, was sich bei Post-Quanten-Kryptografie getan hat: die neuen Zahlen aus dem PQC-Lagebild, neue Artikel und Entwicklungen bei Standards, Regulierung und Software. Jede Ausgabe ist mit ML-DSA-65 signiert und erscheint nach dem Versand auch hier.",
-      "listTitle": "Bisherige Ausgaben",
-      "empty": "Die erste Ausgabe erscheint in Kürze.",
-      "read": "Lesen →"
-    },
-    "issue": {
-      "back": "← Alle Ausgaben",
-      "label": "// newsletter · {edition}",
-      "sentOn": "Versendet am {date}",
-      "signatureNote": "Diese Ausgabe ist mit ML-DSA-65 signiert, genau wie die Mail an die Abonnentinnen und Abonnenten. Die Signatur deckt Ausgabe, Betreff und Text ab."
+      "intro": "Einmal im Monat fasse ich zusammen, was sich bei Post-Quanten-Kryptografie getan hat: die neuen Zahlen aus dem PQC-Lagebild, neue Artikel und Entwicklungen bei Standards, Regulierung und Software. Jede Ausgabe ist mit ML-DSA-65 signiert; über den Link am Ende der Mail lässt sich die Signatur im Verifier prüfen."
     },
     "confirm": {
       "metaTitle": "Newsletter-Anmeldung bestätigen",
@@ -1962,8 +1956,7 @@
       "invalid": "Dieser Link ist ungültig oder wurde durch einen neueren ersetzt. Bitte nutzen Sie den Link aus der neuesten Bestätigungsmail oder melden Sie sich neu an.",
       "expired": "Dieser Link ist abgelaufen (er gilt sieben Tage). Bitte melden Sie sich einfach erneut an.",
       "missing": "Der Bestätigungslink ist unvollständig. Bitte öffnen Sie ihn direkt aus der E-Mail.",
-      "error": "Das hat gerade nicht geklappt. Bitte versuchen Sie es in ein paar Minuten noch einmal.",
-      "toArchive": "Bisherige Ausgaben ansehen →"
+      "error": "Das hat gerade nicht geklappt. Bitte versuchen Sie es in ein paar Minuten noch einmal."
     },
     "prefs": {
       "metaTitle": "Newsletter-Einstellungen",

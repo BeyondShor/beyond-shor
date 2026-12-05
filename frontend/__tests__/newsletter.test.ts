@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createRateLimiter, checkRateLimit } from '../lib/spam';
-import { plausibleManageLink, isNewsletterLang, EDITION_RE, NEWSLETTER_SOURCES } from '../lib/newsletter';
+import { plausibleManageLink, isNewsletterLang, NEWSLETTER_SOURCES } from '../lib/newsletter';
 
 describe('createRateLimiter', () => {
   beforeEach(() => {
@@ -41,11 +41,7 @@ describe('newsletter helpers', () => {
     expect(plausibleManageLink(null, null)).toBe(false);
   });
 
-  it('validates editions and languages', () => {
-    expect(EDITION_RE.test('2026-12')).toBe(true);
-    expect(EDITION_RE.test('2026-13')).toBe(false);
-    expect(EDITION_RE.test('2026-1')).toBe(false);
-    expect(EDITION_RE.test('bestaetigen')).toBe(false);
+  it('validates languages', () => {
     expect(isNewsletterLang('de')).toBe(true);
     expect(isNewsletterLang('fr')).toBe(false);
   });

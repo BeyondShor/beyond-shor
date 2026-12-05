@@ -226,25 +226,33 @@ export default function SignatureVerifier({
       );
       if (!res.ok) {
         const { error } = await res.json().catch(() => ({ error: 'Unknown error' }));
-        setSteps([{ label: t('stepFetch'), value: error ?? t('fetchError'), status: 'error' }]);
+        setSteps([{ label: t('newsletterStepFetch'), value: error ?? t('fetchError'), status: 'error' }]);
         setStatus('error');
         return;
       }
-      const { edition, subject, body }: { edition: string; subject: string; body: string } = await res.json();
-      setSteps([{ label: t('stepFetch'), value: `${edition} · ${subject}`, status: 'done' }]);
+      const { edition, subject, body, signature }: { edition: string; subject: string; body: string; signature: string } = await res.json();
+      setSteps([{ label: t('newsletterStepFetch'), value: `${edition} · ${subject}`, status: 'done' }]);
+      // From a newsletter mail only the documentId is known; the signature is the one
+      // stored at approval. A signature pasted into the form takes precedence.
+      const sigToCheck = sigValue.trim() || signature;
+      if (!sigToCheck) {
+        setSteps((s) => [...s, { label: t('newsletterStepSigStored'), value: t('resultError'), status: 'error' }]);
+        setStatus('error');
+        return;
+      }
 
       const { ml_dsa65 } = await import('@noble/post-quantum/ml-dsa.js');
       const rawBytes = new TextEncoder().encode([docIdValue.trim(), locale, edition, subject, body].join('|'));
       setSteps((s) => [...s, { label: t('stepMessage'), value: `${rawBytes.length.toLocaleString()} B`, status: 'done' }]);
 
-      const sigClean = sigValue.replace(/\s+/g, '');
+      const sigClean = sigToCheck.replace(/\s+/g, '');
       setSteps((s) => [...s, {
-        label: t('stepSig'),
+        label: sigValue.trim() ? t('stepSig') : t('newsletterStepSigStored'),
         value: `${truncateHex(sigClean, 16, 16)} (${(sigClean.length / 2).toLocaleString()} B)`,
         status: 'done',
       }]);
 
-      const valid = ml_dsa65.verify(hexToBytes(sigValue), rawBytes, hexToBytes(PUBLIC_KEY_HEX));
+      const valid = ml_dsa65.verify(hexToBytes(sigClean), rawBytes, hexToBytes(PUBLIC_KEY_HEX));
       setSteps((s) => [...s, {
         label: t('stepVerify'),
         value: valid ? t('newsletterResultValid') : t('newsletterResultInvalid'),
@@ -401,7 +409,7 @@ export default function SignatureVerifier({
       <div
         role="tablist"
         aria-label={t('modeToggleLabel')}
-        className="mb-10 flex gap-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-base)] p-1 w-fit"
+        className="mb-10 grid grid-cols-2 gap-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-base)] p-1 sm:flex sm:w-fit"
       >
         {(['article', 'newsletter', 'cbom', 'lagebild'] as const).map((m) => (
           <button
@@ -409,7 +417,7 @@ export default function SignatureVerifier({
             role="tab"
             aria-selected={mode === m}
             onClick={() => switchMode(m)}
-            className={`px-5 py-1.5 rounded-md font-mono text-sm transition-all ${
+            className={`px-3 py-1.5 sm:px-5 rounded-md font-mono text-sm transition-all ${
               mode === m
                 ? 'bg-[var(--color-primary)] text-[var(--color-bg-base)] shadow-sm'
                 : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-base)]'
@@ -513,18 +521,18 @@ export default function SignatureVerifier({
         <form onSubmit={handleArticleVerify} className="space-y-4">
           <p className="mono-label text-[var(--color-text-muted)] mb-1">{t('formLabel')}</p>
 
-          {/* Signature */}
+          {/* Signature (newsletter: optional, otherwise loaded from the server) */}
           <div>
             <label className="mb-1 block text-xs font-mono text-[var(--color-text-muted)]">
-              {t('fieldSignature')}
+              {mode === 'newsletter' ? t('fieldSignatureOptional') : t('fieldSignature')}
             </label>
             <textarea
               value={sig}
               onChange={(e) => setSig(e.target.value)}
               rows={3}
-              required
+              required={mode !== 'newsletter'}
               spellCheck={false}
-              placeholder="3f8b2a04e1…"
+              placeholder={mode === 'newsletter' ? t('newsletterSigPlaceholder') : '3f8b2a04e1…'}
               className={`${inputCls} resize-y`}
             />
           </div>

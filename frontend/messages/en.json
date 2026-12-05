@@ -221,11 +221,15 @@
     "lagebildResultValid": "Signature valid — the file is unchanged from the measurement server.",
     "lagebildResultInvalid": "Signature invalid — the file may have been altered.",
     "modeNewsletter": "Newsletter",
-    "descriptionNewsletter": "Every newsletter issue is signed with ML-DSA-65 (NIST FIPS 204) as well, with the same key as the articles. Here you can check that the issue in the archive is exactly the one that was sent.",
-    "introNewsletter": "The signature is created the moment an issue is approved and covers edition, subject and the Markdown text. Your browser loads these fields, assembles the message and computes ML-DSA-65 locally.",
+    "descriptionNewsletter": "Every newsletter issue is signed with ML-DSA-65 (NIST FIPS 204), with the same key as the articles. Here you can check that an issue has not been changed since it was approved.",
+    "introNewsletter": "The signature is created the moment an issue is approved and covers edition, subject and the Markdown text. Your browser loads these fields and the stored signature, assembles the message and computes ML-DSA-65 locally. Edition and subject in the verification steps should match your email.",
     "messageFormatDescNewsletter": "The five fields are joined with | and passed to ML-DSA-65 as UTF-8 bytes, without prior hashing.",
     "newsletterResultValid": "Valid: the issue is unchanged since it was approved.",
-    "newsletterResultInvalid": "Invalid: the issue does not match the signature."
+    "newsletterResultInvalid": "Invalid: the issue does not match the signature.",
+    "fieldSignatureOptional": "Signature (optional, otherwise the stored one is loaded)",
+    "newsletterSigPlaceholder": "leave empty to verify the stored signature",
+    "newsletterStepFetch": "Issue",
+    "newsletterStepSigStored": "Signature (stored)"
   },
   "playground": {
     "pageTitle": "Hybrid Encryption Playground",
@@ -1933,21 +1937,11 @@
     "errorTiming": "Please fill in the form completely.",
     "errorRateLimit": "Too many sign-up attempts from this IP address. Please try again in an hour.",
     "errorSend": "The sign-up did not work just now. Please try again later.",
-    "archiveLink": "See past issues →",
     "archive": {
       "metaTitle": "Newsletter",
-      "metaDescription": "The monthly Beyond Shor newsletter: PQC Monitor, new articles and the key developments in post-quantum cryptography. All issues, ML-DSA-signed.",
+      "metaDescription": "The monthly Beyond Shor newsletter: PQC Monitor, new articles and the key developments in post-quantum cryptography, in English or German.",
       "title": "Newsletter",
-      "intro": "Once a month I sum up what happened in post-quantum cryptography: the new numbers from the PQC Monitor, new articles and developments in standards, regulation and software. Every issue is signed with ML-DSA-65 and appears here once it has been sent.",
-      "listTitle": "Past issues",
-      "empty": "The first issue is coming soon.",
-      "read": "Read →"
-    },
-    "issue": {
-      "back": "← All issues",
-      "label": "// newsletter · {edition}",
-      "sentOn": "Sent on {date}",
-      "signatureNote": "This issue is signed with ML-DSA-65, just like the email to subscribers. The signature covers edition, subject and text."
+      "intro": "Once a month I sum up what happened in post-quantum cryptography: the new numbers from the PQC Monitor, new articles and developments in standards, regulation and software. Every issue is signed with ML-DSA-65; the link at the end of the email lets you verify the signature in the verifier."
     },
     "confirm": {
       "metaTitle": "Confirm newsletter subscription",
@@ -1962,8 +1956,7 @@
       "invalid": "This link is invalid or has been replaced by a newer one. Please use the link from the latest confirmation email or sign up again.",
       "expired": "This link has expired (it is valid for seven days). Please just sign up again.",
       "missing": "The confirmation link is incomplete. Please open it directly from the email.",
-      "error": "That did not work just now. Please try again in a few minutes.",
-      "toArchive": "See past issues →"
+      "error": "That did not work just now. Please try again in a few minutes."
     },
     "prefs": {
       "metaTitle": "Newsletter settings",

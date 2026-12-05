@@ -57,12 +57,12 @@ Auf dem [PQC-Lagebild](https://beyond-shor.eu/de/pqc-lagebild) ([englisch: PQC M
 Wie gemessen wird, steht ausführlich in der [Methodik](https://beyond-shor.eu/de/pqc-lagebild/methodik); der Code liegt unter [`pqc-lagebild/`](pqc-lagebild/).
 
 ### ✉️ Monatlicher Newsletter
-Einmal im Monat: das PQC-Lagebild mit den neuen Messwerten, neue Artikel und die wichtigsten Entwicklungen – auf Deutsch oder Englisch, frei wählbar bei der Anmeldung. Die Anmeldung steht unter jedem Artikel, auf der Startseite, unter dem Lagebild und im Playground; das Archiv liegt unter [/newsletter](https://beyond-shor.eu/de/newsletter).
+Einmal im Monat: das PQC-Lagebild mit den neuen Messwerten, neue Artikel und die wichtigsten Entwicklungen – auf Deutsch oder Englisch, frei wählbar bei der Anmeldung. Die Anmeldung steht unter jedem Artikel, auf der Startseite, unter dem Lagebild und im Playground sowie auf [/newsletter](https://beyond-shor.eu/de/newsletter). Vergangene Ausgaben werden bewusst nicht als Archiv veröffentlicht.
 
 - **Double-Opt-In ohne Drittanbieter:** Abonnenten, Ausgaben und Versandprotokoll liegen in Strapi. Bestätigt wird per Button, nicht beim bloßen Öffnen des Links, weil Mail-Scanner Links vorab aufrufen.
 - **Spam-Schutz wie beim Kontaktformular**, ergänzt um Grenzen je Adresse (höchstens eine Mail pro Stunde, drei Bestätigungsmails je Anmeldung) und immer dieselbe Antwort, damit sich nicht abfragen lässt, wer angemeldet ist.
 - **Entwurf durch einen Agenten, Freigabe durch einen Menschen:** Ein Agent legt die Ausgabe über die Strapi-API als Entwurf an. Veröffentlichen über die Content-API ist für Newsletter-Ausgaben gesperrt (`src/index.ts`); die Freigabe ist das Veröffentlichen im Admin.
-- **Signiert:** Bei der Freigabe wird jede Sprachfassung mit ML-DSA-65 signiert (`documentId | locale | edition | subject | body`) und lässt sich im Verifier prüfen.
+- **Signiert:** Bei der Freigabe wird jede Sprachfassung mit ML-DSA-65 signiert (`documentId | locale | edition | subject | body`) und lässt sich im Verifier prüfen; der Link am Ende jeder Mail öffnet ihn mit der passenden Ausgabe.
 - **Versand:** Ein Strapi-Cron verschickt zu `sendAt` über SMTP, gedrosselt und mit Fortsetzung nach Abbruch. Jede Mail hat `List-Unsubscribe` mit Ein-Klick-Abmeldung (RFC 8058), kein Tracking-Pixel und keine Klickverfolgung.
 
 ### 📅 Interaktive Q-Day Timeline
