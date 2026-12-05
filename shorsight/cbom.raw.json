@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:067f834d-b84f-47c8-8aeb-4ba3c934d03c",
+  "serialNumber": "urn:uuid:27fc711e-60b5-47cf-9b2f-bec52f85ced5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T17:23:24.793963+00:00",
+    "timestamp": "2026-12-05T19:59:56.842436+00:00",
     "tools": {
       "components": [
         {
@@ -34,7 +34,7 @@
       },
       {
         "name": "crypto:provenance",
-        "value": "{\"label\": \"beyond-shor\", \"webUrl\": \"https://github.com/BeyondShor/beyond-shor\", \"host\": \"github\", \"commit\": \"033fe0c9184a94569f19834837194abf284ca6f0\", \"pathPrefix\": \"\"}"
+        "value": "{\"label\": \"beyond-shor\", \"webUrl\": \"https://github.com/BeyondShor/beyond-shor\", \"host\": \"github\", \"commit\": \"ecf60d1c1f81d4ba542bcfefce286f52f204ed85\", \"pathPrefix\": \"\"}"
       },
       {
         "name": "crypto:sink",
