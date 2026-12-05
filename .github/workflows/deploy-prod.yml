@@ -19,7 +19,9 @@ jobs:
           script: |
             set -e
             cd /var/www/beyond-shor
-            git checkout -- frontend/public/cbom.json frontend/public/cbom.sig
+            # package-lock.json is rewritten by npm install / npm audit on the server;
+            # the repo's lockfile wins, otherwise git pull aborts when a commit changes it.
+            git checkout -- frontend/public/cbom.json frontend/public/cbom.sig package-lock.json
             git pull origin main
             cd frontend
             pnpm install --frozen-lockfile
