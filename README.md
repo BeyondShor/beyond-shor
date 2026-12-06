@@ -42,8 +42,16 @@ Unterstützte Signaturverfahren (inkl. 20× Benchmark):
 - **ML-DSA-65**
 - **SLH-DSA** — jeweils ein kompakter (kleine Signaturen, langsames Signing) und ein performanter Parametersatz (schnelles Signing, größere Signaturen)
 
+### 🏛️ PKI-Playground und Registration-Based Encryption
+Unter [/pki](https://beyond-shor.eu/de/pki) zeigen zwei weitere Demos, was eine quantensichere Infrastruktur über neue Algorithmen hinaus braucht. Beide laufen vollständig im Browser.
+
+- **Eine quantensichere PKI:** Eine echte Public-Key-Infrastruktur mit X.509-Zertifikaten in den Profilen ECDSA, ML-DSA, SLH-DSA und Composite: Schlüsselzeremonie, Zertifikatsantrag, Ausstellung, Kettenprüfung nach RFC 5280 und ein TLS-1.3-Handshake mit `X25519MLKEM768`. Dazu fehlerhafte Zertifikate, die genau am vorgesehenen Prüfschritt scheitern, eine Angreifersicht (eigene CA, ausgetauschter oder gestohlener Schlüssel, Fehlausstellung), ein Q-Day-Szenario, Sperrung und Laufzeiten, Merkle Tree Certificates sowie Messungen der Kettengröße und der Rechenzeit.
+- **Registration-Based Encryption (RBE):** Die gitterbasierte Basiskonstruktion nach Zhang, Ding, Malavolta und Döttling. Jede Person erzeugt ihr Schlüsselpaar selbst, ein Key Curator ohne Geheimnis fasst die öffentlichen Schlüssel zusammen, und es gibt kein Key Escrow. Die Demo rechnet exakt nach der Konstruktion aus dem Paper, mit kleineren Parametern; eine Tabelle stellt beide gegenüber.
+
 ### 📋 Signiertes Kryptografie-Inventar (ShorSight)
 Das vollständige Scan-Ergebnis von **ShorSight** als Cryptography Bill of Materials nach [CycloneDX v1.7](https://cyclonedx.org). ShorSight durchsucht die Codebase nach kryptografischen Assets, belegt jedes mit Datei und Zeile, vergibt einen Evidenzgrad (literal / abgeleitet / nur Name) und bewertet Quantum- wie klassischen Status. Ergänzt wird das um eine Risikoanalyse nach **BSI-Standard 200-3** mit **Mosca** als Dringlichkeitsmaß — inklusive Impact-Bewertung, zweier Risikomatrizen und der dokumentierten Risikobehandlung je Objekt. Auf [beyond-shor.eu/cbom](https://beyond-shor.eu/cbom) ist dafür auf Desktop-Breite die Originaloberfläche von ShorSight eingebunden, reduziert auf Inventar und Risikomanagement; auf kleineren Bildschirmen zeigt eine kompakte React-Darstellung dieselben Daten. Die CBOM selbst wird mit ML-DSA-65 signiert; die Signatur lässt sich direkt im Browser prüfen.
+
+ShorSight ist Open Source (Apache 2.0): Quellcode auf [GitHub](https://github.com/BeyondShor/ShorSight), Installation über [PyPI](https://pypi.org/project/shorsight/) mit `pipx install "shorsight[all]"`.
 
 ### 📡 PQC-Lagebild
 Auf dem [PQC-Lagebild](https://beyond-shor.eu/de/pqc-lagebild) ([englisch: PQC Monitor](https://beyond-shor.eu/en/pqc-monitor)) steht monatlich aktualisiert, wie weit Post-Quanten-Kryptografie in Deutschland und der EU tatsächlich angekommen ist. Alles läuft automatisch, ohne Handarbeit:
@@ -61,9 +69,14 @@ Einmal im Monat: das PQC-Lagebild mit den neuen Messwerten, neue Artikel und die
 
 - **Double-Opt-In ohne Drittanbieter:** Abonnenten, Ausgaben und Versandprotokoll liegen in Strapi. Bestätigt wird per Button, nicht beim bloßen Öffnen des Links, weil Mail-Scanner Links vorab aufrufen.
 - **Spam-Schutz wie beim Kontaktformular**, ergänzt um Grenzen je Adresse (höchstens eine Mail pro Stunde, drei Bestätigungsmails je Anmeldung) und immer dieselbe Antwort, damit sich nicht abfragen lässt, wer angemeldet ist.
-- **Entwurf durch einen Agenten, Freigabe durch einen Menschen:** Ein Agent legt die Ausgabe über die Strapi-API als Entwurf an. Veröffentlichen über die Content-API ist für Newsletter-Ausgaben gesperrt (`src/index.ts`); die Freigabe ist das Veröffentlichen im Admin.
 - **Signiert:** Bei der Freigabe wird jede Sprachfassung mit ML-DSA-65 signiert (`documentId | locale | edition | subject | body`) und lässt sich im Verifier prüfen; der Link am Ende jeder Mail öffnet ihn mit der passenden Ausgabe.
 - **Versand:** Ein Strapi-Cron verschickt zu `sendAt` über SMTP, gedrosselt und mit Fortsetzung nach Abbruch. Jede Mail hat `List-Unsubscribe` mit Ein-Klick-Abmeldung (RFC 8058), kein Tracking-Pixel und keine Klickverfolgung.
+
+### ✅ Verifier
+Unter [/verify](https://beyond-shor.eu/verify) lassen sich alle Signaturen der Plattform im Browser prüfen: Artikel, das Kryptografie-Inventar (CBOM), die Datensätze des PQC-Lagebilds und Newsletter-Ausgaben. Die Prüfung läuft clientseitig mit `@noble/post-quantum` gegen den veröffentlichten Public Key.
+
+### 🌐 Hybrides TLS auf dem eigenen Server
+beyond-shor.eu handelt den Schlüsselaustausch bevorzugt hybrid mit `X25519MLKEM768` aus und bietet zusätzlich `SecP256r1MLKEM768` an (RFC 10024), die hybride Gruppe mit einer vom BSI genannten Kurve. Klassische Gruppen bleiben für ältere Clients verfügbar.
 
 ### 📅 Interaktive Q-Day Timeline
 Eine chronologische, interaktive Timeline von 1994 bis ~2040 — von Shors Algorithmus über die NIST-Standardisierung bis zu regulatorischen Deadlines und Q-Day-Schätzungen. Ereignisse sind nach Kategorien (Geschichte, Standard, Hardware, Regulierung, Prognose) farblich kodiert und per Klick aufklappbar.
@@ -86,6 +99,7 @@ Keine Cookies, keine Werbung, kein Google Analytics, kein reCAPTCHA. Analytics �
 | Bereich | Technologie |
 |---|---|
 | Frontend | Next.js 16, TypeScript, Tailwind CSS |
+| Post-Quanten-Kryptografie | `@noble/post-quantum` (ML-KEM, ML-DSA, SLH-DSA), WASM-Builds von liboqs und der Classic-McEliece-Referenz |
 | CMS | Strapi (headless, selbst gehostet) |
 | Analytics | Selbst gehostetes Umami |
 | Hosting | Hostinger VPS, Nginx Reverse Proxy |
@@ -107,9 +121,10 @@ beyond-shor.eu/
 │   └── newsletter/         # Newsletter: Double-Opt-In, Mailvorlagen, Versand, Signatur
 ├── shorsight/              # Rohe CBOM, Governance-Konfiguration, scan.sh, build_inventory.py
 ├── pqc-lagebild/           # PQC-Lagebild: Listen, Scanner, Aggregation, Software-Matrix, Abholung/Prüfung
-├── .github/workflows/      # pqc-matrix-os.yml: Windows/macOS-Messung für die Software-Matrix
+├── .github/workflows/      # Deploy (dev/prod) und pqc-matrix-os.yml: Windows/macOS-Messung für die Software-Matrix
 ├── scripts/
-│   └── sign-cbom.mjs       # CBOM veröffentlichen und mit ML-DSA-65 signieren
+│   ├── sign-cbom.mjs       # CBOM veröffentlichen und mit ML-DSA-65 signieren
+│   └── sign-articles.mjs   # bestehende Artikel nachträglich signieren
 └── README.md
 ```
 
