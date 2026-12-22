@@ -17,7 +17,7 @@ export interface ChartDataset {
   stats:    FullStats;
 }
 
-const OUTLIER_CLR = '#f87171';
+const OUTLIER_CLR = 'var(--vul)';
 
 // 20 deterministic horizontal jitter offsets (px from the group centre)
 const JITTER20 = [
@@ -76,33 +76,33 @@ export default function BenchmarkChart({ title, datasets, unit = 'ms' }: {
 
   return (
     <svg viewBox={`0 0 ${VW} ${VH}`} className="w-full" style={{ height: 'auto', maxHeight: 260 }} role="img" aria-label={title}>
-      <rect x={ML} y={MT} width={CW} height={CH} fill="rgba(15,23,42,0.55)" rx="3" />
+      <rect x={ML} y={MT} width={CW} height={CH} fill="var(--pan)" rx="3" />
 
       {uniqueTicks.map((v) => {
         const y = toY(v);
         if (y < MT - 2 || y > MT + CH + 2) return null;
         return (
           <g key={v}>
-            <line x1={ML} y1={y} x2={ML + CW} y2={y} stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
-            <text x={ML - 5} y={y + 3.5} textAnchor="end" fill="#94a3b8" fontSize="9" fontFamily="'JetBrains Mono',monospace">
+            <line x1={ML} y1={y} x2={ML + CW} y2={y} stroke="var(--ln)" strokeWidth="1" />
+            <text x={ML - 5} y={y + 3.5} textAnchor="end" fill="var(--mut)" fontSize="9" fontFamily="inherit">
               {fmtTick(v)}
             </text>
           </g>
         );
       })}
 
-      <line x1={ML} y1={MT} x2={ML} y2={MT + CH} stroke="#334155" strokeWidth="1.2" />
-      <text x={11} y={MT + CH / 2} textAnchor="middle" fill="#94a3b8" fontSize="9" fontFamily="'JetBrains Mono',monospace"
+      <line x1={ML} y1={MT} x2={ML} y2={MT + CH} stroke="var(--ink)" strokeWidth="1.2" />
+      <text x={11} y={MT + CH / 2} textAnchor="middle" fill="var(--mut)" fontSize="9" fontFamily="inherit"
         transform={`rotate(-90 11 ${MT + CH / 2})`}>
         {unit} (log₁₀)
       </text>
-      <text x={ML + CW / 2} y={MT - 10} textAnchor="middle" fill="#cbd5e1" fontSize="11" fontFamily="'JetBrains Mono',monospace" fontWeight="bold">
+      <text x={ML + CW / 2} y={MT - 10} textAnchor="middle" fill="var(--ink)" fontSize="11" fontFamily="inherit" fontWeight="bold">
         {title}
       </text>
 
       {datasets.map((_, i) => i > 0 && (
         <line key={i} x1={ML + GW * i} y1={MT} x2={ML + GW * i} y2={MT + CH}
-          stroke="rgba(255,255,255,0.04)" strokeWidth="1" strokeDasharray="3,3" />
+          stroke="var(--ln)" strokeWidth="1" strokeDasharray="3,3" />
       ))}
 
       {datasets.map(({ key, label, sublabel, color: clr, values, stats: s }, gi) => {
@@ -127,9 +127,9 @@ export default function BenchmarkChart({ title, datasets, unit = 'ms' }: {
             <polygon points={`${cx},${yMean - 4.5} ${cx + 4.5},${yMean} ${cx},${yMean + 4.5} ${cx - 4.5},${yMean}`}
               fill={clr} fillOpacity="0.55" />
             <g opacity="0.72">
-              <line x1={cx + CI_OFF} y1={yCiLo} x2={cx + CI_OFF} y2={yCiHi} stroke="#e2e8f0" strokeWidth="1.5" strokeDasharray="2,1.5" />
-              <line x1={cx + CI_OFF - 4} y1={yCiLo} x2={cx + CI_OFF + 4} y2={yCiLo} stroke="#e2e8f0" strokeWidth="1.5" />
-              <line x1={cx + CI_OFF - 4} y1={yCiHi} x2={cx + CI_OFF + 4} y2={yCiHi} stroke="#e2e8f0" strokeWidth="1.5" />
+              <line x1={cx + CI_OFF} y1={yCiLo} x2={cx + CI_OFF} y2={yCiHi} stroke="var(--ink)" strokeWidth="1.5" strokeDasharray="2,1.5" />
+              <line x1={cx + CI_OFF - 4} y1={yCiLo} x2={cx + CI_OFF + 4} y2={yCiLo} stroke="var(--ink)" strokeWidth="1.5" />
+              <line x1={cx + CI_OFF - 4} y1={yCiHi} x2={cx + CI_OFF + 4} y2={yCiHi} stroke="var(--ink)" strokeWidth="1.5" />
             </g>
             {values.map((v, i) => {
               const isOut = v < s.fenceLo || v > s.fenceHi;
@@ -138,11 +138,11 @@ export default function BenchmarkChart({ title, datasets, unit = 'ms' }: {
                   fill={isOut ? OUTLIER_CLR : clr} opacity={isOut ? 0.9 : 0.4} />
               );
             })}
-            <text x={cx} y={MT + CH + 14} textAnchor="middle" fill="#94a3b8" fontSize="9.5" fontFamily="'JetBrains Mono',monospace">
+            <text x={cx} y={MT + CH + 14} textAnchor="middle" fill="var(--mut)" fontSize="9.5" fontFamily="inherit">
               {label}
             </text>
             {sublabel && (
-              <text x={cx} y={MT + CH + 26} textAnchor="middle" fill="#94a3b8" fontSize="8.5" fontFamily="'JetBrains Mono',monospace">
+              <text x={cx} y={MT + CH + 26} textAnchor="middle" fill="var(--mut)" fontSize="8.5" fontFamily="inherit">
                 {sublabel}
               </text>
             )}
@@ -150,16 +150,16 @@ export default function BenchmarkChart({ title, datasets, unit = 'ms' }: {
         );
       })}
 
-      <g fontSize="8" fontFamily="'JetBrains Mono',monospace" fill="#94a3b8">
-        <circle cx={LX + 4} cy={LY} r={2.5} fill="#94a3b8" opacity="0.4" />
+      <g fontSize="8" fontFamily="inherit" fill="var(--mut)">
+        <circle cx={LX + 4} cy={LY} r={2.5} fill="var(--mut)" opacity="0.4" />
         <text x={LX + 10} y={LY + 3}>{t('chartLegendMeasurement')}</text>
-        <rect x={LX + 57} y={LY - 4} width={9} height={8} fill="#94a3b8" fillOpacity="0.13" stroke="#94a3b8" strokeOpacity="0.5" strokeWidth="1" rx="1" />
+        <rect x={LX + 57} y={LY - 4} width={9} height={8} fill="var(--mut)" fillOpacity="0.13" stroke="var(--mut)" strokeOpacity="0.5" strokeWidth="1" rx="1" />
         <text x={LX + 68} y={LY + 3}>{t('chartLegendIQR')}</text>
-        <line x1={LX + 90} y1={LY} x2={LX + 102} y2={LY} stroke="#94a3b8" strokeWidth="2.5" opacity="0.9" />
+        <line x1={LX + 90} y1={LY} x2={LX + 102} y2={LY} stroke="var(--mut)" strokeWidth="2.5" opacity="0.9" />
         <text x={LX + 105} y={LY + 3}>{t('chartLegendMedian')}</text>
-        <polygon points={`${LX + 148},${LY - 3.5} ${LX + 153},${LY} ${LX + 148},${LY + 3.5} ${LX + 143},${LY}`} fill="#94a3b8" fillOpacity="0.55" />
+        <polygon points={`${LX + 148},${LY - 3.5} ${LX + 153},${LY} ${LX + 148},${LY + 3.5} ${LX + 143},${LY}`} fill="var(--mut)" fillOpacity="0.55" />
         <text x={LX + 156} y={LY + 3}>{t('chartLegendMean')}</text>
-        <line x1={LX + 191} y1={LY - 4} x2={LX + 191} y2={LY + 4} stroke="#e2e8f0" strokeWidth="1.5" opacity="0.72" />
+        <line x1={LX + 191} y1={LY - 4} x2={LX + 191} y2={LY + 4} stroke="var(--ink)" strokeWidth="1.5" opacity="0.72" />
         <text x={LX + 196} y={LY + 3}>{t('chartLegendCI95')}</text>
         <circle cx={LX + 240} cy={LY} r={3} fill={OUTLIER_CLR} opacity="0.9" />
         <text x={LX + 246} y={LY + 3}>{t('chartLegendOutliers')}</text>
@@ -178,9 +178,9 @@ export function StatTooltip({ label, tip }: { label: string; tip: string }) {
     return createPortal(
       <div
         style={{ position: 'fixed', left, top, transform: above ? 'translateY(-100%)' : 'none', zIndex: 9999 }}
-        className="w-72 rounded-lg border border-[var(--color-glass-border)] bg-[var(--color-bg-surface)] shadow-2xl px-4 py-3 pointer-events-none"
+        className="w-72 border border-[var(--color-glass-border)] bg-[var(--color-bg-surface)] px-4 py-3 pointer-events-none"
       >
-        <div className="font-mono text-xs font-semibold text-[var(--color-text-base)] mb-1.5">{label}</div>
+        <div className="text-xs font-semibold text-[var(--color-text-base)] mb-1.5">{label}</div>
         <div className="font-sans text-xs text-[var(--color-text-muted)] leading-relaxed">{tip}</div>
       </div>,
       document.body,

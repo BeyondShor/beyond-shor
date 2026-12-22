@@ -77,8 +77,8 @@ export default function CertViewer({ cert, fileName, role }: { cert: CertView; f
       <div role="tablist" className="flex flex-wrap gap-1">
         {tabs.map((x) => (
           <button key={x} role="tab" type="button" aria-selected={tab === x} onClick={() => setTab(x)}
-            className={`rounded-md px-2.5 py-1 font-mono text-xs border transition-colors ${tab === x
-              ? 'border-[var(--color-primary)]/50 bg-[var(--color-primary)]/10 text-[var(--color-primary)]'
+            className={`chip ${tab === x
+              ? 'border-[var(--color-primary)]/50 bg-pan text-[var(--color-primary)]'
               : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-base)]'}`}>
             {t(`cert.tab.${x}`)}
           </button>
@@ -89,7 +89,7 @@ export default function CertViewer({ cert, fileName, role }: { cert: CertView; f
         <dl className="grid gap-x-4 gap-y-1.5 text-xs sm:grid-cols-[minmax(0,11rem)_1fr]">
           {rows.map(([k, v]) => (
             <div key={k} className="contents">
-              <dt className="font-mono text-[var(--color-text-muted)]">{k}</dt>
+              <dt className="text-[var(--color-text-muted)]">{k}</dt>
               <dd className="font-mono text-[var(--color-text-base)] break-all">{v}</dd>
             </div>
           ))}
@@ -97,7 +97,7 @@ export default function CertViewer({ cert, fileName, role }: { cert: CertView; f
       )}
 
       {tab === 'extensions' && (
-        <ul className="flex flex-col gap-1 text-xs font-mono">
+        <ul className="flex flex-col gap-1 text-xs">
           {c.extensions.map((e) => (
             <li key={e.oid + e.start} className="flex flex-wrap items-center gap-2">
               <span className="text-[var(--color-text-base)]">{e.name}</span>
@@ -107,21 +107,21 @@ export default function CertViewer({ cert, fileName, role }: { cert: CertView; f
             </li>
           ))}
           {c.extensions.length === 0 && <li className="text-[var(--color-text-muted)]">—</li>}
-          <li className="mt-2 font-sans text-[var(--color-text-muted)] leading-relaxed">{t('cert.criticalHint')}</li>
+          <li className="mt-2 font-sans leading-relaxed">{t('cert.criticalHint')}</li>
         </ul>
       )}
 
       {tab === 'anatomy' && (
         <div className="flex flex-col gap-3">
-          <div className="flex h-5 w-full overflow-hidden rounded border border-[var(--color-border-dim)]" role="img" aria-label={t('cert.anatomyAria')}>
+          <div className="flex h-5 w-full overflow-hidden border border-[var(--color-border-dim)]" role="img" aria-label={t('cert.anatomyAria')}>
             {c.breakdown.map((b) => (
               <div key={b.part} style={{ width: `${(b.bytes / total) * 100}%`, background: PART_COLOR[b.part] }} title={`${t(`cert.part.${b.part}`)}: ${f.bytes(b.bytes)}`} />
             ))}
           </div>
-          <ul className="grid gap-1 sm:grid-cols-2 text-xs font-mono">
+          <ul className="grid gap-1 sm:grid-cols-2 text-xs">
             {c.breakdown.map((b) => (
               <li key={b.part} className="flex items-center gap-2">
-                <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: PART_COLOR[b.part] }} aria-hidden="true" />
+                <span className="inline-block h-2.5 w-2.5" style={{ background: PART_COLOR[b.part] }} aria-hidden="true" />
                 <span className="text-[var(--color-text-muted)]">{t(`cert.part.${b.part}`)}</span>
                 <span className="ml-auto tabular-nums text-[var(--color-text-base)]">{f.bytes(b.bytes)} · {Math.round((b.bytes / total) * 100)} %</span>
               </li>
@@ -133,9 +133,9 @@ export default function CertViewer({ cert, fileName, role }: { cert: CertView; f
 
       {tab === 'pem' && (
         <div className="flex flex-col gap-2">
-          <pre className="max-h-56 overflow-auto rounded-lg border border-[var(--color-border-dim)] bg-[var(--color-bg-base)] p-3 font-mono text-xs leading-snug text-[var(--color-text-muted)]">{cert.pem}</pre>
+          <pre className="max-h-56 overflow-auto border border-[var(--color-border-dim)] bg-[var(--color-bg-base)] p-3 font-mono text-xs leading-snug text-[var(--color-text-muted)]">{cert.pem}</pre>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" onClick={download} className="font-mono text-xs text-[var(--color-primary)] hover:underline">↓ {fileName}</button>
+            <button type="button" onClick={download} className="text-sm text-[var(--color-primary)] hover:underline">↓ {fileName}</button>
             <span className="text-xs text-[var(--color-text-muted)]">{t(isMtc ? 'cert.pemHintMtc' : 'cert.pemHint')}</span>
           </div>
         </div>

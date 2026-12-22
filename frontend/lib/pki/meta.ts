@@ -41,7 +41,7 @@ export const ALGS: Record<AlgId, AlgInfo> = {
   'composite-mldsa65-p256': {
     id: 'composite-mldsa65-p256', name: 'Composite ML-DSA-65 + ECDSA P-256', short: 'Composite ML-DSA-65/P-256', oid: OID.compMlDsa65EcdsaP256,
     // EUF-CMA holds while either component holds (draft §9), so a CRQC alone does not break it
-    quantumSafe: true, classical: true, standard: 'draft-ietf-lamps-pq-composite-sigs-19',
+    quantumSafe: true, classical: true, standard: 'RFC 10073',
     pkBytes: 1952 + 65, sigBytes: 3309 + 72,
   },
 };

@@ -53,8 +53,8 @@ export default function AttackLab({ profileId, call, ready, attacker, onAttacker
           <Note tone="danger">{t('attack.sees')}</Note>
           <div className="grid gap-3 sm:grid-cols-2">
             {attacks.map((a) => (
-              <div key={a} className={`rounded-lg border p-3 flex flex-col gap-2 ${attack === a ? 'border-red-500/50 bg-red-500/5' : 'border-[var(--color-border-dim)]'}`}>
-                <span className="font-mono text-xs font-semibold text-[var(--color-text-base)]">{t(`attack.${a}.title`)}</span>
+              <div key={a} className={` border p-3 flex flex-col gap-2 ${attack === a ? 'border-vul bg-pan' : 'border-[var(--color-border-dim)]'}`}>
+                <span className="text-xs font-semibold text-[var(--color-text-base)]">{t(`attack.${a}.title`)}</span>
                 <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">{t(`attack.${a}.desc`)}</p>
                 {a === 'stolenKey' && (
                   <label className="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
@@ -71,9 +71,9 @@ export default function AttackLab({ profileId, call, ready, attacker, onAttacker
             <div className="flex flex-col gap-3">
               <div className="grid gap-3 md:grid-cols-3">
                 {outcome.results.map((r) => (
-                  <div key={r.client} className="rounded-lg border border-[var(--color-border-dim)] p-3 flex flex-col gap-2">
+                  <div key={r.client} className="border border-[var(--color-border-dim)] p-3 flex flex-col gap-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs text-[var(--color-text-base)]">{t(`clients.${r.client}.name`)}</span>
+                      <span className="text-xs text-[var(--color-text-base)]">{t(`clients.${r.client}.name`)}</span>
                       <Verdict ok={!r.accepted}>{t(r.accepted ? 'attack.fooled' : 'attack.blocked')}</Verdict>
                     </div>
                     <ValidationList checks={r.validation.checks} showPassed={false} />
@@ -94,7 +94,7 @@ export default function AttackLab({ profileId, call, ready, attacker, onAttacker
           <Note tone="danger">{t('qday.intro')}</Note>
           <div><Button tone="danger" onClick={runQDay} busy={busy === 'qday'}>{t('qday.run')}</Button></div>
           {Object.keys(qday).length > 0 && (
-            <div className="overflow-x-auto rounded-lg border border-[var(--color-border-dim)]">
+            <div className="overflow-x-auto border border-[var(--color-border-dim)]">
               <table className="w-full min-w-[560px] text-xs">
                 <thead>
                   <tr className="border-b border-[var(--color-border-dim)] bg-[var(--color-bg-base)]">
@@ -110,7 +110,7 @@ export default function AttackLab({ profileId, call, ready, attacker, onAttacker
                     return (
                       <tr key={d} className="border-b border-[var(--color-border-dim)]/60 align-top">
                         <td className="px-3 py-2">
-                          <span className="block font-mono text-[var(--color-text-base)]">{t(`qday.${d}.name`)}</span>
+                          <span className="block text-[var(--color-text-base)]">{t(`qday.${d}.name`)}</span>
                           <span className="block text-[var(--color-text-muted)] leading-relaxed">{t(`qday.${d}.desc`)}</span>
                         </td>
                         {(['legacy', 'modern', 'strict'] as const).map((c) => {
@@ -118,11 +118,11 @@ export default function AttackLab({ profileId, call, ready, attacker, onAttacker
                           if (!cell) return <td key={c} className="px-3 py-2 text-[var(--color-text-muted)]">…</td>;
                           return (
                             <td key={c} className="px-3 py-2">
-                              <div className="flex flex-col gap-1 font-mono">
-                                <span className={cell.legit ? 'text-emerald-400' : 'text-[var(--color-text-muted)]'}>
+                              <div className="flex flex-col gap-1">
+                                <span className={cell.legit ? 'text-safe' : 'text-[var(--color-text-muted)]'}>
                                   {cell.legit ? '✓' : '✗'} {t('qday.legit')}
                                 </span>
-                                <span className={cell.forged ? 'text-red-400' : 'text-emerald-400'}>
+                                <span className={cell.forged ? 'text-vult' : 'text-safe'}>
                                   {cell.forged ? `⚠ ${t('qday.forgedAccepted')}` : `✓ ${t('qday.forgedRejected')}`}
                                 </span>
                               </div>
@@ -141,11 +141,11 @@ export default function AttackLab({ profileId, call, ready, attacker, onAttacker
             <>
               <Note tone="warn">{t('qday.lesson')}</Note>
               <Collapsible summary={t('qday.brokenKeys')}>
-                <ul className="flex flex-col gap-2 font-mono text-xs">
+                <ul className="flex flex-col gap-2 text-xs">
                   {QDAY_DEPLOYMENTS.flatMap((d) => qday[d]!.brokenKeys.map((k, i) => (
                     <li key={`${d}-${i}`} className="break-all">
                       <span className="text-[var(--color-text-base)]">{k.owner}</span>
-                      <span className="block text-[var(--color-text-muted)]">pk {k.publicKeyHex.slice(0, 32)}… → sk <span className="text-red-400">{k.recoveredSecretHex.slice(0, 32)}…</span></span>
+                      <span className="block text-[var(--color-text-muted)]">pk {k.publicKeyHex.slice(0, 32)}… → sk <span className="text-vult">{k.recoveredSecretHex.slice(0, 32)}…</span></span>
                     </li>
                   )))}
                 </ul>

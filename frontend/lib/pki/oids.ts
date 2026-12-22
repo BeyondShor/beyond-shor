@@ -20,7 +20,7 @@ export const OID = {
   slhDsaSha2_128s:      '2.16.840.1.101.3.4.3.20',
   slhDsaSha2_192s:      '2.16.840.1.101.3.4.3.22',
 
-  // Composite ML-DSA (draft-ietf-lamps-pq-composite-sigs-19, §6)
+  // Composite ML-DSA (RFC 10073, §6)
   compMlDsa65EcdsaP256: '1.3.6.1.5.5.7.6.45',
 
   // Hash algorithms (NIST)

@@ -14,9 +14,9 @@ test.describe('Smoke — German locale (default)', () => {
 
   test('playground page loads and shows mode toggles', async ({ page }) => {
     await page.goto('/de/playground');
-    await expect(page.getByText('// Verschlüsselung')).toBeVisible();
-    await expect(page.getByText('// Signaturen')).toBeVisible();
-    await expect(page.getByText('// Generieren →')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Verschlüsselung', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Signaturen', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Generieren', exact: true })).toBeVisible();
   });
 
   test('CBOM page loads and shows the inventory heading', async ({ page }) => {
@@ -43,9 +43,9 @@ test.describe('Smoke — English locale', () => {
 
   test('playground page loads in English', async ({ page }) => {
     await page.goto('/en/playground');
-    await expect(page.getByText('// Encryption')).toBeVisible();
-    await expect(page.getByText('// Signatures')).toBeVisible();
-    await expect(page.getByText('// Generate →')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Encryption', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Signatures', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
   });
 
   test('CBOM page loads in English', async ({ page }) => {
@@ -58,11 +58,26 @@ test.describe('Smoke — English locale', () => {
 test.describe('i18n — language switch', () => {
   test('German playground URL serves German UI', async ({ page }) => {
     await page.goto('/de/playground');
-    await expect(page.getByText('// Verschlüsselung')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Verschlüsselung', exact: true })).toBeVisible();
   });
 
   test('English playground URL serves English UI', async ({ page }) => {
     await page.goto('/en/playground');
-    await expect(page.getByText('// Encryption')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Encryption', exact: true })).toBeVisible();
   });
+});
+
+test('theme switch changes the page and is remembered', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/en');
+  await page.getByRole('button', { name: 'Dark', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('button', { name: 'Light', exact: true })).toBeVisible();
+});
+
+test('timeline page loads in both languages', async ({ page }) => {
+  expect((await page.goto('/de/timeline'))?.status()).toBe(200);
+  expect((await page.goto('/en/timeline'))?.status()).toBe(200);
 });

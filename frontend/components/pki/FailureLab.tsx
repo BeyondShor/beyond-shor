@@ -38,7 +38,7 @@ export default function FailureLab({ profileId, call, ready }: { profileId: Prof
       </div>
       {!ready && <p className="text-xs text-[var(--color-text-muted)]">{t('failures.needPki')}</p>}
       {variant === 'intermediateRevoked' && profileId === 'mixed' && busy && (
-        <p className="text-xs text-amber-300/90">{t('failures.slowRoot')}</p>
+        <p className="text-xs text-warn">{t('failures.slowRoot')}</p>
       )}
       {variant && (
         <Note>
@@ -50,9 +50,9 @@ export default function FailureLab({ profileId, call, ready }: { profileId: Prof
       {result && (
         <div className="grid gap-3 md:grid-cols-3">
           {result.handshakes.map((h) => (
-            <div key={h.client} className="rounded-lg border border-[var(--color-border-dim)] p-3 flex flex-col gap-2">
+            <div key={h.client} className="border border-[var(--color-border-dim)] p-3 flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs text-[var(--color-text-base)]">{t(`clients.${h.client}.name`)}</span>
+                <span className="text-xs text-[var(--color-text-base)]">{t(`clients.${h.client}.name`)}</span>
                 <Verdict ok={h.accepted}>{t(h.accepted ? 'accepted' : 'rejected')}</Verdict>
               </div>
               <ValidationList checks={h.validation.checks} showPassed={false} />

@@ -5,18 +5,26 @@ import 'katex/dist/katex.min.css';
 import './globals.css';
 
 const fontSans = localFont({
-  src: '../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
-  variable: '--font-inter',
+  src: [
+    { path: '../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2', style: 'normal' },
+    { path: '../node_modules/@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-italic.woff2', style: 'italic' },
+  ],
+  weight: '400 900',
+  variable: '--font-schibsted',
   display: 'swap',
   preload: true,
 });
 
 const fontMono = localFont({
-  src: '../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2',
-  variable: '--font-jetbrains',
+  src: '../node_modules/@fontsource-variable/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-wght-normal.woff2',
+  weight: '200 800',
+  variable: '--font-atkinson-mono',
   display: 'swap',
   preload: false,
 });
+
+// Runs before the first paint, so a stored choice does not flash in the other theme
+const THEME_SCRIPT = `try{var t=localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'`;
 
 const SITE = {
   de: {
@@ -87,7 +95,10 @@ export default async function RootLayout({
   const locale = await getLocale();
   return (
     <html lang={locale} className={`${fontSans.variable} ${fontMono.variable}`} suppressHydrationWarning>
-      <body className="flex min-h-screen flex-col antialiased">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="flex min-h-screen flex-col">
         {children}
         <script defer src="https://analytics.beyond-shor.eu/script.js" data-website-id="1cfde2d7-291d-4c33-b7a4-e182a6c12d53"></script>
       </body>

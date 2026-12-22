@@ -39,8 +39,7 @@ export default async function VerifyPage({ params, searchParams }: PageProps) {
   const safeFile = file && lagebildFiles.includes(file) ? file : '';
 
   return (
-    <div className="bg-[var(--color-bg-surface)]">
-      <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-24">
+    <div className="wrap pb-20 pt-11">
         <SignatureVerifier
           defaultSig={safeSig}
           defaultDocId={safeDocId}
@@ -49,7 +48,6 @@ export default async function VerifyPage({ params, searchParams }: PageProps) {
           defaultLagebildFile={safeFile}
           lagebildPublicKey={datasetPublicKey()}
         />
-      </div>
     </div>
   );
 }

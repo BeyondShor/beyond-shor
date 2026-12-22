@@ -34,16 +34,16 @@ function Flight({ h }: { h: HandshakeView }) {
   const max = Math.max(TCP_INITIAL_WINDOW * 1.15, tr.tcpServerBytes * 1.05, tr.quicServerBytes * 1.05);
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid gap-2 sm:grid-cols-3 font-mono text-xs">
-        <div className="rounded-lg border border-[var(--color-border-dim)] p-2.5">
+      <div className="grid gap-2 sm:grid-cols-3 text-xs">
+        <div className="border border-[var(--color-border-dim)] p-2.5">
           <div className="text-[var(--color-text-muted)]">{t('budget.chain')}</div>
           <div className="text-lg text-[var(--color-text-base)] tabular-nums">{f.bytes(h.validation.path.reduce((s, c) => s + c.der.length, 0))}</div>
         </div>
-        <div className="rounded-lg border border-[var(--color-border-dim)] p-2.5">
+        <div className="border border-[var(--color-border-dim)] p-2.5">
           <div className="text-[var(--color-text-muted)]">{t('budget.cryptoLoad')}</div>
           <div className="text-lg text-[var(--color-text-base)] tabular-nums">{f.bytes(crypto)}</div>
         </div>
-        <div className="rounded-lg border border-[var(--color-border-dim)] p-2.5">
+        <div className="border border-[var(--color-border-dim)] p-2.5">
           <div className="text-[var(--color-text-muted)]">{t('budget.flight')}</div>
           <div className="text-lg text-[var(--color-text-base)] tabular-nums">{f.bytes(tr.tcpServerBytes)}</div>
         </div>
@@ -52,11 +52,11 @@ function Flight({ h }: { h: HandshakeView }) {
         limitLabel={`${f.bytes(tr.tcpServerBytes)} / ${f.bytes(TCP_INITIAL_WINDOW)}`} />
       <BudgetBar value={tr.quicServerBytes} limit={tr.quicLimit} max={max} label={t('budget.quic', { client: f.n(tr.quicClientBytes) })}
         limitLabel={`${f.bytes(tr.quicServerBytes)} / ${f.bytes(tr.quicLimit)}`} />
-      <p className="font-mono text-xs text-[var(--color-text-muted)]">
+      <p className="text-xs text-[var(--color-text-muted)]">
         {t('budget.eap', { fragments: tr.eapRoundTrips, size: f.n(EAP_FRAGMENT) })}
       </p>
       <Collapsible summary={t('budget.details')}>
-        <div className="grid gap-4 sm:grid-cols-2 text-xs font-mono">
+        <div className="grid gap-4 sm:grid-cols-2 text-xs">
           <table className="w-full">
             <caption className="text-left text-[var(--color-text-muted)] pb-1">{t('budget.loadTitle')}</caption>
             <tbody>
@@ -89,7 +89,7 @@ function Flight({ h }: { h: HandshakeView }) {
           </table>
         </div>
         <p className="mt-3 text-xs text-[var(--color-text-muted)] leading-relaxed">{t('budget.method')}</p>
-        {h.tls.privateUseScheme && <p className="mt-2 text-xs text-amber-300/90 leading-relaxed">{t('budget.privateScheme')}</p>}
+        {h.tls.privateUseScheme && <p className="mt-2 text-xs text-warn leading-relaxed">{t('budget.privateScheme')}</p>}
       </Collapsible>
     </div>
   );
@@ -111,7 +111,7 @@ export default function ByteBudget({ handshakes }: { handshakes: HandshakeView[]
     <div className="flex flex-col gap-4">
       {panels.map((h) => (
         <div key={`${h.presented}:${h.tls.messages.certificate}`} className="flex flex-col gap-2">
-          {panels.length > 1 && <span className="font-mono text-xs text-[var(--color-primary)]">{t(`presented.${h.presented}`)}</span>}
+          {panels.length > 1 && <span className="text-xs text-[var(--color-primary)]">{t(`presented.${h.presented}`)}</span>}
           <Flight h={h} />
         </div>
       ))}

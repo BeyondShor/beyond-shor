@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { pageMeta } from '@/lib/seo';
 import NewsletterSignup from '@/components/NewsletterSignup';
+import PageHeader from '@/components/design/PageHeader';
 
 interface PageProps { params: Promise<{ locale: string }> }
 
@@ -26,15 +27,9 @@ export default async function NewsletterPage({ params }: PageProps) {
   const t = await getTranslations('newsletter.archive');
 
   return (
-    <div className="bg-[var(--color-bg-surface)]">
-      <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-24">
-        <header className="mb-10">
-          <p className="mono-label text-[var(--color-primary)] mb-2">{'// newsletter'}</p>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[var(--color-text-base)]">{t('title')}</h1>
-          <p className="mt-4 max-w-3xl text-[var(--color-text-muted)] leading-relaxed">{t('intro')}</p>
-        </header>
-        <NewsletterSignup locale={locale} source="archive" />
-      </div>
-    </div>
+    <>
+      <div className="wrap pt-11"><PageHeader title={t('title')}><p>{t('intro')}</p></PageHeader></div>
+      <NewsletterSignup locale={locale} source="archive" />
+    </>
   );
 }

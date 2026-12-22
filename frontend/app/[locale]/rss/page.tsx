@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { getArticlesForFeed } from '@/lib/strapi';
 import { goLiveDate, type RichTextBlock } from '@/lib/types';
 import RssCopyButton from '@/components/RssCopyButton';
+import PageHeader from '@/components/design/PageHeader';
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -49,80 +50,39 @@ export default async function RssPage({ params }: PageProps) {
   const articles = res?.data ?? [];
 
   return (
-    <div className="bg-[var(--color-bg-surface)]">
-      <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-24">
+    <div className="wrap pb-20 pt-11">
+      <PageHeader title={t('title')}><p>{t('intro')}</p></PageHeader>
 
-        {/* Header */}
-        <header className="mb-12">
-          <p className="mono-label text-[var(--color-primary)] mb-2">{t('label')}</p>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[var(--color-text-base)]">
-            {t('title')}
-          </h1>
-          <p className="mt-4 text-[var(--color-text-muted)] leading-relaxed">{t('intro')}</p>
-        </header>
+      <h2 className="mb-3 text-[1.5rem]">{t('feedUrlLabel')}</h2>
+      <RssCopyButton url={feedUrl} copyLabel={t('copyButton')} copiedLabel={t('copied')} />
 
-        {/* Feed URL + Copy */}
-        <div className="mb-8">
-          <p className="mono-label text-[var(--color-text-muted)] mb-3">{t('feedUrlLabel')}</p>
-          <RssCopyButton
-            url={feedUrl}
-            copyLabel={t('copyButton')}
-            copiedLabel={t('copied')}
-          />
-        </div>
-
-        {/* Article preview */}
-        <div className="mb-12">
-          <p className="mono-label text-[var(--color-primary)] mb-4">{t('previewLabel')}</p>
-          {articles.length === 0 ? (
-            <p className="text-sm text-[var(--color-text-muted)] font-mono">{t('previewEmpty')}</p>
-          ) : (
-            <ol className="space-y-6" aria-label="Vorschau RSS-Einträge">
-              {articles.map((article) => {
-                const firstRichText = article.blocks?.find(
-                  (b): b is RichTextBlock => b.__component === 'shared.rich-text',
-                );
-                const teaser = firstRichText ? stripMarkdown(firstRichText.body) : null;
-                const pubDate = new Date(goLiveDate(article)).toLocaleDateString(
-                  locale === 'de' ? 'de-DE' : 'en-US',
-                  { day: 'numeric', month: 'long', year: 'numeric' },
-                );
-
-                return (
-                  <li
-                    key={article.id}
-                    className="rounded-lg border border-[var(--color-glass-border)] bg-[var(--color-bg-base)] p-5"
-                  >
-                    <p className="mono-label text-[var(--color-text-muted)] mb-2">
-                      {pubDate}
-                    </p>
-                    <Link
-                      href={{ pathname: '/blog/[slug]', params: { slug: article.slug } }}
-                      className="font-semibold text-[var(--color-text-base)] hover:text-[var(--color-primary)] transition-colors block mb-2"
-                    >
-                      {article.title}
-                    </Link>
-                    {teaser && (
-                      <p className="text-sm text-[var(--color-text-muted)] leading-relaxed line-clamp-3">
-                        {teaser}
-                      </p>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          )}
-        </div>
-
-        {/* Back link */}
-        <Link
-          href="/blog"
-          className="mono-label text-[var(--color-primary)] hover:opacity-80 transition-opacity"
-        >
-          {t('backToBlog')}
-        </Link>
-
-      </div>
+      <h2 className="mt-14 border-b-2 border-ink pb-3.5 text-[1.5rem]">{t('previewLabel')}</h2>
+      {articles.length === 0 ? (
+        <p className="mt-5">{t('previewEmpty')}</p>
+      ) : (
+        <ol className="m-0 list-none p-0">
+          {articles.map((article) => {
+            const firstRichText = article.blocks?.find(
+              (b): b is RichTextBlock => b.__component === 'shared.rich-text',
+            );
+            const teaser = firstRichText ? stripMarkdown(firstRichText.body) : null;
+            const pubDate = new Date(goLiveDate(article)).toLocaleDateString(
+              locale === 'de' ? 'de-DE' : 'en-US',
+              { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' },
+            );
+            return (
+              <li key={article.id} className="border-b border-ln py-5">
+                <Link href={{ pathname: '/blog/[slug]', params: { slug: article.slug } }} className="quiet text-[1.35rem] font-medium leading-tight">
+                  {article.title}
+                </Link>
+                <p className="note mt-1">{pubDate}</p>
+                {teaser && <p className="mt-2 line-clamp-3 max-w-[84ch]">{teaser}</p>}
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      <p className="mt-7"><Link href="/blog" className="link inline-flex min-h-11 items-center">{t('backToBlog')}</Link></p>
     </div>
   );
 }

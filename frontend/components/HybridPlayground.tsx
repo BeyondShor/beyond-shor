@@ -82,7 +82,7 @@ function fmtMs(ms: number | undefined): string {
   return `${Math.round(ms)}ms`;
 }
 
-function truncateHex(hex: string, head = 32, tail = 16): string {
+function truncateHex(hex: string, head = 16, tail = 10): string {
   if (hex.length <= head + tail + 3) return hex;
   return `${hex.slice(0, head)}…${hex.slice(-tail)}`;
 }
@@ -114,27 +114,27 @@ function ImplInfoPanel({ toggleLabel, packageLabel, snippetLabel, packageName, p
 }: ImplInfoPanelProps) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="glass-panel rounded-lg overflow-hidden">
+    <div className="glass-panel overflow-hidden">
       <button onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center justify-between px-4 py-2.5 font-mono text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-base)] transition-colors text-left"
+        className="w-full flex items-center justify-between px-4 py-2.5 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-base)] text-left"
       >
         <span>{toggleLabel}</span>
         <span aria-hidden="true">{open ? '−' : '+'}</span>
       </button>
       {open && (
         <div className="border-t border-[var(--color-glass-border)] px-4 py-4 flex flex-col gap-4">
-          <div className="flex items-baseline gap-2 font-mono text-xs">
+          <div className="flex items-baseline gap-2 text-xs">
             <span className="text-[var(--color-text-muted)] shrink-0">{packageLabel}:</span>
             <a href={packageUrl} target="_blank" rel="noopener noreferrer"
               className="text-[var(--color-primary)] hover:underline">{packageName}</a>
           </div>
           <div className="flex flex-col gap-1.5">
-            <span className="font-mono text-xs text-[var(--color-text-muted)]">{snippetLabel}:</span>
-            <div className="text-xs overflow-x-auto rounded-lg border border-[var(--color-glass-border)] [&_pre]:p-4 [&_pre]:rounded-lg [&_pre]:overflow-x-auto"
+            <span className="text-xs text-[var(--color-text-muted)]">{snippetLabel}:</span>
+            <div className="text-xs overflow-x-auto border border-[var(--color-glass-border)] [&_pre]:p-4 [&_pre]: [&_pre]:overflow-x-auto"
               dangerouslySetInnerHTML={{ __html: snippetHtml }} />
           </div>
-          <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">{prose}</p>
-          <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">
+          <p className="text-sm leading-relaxed">{prose}</p>
+          <p className="text-sm leading-relaxed">
             {articleIntro}{' '}<Link href={{ pathname: '/blog/[slug]', params: { slug: articleSlug } }} className="text-[var(--color-primary)] hover:underline">{articleLinkText}</Link>.
           </p>
         </div>
@@ -200,7 +200,7 @@ function HexField({ label, bytes, isPrivate, hint, alwaysExpanded = false,
   }
 
   return (
-    <div className={`flex flex-col gap-1.5 transition-all ${attackerMode && isPrivate ? 'opacity-20 blur-[1px]' : ''}`}>
+    <div className={`flex flex-col gap-1.5 ${attackerMode && isPrivate ? 'opacity-20 blur-[1px]' : ''}`}>
       <div className="flex items-center gap-2 flex-wrap">
         <span aria-label={isPrivate ? t('hexPrivateLabel') : t('hexPublicLabel')}
           title={attackerMode && isPrivate ? t('attackerCannotSeeThis')
@@ -209,35 +209,35 @@ function HexField({ label, bytes, isPrivate, hint, alwaysExpanded = false,
           className="text-sm leading-none">
           <VisibilityIcon isPrivate={isPrivate} className={isPrivate ? 'text-[var(--color-text-muted)]' : 'text-[var(--color-primary)]'} />
         </span>
-        <span className="font-mono text-xs text-[var(--color-text-muted)]">{label}</span>
-        <span className="font-mono text-xs text-[var(--color-text-base)] tabular-nums">{fmtBytes(bytes.length)}</span>
+        <span className="text-xs text-[var(--color-text-muted)]">{label}</span>
+        <span className="text-xs text-[var(--color-text-base)] tabular-nums">{fmtBytes(bytes.length)}</span>
         <div className="ml-auto flex items-center gap-1">
           {tamperActive && tamperField && editHex === null && (
             <button onClick={() => { setEditHex(hex); setExpanded(true); }}
-              className="font-mono text-xs text-amber-400/80 hover:text-amber-300 transition-colors px-1.5 py-0.5 rounded border border-amber-500/30 hover:border-amber-400">
-              edit
+              className="link min-h-8 px-1 text-sm">
+              {t('edit')}
             </button>
           )}
           {tamperActive && tamperField && editHex !== null && (
             <button onClick={() => { setEditHex(null); setHexError(false); onReset?.(); }}
-              className="font-mono text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-base)] transition-colors px-1.5 py-0.5 rounded border border-[var(--color-glass-border)]">
-              reset
+              className="link min-h-8 px-1 text-sm">
+              {t('reset')}
             </button>
           )}
           {needsTruncate && (
             <button onClick={() => setExpanded(v => !v)}
-              className="font-mono text-xs text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors px-1.5 py-0.5 rounded border border-[var(--color-glass-border)] hover:border-[var(--color-primary)]">
-              {expanded ? '↑' : '↓'}
+              className="link min-h-8 px-1 text-sm">
+              {expanded ? t('collapse') : t('expand')}
             </button>
           )}
           <button onClick={handleCopy}
-            className="font-mono text-xs text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors px-1.5 py-0.5 rounded border border-[var(--color-glass-border)] hover:border-[var(--color-primary)]">
-            {copied ? '✓' : 'copy'}
+            className="link min-h-8 px-1 text-sm">
+            {copied ? t('copied') : t('copy')}
           </button>
         </div>
       </div>
 
-      {hint && <span className="font-mono text-xs text-[var(--color-text-muted)] leading-relaxed">{hint}</span>}
+      {hint && <span className="text-xs text-[var(--color-text-muted)] leading-relaxed">{hint}</span>}
 
       {isEditing ? (
         <div className="flex flex-col gap-1">
@@ -245,31 +245,31 @@ function HexField({ label, bytes, isPrivate, hint, alwaysExpanded = false,
             value={editHex ?? ''}
             onChange={e => handleEdit(e.target.value)}
             rows={3}
-            className={`font-mono text-xs break-all leading-relaxed px-3 py-2 rounded-lg border w-full bg-[var(--color-bg-base)] text-amber-300 focus:outline-none resize-none ${
-              hexError ? 'border-red-500/60' : 'border-amber-500/40'
+            className={`font-mono text-xs break-all leading-relaxed px-3 py-2 border w-full bg-[var(--color-bg-base)] text-warn focus:outline-none resize-none ${
+              hexError ? 'border-vul' : 'border-warn'
             }`}
             spellCheck={false}
           />
           <div className="flex items-center gap-2">
             <button onClick={handleTamperSubmit} disabled={hexError || lengthError}
-              className="font-mono text-xs px-3 py-1 rounded border border-amber-500/40 text-amber-400 hover:border-amber-400 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              className="text-sm px-3 py-1 border border-warn text-warn hover:border-warn disabled:opacity-40 disabled:cursor-not-allowed">
               {t('tamperButton')}
             </button>
-            {hexError && <span className="font-mono text-xs text-red-400">{t('invalidHexInput')}</span>}
-            {lengthError && <span className="font-mono text-xs text-red-400">{t('tamperLengthError', { n: bytes.length })}</span>}
+            {hexError && <span className="text-xs text-vult">{t('invalidHexInput')}</span>}
+            {lengthError && <span className="text-xs text-vult">{t('tamperLengthError', { n: bytes.length })}</span>}
           </div>
         </div>
       ) : (
-        <div className={`font-mono text-xs break-all leading-relaxed px-3 py-2 rounded-lg border ${
+        <div className={`font-mono text-xs break-all leading-relaxed px-3 py-2 border ${
           variant === 'wrong'
-            ? 'text-red-300/90 border-red-500/40 bg-red-500/8'
+            ? 'text-vult border-vul bg-pan'
             : isPrivate
-              ? 'text-[var(--color-text-dim)] border-[var(--color-glass-border)] bg-[var(--color-bg-base)]'
+              ? 'border-dashed border-mut bg-bg-base text-mut'
               : attackerMode
-                ? 'text-[var(--color-primary)] border-red-500/40 bg-red-500/5'
+                ? 'text-[var(--color-primary)] border-vul bg-pan'
                 : tamperActive && tamperField && editHex === null
-                  ? 'text-amber-300/80 border-amber-500/30 bg-amber-500/5 cursor-pointer'
-                  : 'text-[var(--color-primary)] border-[var(--color-primary)]/20 bg-[var(--color-primary)]/5'
+                  ? 'text-warn border-warn bg-pan cursor-pointer'
+                  : 'border-ln bg-bg-base text-ink'
         }`}
           onClick={tamperActive && tamperField ? () => { setEditHex(hex); setExpanded(true); } : undefined}
         >
@@ -285,10 +285,10 @@ function HexField({ label, bytes, isPrivate, hint, alwaysExpanded = false,
 function IdenticalBadge({ label, quantumSafe = false }: { label: string; quantumSafe?: boolean }) {
   return (
     <div className="flex justify-center">
-      <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-xs whitespace-nowrap ${
+      <span className={`inline-flex items-center gap-1 border px-2.5 py-0.5 text-xs whitespace-nowrap ${
         quantumSafe
-          ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-300'
-          : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+          ? 'border-safe bg-pan text-safe'
+          : 'border-safe bg-pan text-safe'
       }`}>{label}</span>
     </div>
   );
@@ -297,7 +297,7 @@ function IdenticalBadge({ label, quantumSafe = false }: { label: string; quantum
 function BreachedBadge({ label }: { label: string }) {
   return (
     <div className="flex justify-center">
-      <span className="inline-flex items-center gap-1 rounded-full border border-red-500/40 bg-red-500/10 px-2.5 py-0.5 font-mono text-xs text-red-400 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1 border border-vul bg-pan px-2.5 py-0.5 text-xs text-vult whitespace-nowrap">
         {label}
       </span>
     </div>
@@ -315,28 +315,27 @@ function SplitStepCard({ number, title, desc, left, right, leftLabel, rightLabel
   footer?: React.ReactNode;
 }) {
   return (
-    <div className="glass-panel rounded-xl border border-[var(--color-glass-border)] p-5 flex flex-col gap-4 animate-fade-up">
-      <div className="flex flex-col gap-1">
-        <span className="font-mono text-xs text-[var(--color-primary)]">{number}</span>
-        <h2 className="text-[var(--color-text-base)] font-semibold text-lg">{title}</h2>
-        <p className="text-[var(--color-text-muted)] text-sm leading-relaxed">{desc}</p>
+    <div className="flex flex-col gap-5 border-t-2 border-ink pt-7">
+      <div>
+        <h2 className="text-[1.6rem]"><span className="mr-3 text-mut">{number}</span>{title}</h2>
+        <p className="mt-2 max-w-[78ch]">{desc}</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-[1fr_112px_1fr] gap-3">
-        <div className="glass-panel rounded-lg p-3 flex flex-col gap-3">
-          <span className="mono-label text-[var(--color-text-dim)] border-b border-[var(--color-glass-border)] pb-1.5">{leftLabel}</span>
+        <div className="flex min-w-0 flex-col gap-3 bg-pan p-4">
+          <span className="font-bold">{leftLabel}</span>
           {left}
         </div>
         <div className="flex sm:flex-col items-center justify-center gap-3 py-1">
           {exchange?.map((item, i) => (
             <div key={i} className="flex flex-col items-center gap-1 text-center">
-              <span className="font-mono text-base text-[var(--color-primary)]/80" aria-hidden="true">{item.direction}</span>
-              <span className="font-mono text-xs leading-tight text-[var(--color-text-muted)] whitespace-nowrap">{item.label}</span>
+              <span className="text-base text-[var(--color-primary)]/80" aria-hidden="true">{item.direction}</span>
+              <span className="text-xs leading-tight text-[var(--color-text-muted)] whitespace-nowrap">{item.label}</span>
             </div>
           ))}
           {badge}
         </div>
-        <div className="glass-panel rounded-lg p-3 flex flex-col gap-3">
-          <span className="mono-label text-[var(--color-text-dim)] border-b border-[var(--color-glass-border)] pb-1.5">{rightLabel}</span>
+        <div className="flex min-w-0 flex-col gap-3 bg-pan p-4">
+          <span className="font-bold">{rightLabel}</span>
           {right}
         </div>
       </div>
@@ -351,11 +350,10 @@ function StepCard({ number, title, desc, children }: {
   number: string; title: string; desc: string; children: React.ReactNode;
 }) {
   return (
-    <div className="glass-panel rounded-xl border border-[var(--color-glass-border)] p-5 flex flex-col gap-4 animate-fade-up">
-      <div className="flex flex-col gap-1">
-        <span className="font-mono text-xs text-[var(--color-primary)]">{number}</span>
-        <h2 className="text-[var(--color-text-base)] font-semibold text-lg">{title}</h2>
-        <p className="text-[var(--color-text-muted)] text-sm leading-relaxed">{desc}</p>
+    <div className="flex flex-col gap-5 border-t-2 border-ink pt-7">
+      <div>
+        <h2 className="text-[1.6rem]"><span className="mr-3 text-mut">{number}</span>{title}</h2>
+        <p className="mt-2 max-w-[78ch]">{desc}</p>
       </div>
       <div className="flex flex-col gap-3">{children}</div>
     </div>
@@ -381,46 +379,46 @@ function RaceCard({ kem, entry }: { kem: KemAlgorithm; entry: RaceEntry }) {
   const isWaiting = entry.phase === 'waiting';
 
   return (
-    <div className={`glass-panel rounded-lg border p-3 flex flex-col gap-2 ${
-      isDone  ? 'border-emerald-500/20'
-      : isRunning ? (kem === 'mceliece' ? 'border-amber-500/30' : 'border-[var(--color-primary)]/20')
+    <div className={`glass-panel border p-3 flex flex-col gap-2 ${
+      isDone  ? 'border-safe'
+      : isRunning ? (kem === 'mceliece' ? 'border-warn' : 'border-[var(--color-primary)]/20')
       : 'border-[var(--color-glass-border)]'
     }`}>
       <div className="flex items-center justify-between gap-2">
-        <span className={`font-mono text-xs ${isDone ? 'text-emerald-400' : 'text-[var(--color-text-muted)]'}`}>
+        <span className={` text-xs ${isDone ? 'text-safe' : 'text-[var(--color-text-muted)]'}`}>
           {KEM_DISPLAY_NAMES[kem]}
         </span>
-        {isRunning && <Spinner className={kem === 'mceliece' ? 'text-amber-400' : 'text-[var(--color-primary)]'} />}
-        {isDone    && <span className="font-mono text-xs text-emerald-400">{t('raceDone')}</span>}
-        {isWaiting && <span className="font-mono text-xs text-[var(--color-text-dim)]">{t('raceWaiting')}</span>}
-        {entry.phase === 'error' && <span className="font-mono text-xs text-red-400">{t('raceError')}</span>}
+        {isRunning && <Spinner className={kem === 'mceliece' ? 'text-warn' : 'text-[var(--color-primary)]'} />}
+        {isDone    && <span className="text-xs text-safe">{t('raceDone')}</span>}
+        {isWaiting && <span className="text-xs text-[var(--color-text-dim)]">{t('raceWaiting')}</span>}
+        {entry.phase === 'error' && <span className="text-xs text-vult">{t('raceError')}</span>}
       </div>
       {(isDone || entry.keygenMs !== undefined) && (
         <div className="flex flex-col gap-0.5">
           {entry.keygenMs !== undefined && (
-            <span className="font-mono text-xs text-[var(--color-text-muted)]">
+            <span className="text-xs text-[var(--color-text-muted)]">
               {t('raceKeygen', { t: fmtMs(entry.keygenMs) })}
             </span>
           )}
           {entry.encapMs !== undefined && (
-            <span className="font-mono text-xs text-[var(--color-text-muted)]">
+            <span className="text-xs text-[var(--color-text-muted)]">
               {t('raceEncap', { t: fmtMs(entry.encapMs) })}
             </span>
           )}
           {entry.decapMs !== undefined && (
-            <span className="font-mono text-xs text-[var(--color-text-muted)]">
+            <span className="text-xs text-[var(--color-text-muted)]">
               {t('raceDecap', { t: fmtMs(entry.decapMs) })}
             </span>
           )}
           {entry.totalMs !== undefined && (
-            <span className={`font-mono text-xs font-semibold mt-0.5 ${
-              entry.totalMs > 1000 ? 'text-amber-400' : 'text-emerald-400'
+            <span className={` text-xs font-semibold mt-0.5 ${
+              entry.totalMs > 1000 ? 'text-warn' : 'text-safe'
             }`}>
               {t('raceTotal', { t: fmtMs(entry.totalMs) })}
             </span>
           )}
           {entry.pubKeyBytes !== undefined && (
-            <span className="flex flex-col font-mono text-xs text-[var(--color-text-muted)] mt-0.5">
+            <span className="flex flex-col text-xs text-[var(--color-text-muted)] mt-0.5">
               <span>{t('racePubKey', { size: formatBytes(entry.pubKeyBytes) })}</span>
               {entry.ciphertextBytes !== undefined && <span>{t('raceCiphertext', { size: formatBytes(entry.ciphertextBytes) })}</span>}
             </span>
@@ -428,7 +426,7 @@ function RaceCard({ kem, entry }: { kem: KemAlgorithm; entry: RaceEntry }) {
         </div>
       )}
       {isRunning && entry.totalMs === undefined && (
-        <span className="font-mono text-xs text-[var(--color-text-dim)]">{t('raceRunning')}</span>
+        <span className="text-xs text-[var(--color-text-dim)]">{t('raceRunning')}</span>
       )}
     </div>
   );
@@ -450,25 +448,25 @@ function MallorySummaryCard({ kem, attackerMode, quantumMode }: {
     kem === 'mceliece' ? 'malloryCantBreakMceliece' : 'malloryCantBreakFrodokem';
 
   return (
-    <div className="glass-panel rounded-xl border border-red-500/20 p-5 flex flex-col gap-4 animate-fade-up">
+    <div className="glass-panel border border-vul p-5 flex flex-col gap-4">
       {attackerMode && (
         <>
-          <span className="font-mono text-xs text-red-400/80">{t('mallorySummaryTitle')}</span>
+          <span className="text-xs text-vult">{t('mallorySummaryTitle')}</span>
           <div className="flex flex-wrap gap-2">
             {MALLORY_HAS_KEYS.map(key => (
-              <span key={key} className="font-mono text-xs px-2 py-0.5 rounded border border-red-500/20 bg-red-500/5 text-red-400/70">
+              <span key={key} className="text-xs px-2 py-0.5 border border-vul bg-pan text-vult">
                 {t(key)}
               </span>
             ))}
           </div>
           <div className="flex flex-col gap-1.5 border-t border-[var(--color-glass-border)] pt-3">
-            <span className="font-mono text-xs text-[var(--color-text-muted)]">{t('mallorySummaryNeeds')}</span>
-            <p className="font-mono text-xs text-[var(--color-text-muted)] leading-relaxed">{t(cantBreakKey)}</p>
+            <span className="text-xs text-[var(--color-text-muted)]">{t('mallorySummaryNeeds')}</span>
+            <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">{t(cantBreakKey)}</p>
           </div>
         </>
       )}
       {quantumMode && (
-        <div className="rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2.5 font-mono text-xs text-red-400/80 leading-relaxed">
+        <div className="border border-vul bg-pan px-3 py-2.5 text-xs text-vult leading-relaxed">
           {t('mallorySummaryQuantum')}
         </div>
       )}
@@ -481,10 +479,10 @@ function MallorySummaryCard({ kem, attackerMode, quantumMode }: {
 function RealWorldCard({ items }: { items: RealWorldItem[] }) {
   const t = useTranslations('playground');
   return (
-    <div className="glass-panel rounded-xl border border-[var(--color-glass-border)] p-5 flex flex-col gap-4 animate-fade-up">
+    <div className="bg-pan p-5 sm:p-6 flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <span className="font-mono text-xs text-[var(--color-primary)]">{t('realWorldTitle')}</span>
-        <p className="font-mono text-xs text-[var(--color-text-muted)]">{t('realWorldIntro')}</p>
+        <span className="text-xs text-[var(--color-primary)]">{t('realWorldTitle')}</span>
+        <p className="text-xs text-[var(--color-text-muted)]">{t('realWorldIntro')}</p>
       </div>
       <table className="w-full border-collapse">
         <tbody>
@@ -493,14 +491,14 @@ function RealWorldCard({ items }: { items: RealWorldItem[] }) {
               <td className="py-2 pr-5 shrink-0 w-px whitespace-nowrap">
                 {link ? (
                   <a href={link} target="_blank" rel="noopener noreferrer"
-                    className="font-mono text-xs text-[var(--color-primary)] hover:underline">
+                    className="text-xs text-[var(--color-primary)] hover:underline">
                     {name}
                   </a>
                 ) : (
-                  <span className="font-mono text-xs text-[var(--color-primary)]">{name}</span>
+                  <span className="text-xs text-[var(--color-primary)]">{name}</span>
                 )}
               </td>
-              <td className="py-2 font-mono text-xs text-[var(--color-text-muted)] leading-relaxed">
+              <td className="py-2 text-xs text-[var(--color-text-muted)] leading-relaxed">
                 {description}
               </td>
             </tr>
@@ -539,11 +537,11 @@ function runOnce(kem: KemAlgorithm, input: string): Promise<BenchmarkRun> {
 // ── Chart constants ─────────────────────────────────────────────────────────
 
 const KEM_CLR: Record<KemAlgorithm, string> = {
-  mlkem:    '#06b6d4',
-  frodokem: '#a78bfa',
-  mceliece: '#fbbf24',
+  mlkem:    'var(--safe)',
+  frodokem: 'var(--safe)',
+  mceliece: 'var(--safe)',
 };
-const OUTLIER_CLR = '#f87171';
+const OUTLIER_CLR = 'var(--vul)';
 
 // 20 deterministic horizontal jitter offsets (px from group centre)
 const JITTER20 = [
@@ -616,7 +614,7 @@ function BenchmarkChart({ title, datasets }: {
   return (
     <svg viewBox={`0 0 ${VW} ${VH}`} className="w-full" style={{ height: 'auto', maxHeight: 260 }} aria-label={title}>
       {/* chart area */}
-      <rect x={ML} y={MT} width={CW} height={CH} fill="rgba(15,23,42,0.55)" rx="3" />
+      <rect x={ML} y={MT} width={CW} height={CH} fill="var(--pan)" rx="3" />
 
       {/* grid + Y-axis ticks */}
       {uniqueTicks.map(v => {
@@ -624,9 +622,9 @@ function BenchmarkChart({ title, datasets }: {
         if (y < MT - 2 || y > MT + CH + 2) return null;
         return (
           <g key={v}>
-            <line x1={ML} y1={y} x2={ML + CW} y2={y} stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
-            <text x={ML - 5} y={y + 3.5} textAnchor="end" fill="#94a3b8"
-              fontSize="9" fontFamily="'JetBrains Mono',monospace">
+            <line x1={ML} y1={y} x2={ML + CW} y2={y} stroke="var(--ln)" strokeWidth="1" />
+            <text x={ML - 5} y={y + 3.5} textAnchor="end" fill="var(--mut)"
+              fontSize="9" fontFamily="inherit">
               {fmtTick(v)}
             </text>
           </g>
@@ -634,25 +632,25 @@ function BenchmarkChart({ title, datasets }: {
       })}
 
       {/* Y-axis */}
-      <line x1={ML} y1={MT} x2={ML} y2={MT + CH} stroke="#334155" strokeWidth="1.2" />
+      <line x1={ML} y1={MT} x2={ML} y2={MT + CH} stroke="var(--ink)" strokeWidth="1.2" />
 
       {/* Y-axis unit label (rotated) */}
-      <text x={11} y={MT + CH / 2} textAnchor="middle" fill="#64748b"
-        fontSize="9" fontFamily="'JetBrains Mono',monospace"
+      <text x={11} y={MT + CH / 2} textAnchor="middle" fill="var(--mut)"
+        fontSize="9" fontFamily="inherit"
         transform={`rotate(-90 11 ${MT + CH / 2})`}>
         ms (log₁₀)
       </text>
 
       {/* Chart title */}
-      <text x={ML + CW / 2} y={MT - 10} textAnchor="middle" fill="#cbd5e1"
-        fontSize="11" fontFamily="'JetBrains Mono',monospace" fontWeight="bold">
+      <text x={ML + CW / 2} y={MT - 10} textAnchor="middle" fill="var(--ink)"
+        fontSize="11" fontFamily="inherit" fontWeight="bold">
         {title}
       </text>
 
       {/* Vertical group separators */}
       {datasets.map((_, i) => i > 0 && (
         <line key={i} x1={ML + GW * i} y1={MT} x2={ML + GW * i} y2={MT + CH}
-          stroke="rgba(255,255,255,0.04)" strokeWidth="1" strokeDasharray="3,3" />
+          stroke="var(--ln)" strokeWidth="1" strokeDasharray="3,3" />
       ))}
 
       {/* Per-dataset: box plot + CI + jitter */}
@@ -697,11 +695,11 @@ function BenchmarkChart({ title, datasets }: {
             {/* 95% CI error bar (dashed, offset right of box) */}
             <g opacity="0.72">
               <line x1={cx + CI_OFF} y1={yCiLo} x2={cx + CI_OFF} y2={yCiHi}
-                stroke="#e2e8f0" strokeWidth="1.5" strokeDasharray="2,1.5" />
+                stroke="var(--ink)" strokeWidth="1.5" strokeDasharray="2,1.5" />
               <line x1={cx + CI_OFF - 4} y1={yCiLo} x2={cx + CI_OFF + 4} y2={yCiLo}
-                stroke="#e2e8f0" strokeWidth="1.5" />
+                stroke="var(--ink)" strokeWidth="1.5" />
               <line x1={cx + CI_OFF - 4} y1={yCiHi} x2={cx + CI_OFF + 4} y2={yCiHi}
-                stroke="#e2e8f0" strokeWidth="1.5" />
+                stroke="var(--ink)" strokeWidth="1.5" />
             </g>
             {/* Jittered individual measurements */}
             {values.map((v, i) => {
@@ -715,12 +713,12 @@ function BenchmarkChart({ title, datasets }: {
               );
             })}
             {/* X-axis label */}
-            <text x={cx} y={MT + CH + 14} textAnchor="middle" fill="#94a3b8"
-              fontSize="9.5" fontFamily="'JetBrains Mono',monospace">
+            <text x={cx} y={MT + CH + 14} textAnchor="middle" fill="var(--mut)"
+              fontSize="9.5" fontFamily="inherit">
               {KEM_DISPLAY_NAMES[kem].split(' ').slice(0, 2).join('\u00A0')}
             </text>
-            <text x={cx} y={MT + CH + 26} textAnchor="middle" fill="#64748b"
-              fontSize="8.5" fontFamily="'JetBrains Mono',monospace">
+            <text x={cx} y={MT + CH + 26} textAnchor="middle" fill="var(--mut)"
+              fontSize="8.5" fontFamily="inherit">
               {KEM_DISPLAY_NAMES[kem].split(' ').slice(2).join('\u00A0')}
             </text>
           </g>
@@ -728,20 +726,20 @@ function BenchmarkChart({ title, datasets }: {
       })}
 
       {/* Legend row */}
-      <g fontSize="8" fontFamily="'JetBrains Mono',monospace" fill="#64748b">
-        <circle cx={LX + 4}   cy={LY} r={2.5} fill="#94a3b8" opacity="0.4" />
+      <g fontSize="8" fontFamily="inherit" fill="var(--mut)">
+        <circle cx={LX + 4}   cy={LY} r={2.5} fill="var(--mut)" opacity="0.4" />
         <text   x={LX + 10}  y={LY + 3}>{t('chartLegendMeasurement')}</text>
         <rect   x={LX + 57}  y={LY - 4} width={9} height={8}
-          fill="#94a3b8" fillOpacity="0.13" stroke="#94a3b8" strokeOpacity="0.5" strokeWidth="1" rx="1" />
+          fill="var(--mut)" fillOpacity="0.13" stroke="var(--mut)" strokeOpacity="0.5" strokeWidth="1" rx="1" />
         <text   x={LX + 68}  y={LY + 3}>{t('chartLegendIQR')}</text>
-        <line   x1={LX + 90} y1={LY} x2={LX + 102} y2={LY} stroke="#94a3b8" strokeWidth="2.5" opacity="0.9" />
+        <line   x1={LX + 90} y1={LY} x2={LX + 102} y2={LY} stroke="var(--mut)" strokeWidth="2.5" opacity="0.9" />
         <text   x={LX + 105} y={LY + 3}>{t('chartLegendMedian')}</text>
         <polygon
           points={`${LX + 148},${LY - 3.5} ${LX + 153},${LY} ${LX + 148},${LY + 3.5} ${LX + 143},${LY}`}
-          fill="#94a3b8" fillOpacity="0.55" />
+          fill="var(--mut)" fillOpacity="0.55" />
         <text   x={LX + 156} y={LY + 3}>{t('chartLegendMean')}</text>
         <line   x1={LX + 191} y1={LY - 4} x2={LX + 191} y2={LY + 4}
-          stroke="#e2e8f0" strokeWidth="1.5" opacity="0.72" />
+          stroke="var(--ink)" strokeWidth="1.5" opacity="0.72" />
         <text   x={LX + 196} y={LY + 3}>{t('chartLegendCI95')}</text>
         <circle cx={LX + 240} cy={LY} r={3} fill={OUTLIER_CLR} opacity="0.9" />
         <text   x={LX + 246} y={LY + 3}>{t('chartLegendOutliers')}</text>
@@ -776,9 +774,9 @@ function StatTooltip({ label, tip }: { label: string; tip: string }) {
     return createPortal(
       <div
         style={{ position: 'fixed', left, top, transform: above ? 'translateY(-100%)' : 'none', zIndex: 9999 }}
-        className="w-72 rounded-lg border border-[var(--color-glass-border)] bg-[var(--color-bg-surface)] shadow-2xl px-4 py-3 pointer-events-none"
+        className="w-72 border border-[var(--color-glass-border)] bg-[var(--color-bg-surface)] px-4 py-3 pointer-events-none"
       >
-        <div className="font-mono text-xs font-semibold text-[var(--color-text-base)] mb-1.5">{label}</div>
+        <div className="text-xs font-semibold text-[var(--color-text-base)] mb-1.5">{label}</div>
         <div className="font-sans text-xs text-[var(--color-text-muted)] leading-relaxed">{tip}</div>
       </div>,
       document.body,
@@ -805,7 +803,7 @@ function AbbrevTooltip({ abbrev, full }: { abbrev: string; full: string }) {
   const tooltipEl = rect ? createPortal(
     <div
       style={{ position: 'fixed', left: rect.left + rect.width / 2, top: rect.top - 6, transform: 'translate(-50%, -100%)', zIndex: 9999 }}
-      className="rounded border border-[var(--color-glass-border)] bg-[var(--color-bg-surface)] shadow-xl px-2 py-1 pointer-events-none font-mono text-xs text-[var(--color-text-base)] whitespace-nowrap"
+      className="border border-[var(--color-glass-border)] bg-[var(--color-bg-surface)] px-2 py-1 pointer-events-none text-xs text-[var(--color-text-base)] whitespace-nowrap"
     >
       {full}
     </div>,
@@ -846,15 +844,15 @@ function StatsTable({ kem, kg, ec, dc, pubKeyBytes, ciphertextBytes, ssBytes }: 
   const formatBytes = useFormatBytes();
   const isMc    = kem === 'mceliece';
   const isFrodo = kem === 'frodokem';
-  const clr     = isMc ? 'text-amber-400' : isFrodo ? 'text-violet-400' : 'text-[var(--color-primary)]';
-  const border  = isMc ? 'border-amber-500/20' : isFrodo ? 'border-violet-500/20' : 'border-[var(--color-primary)]/20';
+  const clr     = isMc ? 'text-warn' : isFrodo ? 'text-ink' : 'text-[var(--color-primary)]';
+  const border  = isMc ? 'border-warn' : isFrodo ? 'border-ink' : 'border-[var(--color-primary)]/20';
 
   return (
-    <div className={`rounded-lg border overflow-hidden ${border}`}>
+    <div className={` border overflow-hidden ${border}`}>
       <button onClick={() => setOpen(v => !v)}
-        className="w-full flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5 text-left hover:bg-white/2 transition-colors">
-        <span className={`font-mono text-xs font-semibold ${clr}`}>{KEM_DISPLAY_NAMES[kem]}</span>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[var(--color-text-muted)]">
+        className="w-full flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5 text-left hover:bg-[var(--color-text-base)]/2">
+        <span className={` text-xs font-semibold ${clr}`}>{KEM_DISPLAY_NAMES[kem]}</span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-text-muted)]">
           <span className="tabular-nums">
             <AbbrevTooltip abbrev="pk" full="Public Key" /> {formatBytes(pubKeyBytes)} · <AbbrevTooltip abbrev="ct" full="Ciphertext" /> {formatBytes(ciphertextBytes)} · <AbbrevTooltip abbrev="ss" full="Shared Secret" /> {formatBytes(ssBytes)}
           </span>
@@ -864,7 +862,7 @@ function StatsTable({ kem, kg, ec, dc, pubKeyBytes, ciphertextBytes, ssBytes }: 
       </button>
       {open && (
         <div className="border-t border-[var(--color-glass-border)] overflow-x-auto">
-          <table className="w-full font-mono text-xs">
+          <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-[var(--color-glass-border)]">
                 <th className="text-left px-4 py-1.5 text-[var(--color-text-muted)] font-normal whitespace-nowrap">{t('statMetric')}</th>
@@ -938,27 +936,27 @@ function BenchmarkPanel({ benchmark, active, onStop, onClose, onShare, shareCopi
   });
 
   return (
-    <div className="glass-panel rounded-xl border border-[var(--color-glass-border)] p-5 flex flex-col gap-5 animate-fade-up">
+    <div className="bg-pan p-5 sm:p-6 flex flex-col gap-5">
 
       {/* ── Header ── */}
       <div className="flex items-center justify-between gap-3">
-        <span className="font-mono text-xs text-[var(--color-primary)]">{t('benchmarkTitle')}</span>
+        <span className="text-xs text-[var(--color-primary)]">{t('benchmarkTitle')}</span>
         <div className="flex items-center gap-2">
           {active && (
             <button onClick={onStop}
-              className="font-mono text-xs px-2.5 py-1 rounded border border-red-500/30 text-red-400/70 hover:border-red-400 hover:text-red-400 transition-colors">
+              className="text-sm px-2.5 py-1 border border-vul text-vult hover:border-vul hover:text-vult">
               {t('benchmarkStop')}
             </button>
           )}
           {!active && onShare && allDone && (
             <button onClick={onShare}
-              className="font-mono text-xs px-2.5 py-1 rounded border border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors">
+              className="chip">
               {shareCopied ? t('shareCopied') : t('shareButton')}
             </button>
           )}
           {!active && (
             <button onClick={onClose}
-              className="font-mono text-xs px-2.5 py-1 rounded border border-[var(--color-glass-border)] text-[var(--color-text-dim)] hover:border-[var(--color-text-muted)] hover:text-[var(--color-text-muted)] transition-colors">
+              className="chip">
               {t('benchmarkClose')}
             </button>
           )}
@@ -972,22 +970,22 @@ function BenchmarkPanel({ benchmark, active, onStop, onClose, onShare, shareCopi
             const state = benchmark[k];
             if (!state) return null;
             const isMc = k === 'mceliece';
-            const clr  = isMc ? 'text-amber-400' : k === 'frodokem' ? 'text-violet-400' : 'text-[var(--color-primary)]';
+            const clr  = isMc ? 'text-warn' : k === 'frodokem' ? 'text-ink' : 'text-[var(--color-primary)]';
             const isDone    = state.status === 'done';
             const isRunning = state.status === 'running';
             const isWaiting = state.status === 'waiting';
             return (
-              <div key={k} className={`rounded-lg border p-3 flex flex-col gap-1 ${
-                isDone    ? 'border-emerald-500/20'
-                : isRunning ? (isMc ? 'border-amber-500/30' : 'border-[var(--color-primary)]/20')
+              <div key={k} className={` border p-3 flex flex-col gap-1 ${
+                isDone    ? 'border-safe'
+                : isRunning ? (isMc ? 'border-warn' : 'border-[var(--color-primary)]/20')
                 : 'border-[var(--color-glass-border)]'
               }`}>
                 <div className="flex items-center justify-between gap-2">
-                  <span className={`font-mono text-xs font-semibold ${clr}`}>{KEM_DISPLAY_NAMES[k]}</span>
-                  {isRunning && <Spinner className={isMc ? 'text-amber-400' : 'text-[var(--color-primary)]'} />}
+                  <span className={` text-xs font-semibold ${clr}`}>{KEM_DISPLAY_NAMES[k]}</span>
+                  {isRunning && <Spinner className={isMc ? 'text-warn' : 'text-[var(--color-primary)]'} />}
                 </div>
-                <span className={`font-mono text-xs tabular-nums ${
-                  isDone ? 'text-emerald-400' : isWaiting ? 'text-[var(--color-text-muted)]' : 'text-[var(--color-text-base)]'
+                <span className={` text-xs tabular-nums ${
+                  isDone ? 'text-safe' : isWaiting ? 'text-[var(--color-text-muted)]' : 'text-[var(--color-text-base)]'
                 }`}>
                   {isWaiting ? t('benchmarkWaiting')
                   : state.status === 'error' ? t('benchmarkError')
@@ -1010,7 +1008,7 @@ function BenchmarkPanel({ benchmark, active, onStop, onClose, onShare, shareCopi
             const ds = chartDatasets(op);
             if (ds.length === 0) return null;
             return (
-              <div key={op} className="rounded-lg border border-[var(--color-glass-border)] overflow-hidden p-1">
+              <div key={op} className="border border-[var(--color-glass-border)] overflow-hidden p-1">
                 <BenchmarkChart title={`// ${label}`} datasets={ds} />
               </div>
             );
@@ -1021,7 +1019,7 @@ function BenchmarkPanel({ benchmark, active, onStop, onClose, onShare, shareCopi
       {/* ── Numeric stats tables (collapsible per KEM) ── */}
       {allDone && (
         <div className="flex flex-col gap-2">
-          <span className="font-mono text-xs text-[var(--color-text-muted)]">{t('benchmarkStatsTitle')}</span>
+          <span className="text-xs text-[var(--color-text-muted)]">{t('benchmarkStatsTitle')}</span>
           {BENCH_KEMS.map(k => {
             const s = getStats(k);
             if (!s) return null;
@@ -1031,7 +1029,7 @@ function BenchmarkPanel({ benchmark, active, onStop, onClose, onShare, shareCopi
         </div>
       )}
 
-      <span className="font-mono text-xs text-[var(--color-text-muted)] leading-relaxed">
+      <span className="text-xs text-[var(--color-text-muted)] leading-relaxed">
         {t('benchmarkNote')}
       </span>
     </div>
@@ -1359,15 +1357,14 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
     <div>
       {/* ── Header ── */}
       <header className="mb-8">
-        <p className="mono-label text-[var(--color-primary)] mb-2">{t('label')}</p>
-        <h1 className="text-3xl sm:text-4xl font-bold text-[var(--color-text-base)]">{t('title')}</h1>
-        <p className="mt-4 text-[var(--color-text-muted)] leading-relaxed">{t('intro')}</p>
+        <h1 className="text-[clamp(2.4rem,5vw,3.75rem)] leading-[1.02] tracking-[-0.03em] text-[var(--color-text-base)]">{t('title')}</h1>
+        <p className="mt-4 leading-relaxed">{t('intro')}</p>
       </header>
 
       <div className="flex flex-col gap-8">
 
         {/* ── Input + Config panel ── */}
-        <div className="glass-panel rounded-xl border border-[var(--color-glass-border)] p-5 flex flex-col gap-5">
+        <div className="bg-pan p-5 sm:p-6 flex flex-col gap-5">
 
           {/* KEM selector */}
           <div className="flex flex-col gap-2">
@@ -1377,10 +1374,10 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
                 <button key={k}
                   onClick={() => { setKem(k); setSteps({}); setPhase('idle'); setTamperMode(false); setTamperReplay(null); setTamperRunning(false); }}
                   disabled={isRunning}
-                  className={`font-mono text-xs px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-50 ${
+                  className={`chip disabled:opacity-50 ${
                     kem === k
-                      ? 'border-[var(--color-primary)] text-[var(--color-primary)] bg-[var(--color-primary)]/10'
-                      : 'border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
+                      ? '!border-ink bg-ink text-bg-base'
+                      : ''
                   }`}>
                   {t(KEM_LABEL_KEYS[k] as Parameters<typeof t>[0])}
                 </button>
@@ -1390,19 +1387,17 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
 
           {/* McEliece warning */}
           {isMcEliece && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-xs text-amber-400/90">
-              <span aria-hidden="true" className="mt-0.5 shrink-0">⚠</span>
+            <div className="max-w-[84ch] border-l-4 border-warn bg-pan px-5 py-4">
               <span>{t('mcElieceWarning')}</span>
             </div>
           )}
           {isMcEliece && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-xs text-amber-400/90">
-              <span aria-hidden="true" className="mt-0.5 shrink-0">⚠</span>
+            <div className="max-w-[84ch] border-l-4 border-warn bg-pan px-5 py-4">
               <span>
                 {t.rich('mcElieceBsiNote', {
                   a: (chunks) => (
                     <Link href={{ pathname: '/blog/[slug]', params: { slug: 'classic-mceliece' } }}
-                      className="underline underline-offset-2 hover:text-amber-300">
+                      className="underline underline-offset-2 hover:text-warn">
                       {chunks}
                     </Link>
                   ),
@@ -1444,21 +1439,21 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
               onChange={e => setPlaintext(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !isRunning) handleGenerate(); }}
               placeholder={t('inputPlaceholder')}
-              className="w-full rounded-lg border border-[var(--color-glass-border)] bg-[var(--color-bg-base)] px-4 py-3 font-mono text-sm text-[var(--color-text-base)] placeholder:text-[var(--color-text-dim)] focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]" />
+              className="min-h-12 w-full border-2 border-ink bg-bg-base px-3.5 py-2.5 text-ink placeholder:text-mut" />
           </div>
 
           {/* Generate + Race buttons + legend */}
           <div className="flex items-center gap-3 flex-wrap">
             <button onClick={() => handleGenerate()} disabled={isRunning}
-              className="rounded-lg bg-[var(--color-primary)] px-5 py-2.5 font-mono text-sm font-semibold text-[var(--color-bg-base)] hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed">
+              className="btn">
               {isRunning ? t('generating') : t('generateButton')}
             </button>
             <button onClick={handleRace} disabled={isRunning}
-              className="rounded-lg border border-[var(--color-glass-border)] px-4 py-2.5 font-mono text-sm text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+              className="btn btn-outline">
               {t('raceButton')}
             </button>
             <button onClick={() => void handleBenchmark()} disabled={isRunning || benchmarkActive}
-              className="rounded-lg border border-[var(--color-glass-border)] px-4 py-2.5 font-mono text-sm text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+              className="btn btn-outline">
               {t('benchmarkButton')}
             </button>
             <div className="flex gap-4 text-xs text-[var(--color-text-muted)] ml-auto">
@@ -1472,12 +1467,12 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
 
         {/* ── KEM Race Panel ── */}
         {raceActive && Object.keys(race).length > 0 && (
-          <div className="glass-panel rounded-xl border border-[var(--color-glass-border)] p-5 flex flex-col gap-4 animate-fade-up">
+          <div className="bg-pan p-5 sm:p-6 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
-              <span className="font-mono text-xs text-[var(--color-primary)]">{t('raceTitle')}</span>
+              <span className="text-xs text-[var(--color-primary)]">{t('raceTitle')}</span>
               <button
                 onClick={() => { setRace({}); setRaceActive(false); }}
-                className="font-mono text-xs px-2.5 py-1 rounded border border-[var(--color-glass-border)] text-[var(--color-text-dim)] hover:border-[var(--color-text-muted)] hover:text-[var(--color-text-muted)] transition-colors">
+                className="chip">
                 {t('benchmarkClose')}
               </button>
             </div>
@@ -1486,7 +1481,7 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
                 <RaceCard key={k} kem={k} entry={race[k] ?? { phase: 'waiting' }} />
               ))}
             </div>
-            <p className="font-mono text-xs text-[var(--color-text-muted)] leading-relaxed">{t('raceNote')}</p>
+            <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">{t('raceNote')}</p>
           </div>
         )}
 
@@ -1504,28 +1499,28 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
 
         {/* ── Loading indicator ── */}
         {isRunning && (
-          <div className={`glass-panel rounded-xl p-5 flex flex-col gap-3 border ${
-            isMcEliece ? 'border-amber-500/30 bg-amber-500/5' : 'border-[var(--color-glass-border)]'
+          <div className={`glass-panel p-5 flex flex-col gap-3 border ${
+            isMcEliece ? 'border-warn bg-pan' : 'border-[var(--color-glass-border)]'
           }`}>
-            <div className={`flex items-center gap-3 ${isMcEliece ? 'text-amber-400' : 'text-[var(--color-primary)]'}`}>
+            <div className={`flex items-center gap-3 ${isMcEliece ? 'text-warn' : 'text-[var(--color-primary)]'}`}>
               <Spinner />
-              <span className="font-mono text-sm">{isMcEliece ? t('mcElieceGenerating') : t('generating')}</span>
+              <span className="text-sm">{isMcEliece ? t('mcElieceGenerating') : t('generating')}</span>
               {elapsed > 0 && (
-                <span className="ml-auto font-mono text-xs opacity-70">
+                <span className="ml-auto text-xs opacity-70">
                   {t('mcElieceTimer', { elapsed: elapsed.toFixed(1) })}
                 </span>
               )}
             </div>
             {isMcEliece && (
-              <p className="font-mono text-xs text-[var(--color-text-muted)]">{t('mcElieceGeneratingNote')}</p>
+              <p className="text-xs text-[var(--color-text-muted)]">{t('mcElieceGeneratingNote')}</p>
             )}
           </div>
         )}
 
         {/* ── Error ── */}
         {phase === 'error' && (
-          <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 font-mono text-sm text-red-400">
-            {`// error: ${error}`}
+          <div className="max-w-[84ch] border-l-4 border-vul bg-pan px-5 py-4 text-vult">
+            {error}
           </div>
         )}
 
@@ -1533,28 +1528,28 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
         {(phase === 'running' || phase === 'done') && (
           <div className="flex flex-wrap gap-2">
             <button onClick={() => setAttackerMode(v => !v)}
-              className={`font-mono text-xs px-3 py-1.5 rounded-lg border transition-colors ${
+              className={`chip ${
                 attackerMode
-                  ? 'border-red-500/40 text-red-400 bg-red-500/10'
-                  : 'border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:border-red-500/40 hover:text-red-400'
+                  ? '!border-vult text-vult bg-pan'
+                  : ''
               }`}>
               {t(attackerMode ? 'attackerModeOff' : 'attackerModeOn')}
             </button>
             <button onClick={() => setQuantumMode(v => !v)}
-              className={`font-mono text-xs px-3 py-1.5 rounded-lg border transition-colors ${
+              className={`chip ${
                 quantumMode
-                  ? 'border-red-500/40 text-red-400 bg-red-500/10'
-                  : 'border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:border-red-500/40 hover:text-red-400'
+                  ? '!border-vult text-vult bg-pan'
+                  : ''
               }`}>
               {t(quantumMode ? 'quantumModeOff' : 'quantumModeOn')}
             </button>
             {phase === 'done' && (
               <>
                 <button onClick={() => { setTamperMode(v => !v); setTamperReplay(null); setTamperRunning(false); }}
-                  className={`font-mono text-xs px-3 py-1.5 rounded-lg border transition-colors ${
+                  className={`chip ${
                     tamperMode
-                      ? 'border-amber-500/40 text-amber-400 bg-amber-500/10'
-                      : 'border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:border-amber-500/40 hover:text-amber-400'
+                      ? '!border-warn text-warn bg-pan'
+                      : ''
                   }`}>
                   {t(tamperMode ? 'tamperToggleActive' : 'tamperToggle')}
                 </button>
@@ -1562,12 +1557,12 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
                   {/* A McEliece run does not fit into a URL: the public key alone is 1.36 MB */}
                   <button onClick={handleShare} disabled={s1?.kem === 'mceliece'}
                     title={s1?.kem === 'mceliece' ? t('shareTooLarge') : undefined}
-                    className="font-mono text-xs px-3 py-1.5 rounded-lg border border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-[var(--color-glass-border)] disabled:hover:text-[var(--color-text-muted)]">
+                    className="chip">
                     {shareCopied ? t('shareCopied') : t('shareButton')}
                   </button>
                   <button
                     onClick={() => { setSteps({}); setPhase('idle'); setTamperMode(false); setTamperReplay(null); setTamperRunning(false); }}
-                    className="font-mono text-xs px-3 py-1.5 rounded-lg border border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:border-[var(--color-glass-border)] hover:text-[var(--color-text-base)] transition-colors">
+                    className="chip">
                     {t('benchmarkClose')}
                   </button>
                 </div>
@@ -1578,7 +1573,7 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
 
         {/* ── Tamper Mode hint ── */}
         {tamperMode && phase === 'done' && (
-          <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-3 font-mono text-xs text-amber-400/80">
+          <div className="max-w-[84ch] border-l-4 border-warn bg-pan px-5 py-4">
             {t('tamperHint')}
           </div>
         )}
@@ -1589,7 +1584,7 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
 
             {/* Step 1 — Key generation */}
             {s1 && (
-              <SplitStepCard number="// step 01" title={t('step1Title')} desc={t('step1Desc')}
+              <SplitStepCard number="1" title={t('step1Title')} desc={t('step1Desc')}
                 leftLabel={t('keyClient')} rightLabel={t('keyServer')}
                 exchange={[
                   { label: t('exchangeX25519Pubs'), direction: '↔' },
@@ -1597,7 +1592,7 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
                 ]}
                 left={
                   <div className="flex flex-col gap-2">
-                    <span className="font-mono text-xs text-[var(--color-text-muted)] border-b border-[var(--color-glass-border)] pb-1">
+                    <span className="text-xs text-[var(--color-text-muted)] border-b border-[var(--color-glass-border)] pb-1">
                       {t('x25519Section')}
                     </span>
                     <HexField label={t('keyPrivate')} bytes={s1.clientX25519Priv} isPrivate={true} />
@@ -1607,7 +1602,7 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
                 right={
                   <>
                     <div className="flex flex-col gap-2">
-                      <span className="font-mono text-xs text-[var(--color-text-muted)] border-b border-[var(--color-glass-border)] pb-1">
+                      <span className="text-xs text-[var(--color-text-muted)] border-b border-[var(--color-glass-border)] pb-1">
                         {t('x25519Section')}
                       </span>
                       <HexField label={t('keyPrivate')} bytes={s1.serverX25519Priv} isPrivate={true} />
@@ -1615,11 +1610,11 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
                     </div>
                     <div className="flex flex-col gap-2">
                       <div className="flex items-baseline justify-between border-b border-[var(--color-glass-border)] pb-1">
-                        <span className="font-mono text-xs text-[var(--color-text-muted)]">
+                        <span className="text-xs text-[var(--color-text-muted)]">
                           {t(kemSectionKey as Parameters<typeof t>[0])}
                         </span>
                         <span title={t('keygenTimeTitle')}
-                          className={`font-mono text-xs ${s1.kemKeygenMs > 1000 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                          className={` text-xs ${s1.kemKeygenMs > 1000 ? 'text-warn' : 'text-safe'}`}>
                           {t('keygenTime', { ms: Math.round(s1.kemKeygenMs).toLocaleString(locale === 'de' ? 'de-DE' : 'en-US') })}
                         </span>
                       </div>
@@ -1634,7 +1629,7 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
 
             {/* Step 2 — X25519 DH */}
             {s2 && (
-              <SplitStepCard number="// step 02" title={t('step2Title')} desc={t('step2Desc')}
+              <SplitStepCard number="2" title={t('step2Title')} desc={t('step2Desc')}
                 leftLabel={t('keyClient')} rightLabel={t('keyServer')}
                 badge={
                   quantumMode
@@ -1648,7 +1643,7 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
 
             {/* Step 3 — KEM encapsulation / decapsulation */}
             {s3 && s1 && (
-              <SplitStepCard number="// step 03"
+              <SplitStepCard number="3"
                 title={t(s1.kem === 'mlkem' ? 'step3Title' : s1.kem === 'mceliece' ? 'step3TitleMcEliece' : 'step3TitleFrodoKem')}
                 desc={t(s1.kem === 'mlkem' ? 'step3Desc' : s1.kem === 'mceliece' ? 'step3DescMcEliece' : 'step3DescFrodoKem')}
                 leftLabel={t('keyClient')} rightLabel={t('keyServer')}
@@ -1658,7 +1653,7 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
                     {tamperReplay?.field === 'kemCiphertext' && tamperReplay.step3
                       ? (
                         <div className="flex justify-center">
-                          <span className="inline-flex items-center justify-center gap-1 rounded-full border border-red-500/40 bg-red-500/10 px-2.5 py-0.5 font-mono text-xs text-red-400 text-center whitespace-pre-line leading-tight">
+                          <span className="inline-flex items-center justify-center gap-1 border border-vul bg-pan px-2.5 py-0.5 text-xs text-vult text-center whitespace-pre-line leading-tight">
                             {t('tamperMismatchBadge')}
                           </span>
                         </div>
@@ -1669,12 +1664,12 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
                         />
                     }
                     {tamperRunning && tamperReplay?.field === 'kemCiphertext' && !tamperReplay.step3 && (
-                      <Spinner className="text-amber-400 mt-1" />
+                      <Spinner className="text-warn mt-1" />
                     )}
-                    <span className="font-mono text-xs text-[var(--color-text-muted)] text-center">
+                    <span className="text-xs text-[var(--color-text-muted)] text-center">
                       {t('encapTime', { ms: Math.round(s3.encapMs) })}
                     </span>
-                    <span className="font-mono text-xs text-[var(--color-text-muted)] text-center">
+                    <span className="text-xs text-[var(--color-text-muted)] text-center">
                       {t('decapTime', { ms: Math.round(s3.decapMs) })}
                     </span>
                   </div>
@@ -1690,7 +1685,7 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
                   tamperReplay?.field === 'kemCiphertext' && tamperReplay.step3
                     ? (
                       <div className="flex flex-col gap-2">
-                        <span className="font-mono text-xs text-red-400/70 border-b border-red-500/20 pb-1.5">
+                        <span className="text-xs text-vult border-b border-vul pb-1.5">
                           {t('tamperStep3WrongNote')}
                         </span>
                         <HexField label={t('kemSecretServerLabel')} bytes={tamperReplay.step3.kemSecretServer}
@@ -1702,8 +1697,8 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
                 footer={
                   <>
                     {/* KEM protocol formula */}
-                    <div className="rounded-lg border border-[var(--color-glass-border)] bg-[var(--color-bg-base)]
-                      px-4 py-3 font-mono text-xs text-[var(--color-text-muted)] space-y-1.5 leading-loose
+                    <div className="border border-[var(--color-glass-border)] bg-[var(--color-bg-base)]
+ px-4 py-3 text-xs text-[var(--color-text-muted)] space-y-1.5 leading-loose
                       overflow-x-auto">
                       <div className="text-[var(--color-text-dim)]">{t('step3FormulaTitle')}</div>
                       <div className="pt-1 text-[var(--color-text-dim)]">{t('step3EncapComment')}</div>
@@ -1722,61 +1717,36 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
                       <div className="whitespace-nowrap">
                         <span className="text-[var(--color-primary)]">sharedSecret</span>
                         {' ← Decapsulate('}
-                        <span className="text-red-400/80">sk_server</span>
+                        <span className="text-vult">sk_server</span>
                         {', ciphertext)'}
                       </div>
-                      <div className="pl-4 text-amber-400/70 whitespace-nowrap">
-                        {'// '}{t('step3DecapEphNote')}
+                      <div className="pl-4 text-warn whitespace-nowrap">
+                        {t('step3DecapEphNote')}
                       </div>
                     </div>
 
                     {/* PFS callout — McEliece has different semantics */}
                     {s1.kem === 'mceliece' ? (
-                      <div className="rounded-lg border border-amber-500/30 bg-amber-500/5
-                        px-4 py-3 text-sm leading-relaxed text-[var(--color-text-muted)]">
+                      <div className="max-w-[84ch] border-l-4 border-warn bg-pan px-5 py-4">
                         <p className="font-semibold text-[var(--color-text-base)] mb-2">{t('step3PfsTitle')}</p>
                         <p className="mb-3">{t('step3PfsMcElieceIntro')}</p>
-                        <ul className="space-y-1.5">
-                          <li className="flex gap-2 items-start">
-                            <span className="text-amber-400 flex-shrink-0 font-mono">⚠</span>
-                            <span className="font-mono text-xs text-amber-300/80">{t('step3PfsMcElieceKemWarn')}</span>
-                          </li>
-                          <li className="flex gap-2 items-start">
-                            <span className="text-[var(--color-primary)] flex-shrink-0 font-mono">→</span>
-                            <span className="font-mono text-xs">{t('step3PfsMcElieceX25519')}</span>
-                          </li>
-                          <li className="flex gap-2 items-start">
-                            <span className="text-emerald-400 flex-shrink-0 font-mono">✓</span>
-                            <span className="font-mono text-xs">{t('step3PfsMcElieceCombined')}</span>
-                          </li>
-                          <li className="flex gap-2 items-start">
-                            <span className="text-amber-400 flex-shrink-0 font-mono">⚠</span>
-                            <span className="font-mono text-xs text-amber-300/80">{t('step3PfsMcElieceQuantum')}</span>
-                          </li>
-                          <li className="flex gap-2 items-start">
-                            <span className="text-[var(--color-text-muted)] flex-shrink-0 font-mono text-xs">i</span>
-                            <span className="font-mono text-xs text-[var(--color-text-muted)]">{t('step3PfsMcElieceDemoNote')}</span>
-                          </li>
+                        <ul className="list-disc space-y-1.5 pl-5">
+                          <li>{t('step3PfsMcElieceKemWarn')}</li>
+                          <li>{t('step3PfsMcElieceX25519')}</li>
+                          <li>{t('step3PfsMcElieceCombined')}</li>
+                          <li>{t('step3PfsMcElieceQuantum')}</li>
+                          <li>{t('step3PfsMcElieceDemoNote')}</li>
                         </ul>
                       </div>
                     ) : (
-                      <div className="rounded-lg border border-[var(--color-primary)]/25 bg-[var(--color-primary)]/5
-                        px-4 py-3 text-sm leading-relaxed text-[var(--color-text-muted)]">
+                      <div className="border border-[var(--color-primary)]/25 bg-pan
+ px-4 py-3 text-sm leading-relaxed">
                         <p className="font-semibold text-[var(--color-text-base)] mb-2">{t('step3PfsTitle')}</p>
                         <p className="mb-3">{t('step3PfsText')}</p>
-                        <ul className="space-y-1.5">
-                          <li className="flex gap-2 items-start">
-                            <span className="text-[var(--color-primary)] flex-shrink-0 font-mono">→</span>
-                            <span className="font-mono text-xs">{t('step3PfsX25519')}</span>
-                          </li>
-                          <li className="flex gap-2 items-start">
-                            <span className="text-[var(--color-primary)] flex-shrink-0 font-mono">→</span>
-                            <span className="font-mono text-xs">{t('step3PfsKem')}</span>
-                          </li>
-                          <li className="flex gap-2 items-start">
-                            <span className="text-emerald-400 flex-shrink-0 font-mono">✓</span>
-                            <span className="font-mono text-xs">{t('step3PfsCombined')}</span>
-                          </li>
+                        <ul className="list-disc space-y-1.5 pl-5">
+                          <li>{t('step3PfsX25519')}</li>
+                          <li>{t('step3PfsKem')}</li>
+                          <li>{t('step3PfsCombined')}</li>
                         </ul>
                       </div>
                     )}
@@ -1787,7 +1757,7 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
 
             {/* Step 4 — HKDF */}
             {s4 && (
-              <SplitStepCard number="// step 04" title={t('step4Title')} desc={t('step4Desc')}
+              <SplitStepCard number="4" title={t('step4Title')} desc={t('step4Desc')}
                 leftLabel={t('keyClient')} rightLabel={t('keyServer')}
                 exchange={[{ label: t('exchangeHkdfSalt'), direction: '↔' }]}
                 badge={
@@ -1798,7 +1768,7 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
                 left={
                   <>
                     {quantumMode && (
-                      <div className="rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 font-mono text-xs text-red-400/80 leading-relaxed">
+                      <div className="border border-vul bg-pan px-3 py-2 text-xs text-vult leading-relaxed">
                         {t('step4QuantumNote')}
                       </div>
                     )}
@@ -1810,7 +1780,7 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
                   tamperReplay?.field === 'kemCiphertext' && tamperReplay.step4
                     ? (
                       <div className="flex flex-col gap-2">
-                        <span className="font-mono text-xs text-red-400/70 border-b border-red-500/20 pb-1.5">
+                        <span className="text-xs text-vult border-b border-vul pb-1.5">
                           {t('tamperStep4WrongNote')}
                         </span>
                         <HexField label={t('combinedKeyServer')} bytes={tamperReplay.step4.combinedKeyServer}
@@ -1824,7 +1794,7 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
 
             {/* Step 5 — AES-256-GCM */}
             {s5 && (
-              <StepCard number="// step 05" title={t('step5Title')} desc={t('step5Desc')}>
+              <StepCard number="5" title={t('step5Title')} desc={t('step5Desc')}>
                 <HexField label={t('aesIv')} bytes={s5.iv} isPrivate={false} alwaysExpanded
                   tamperField="iv" onTamper={handleTamper} tamperActive={tamperMode} onReset={handleTamperReset} />
                 <HexField label={t('aesCiphertext')} bytes={s5.ciphertext} isPrivate={false}
@@ -1835,40 +1805,40 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
 
             {/* Step 6 — Decryption */}
             {s6 && (
-              <StepCard number="// step 06" title={t('step6Title')} desc={t('step6Desc')}>
+              <StepCard number="6" title={t('step6Title')} desc={t('step6Desc')}>
                 {/* Tamper replay: show running indicator or error */}
                 {tamperRunning && (tamperReplay?.field === 'aesCiphertext' || tamperReplay?.field === 'iv' || (tamperReplay?.field === 'kemCiphertext' && tamperReplay.step4)) && (
-                  <div className="flex items-center gap-3 rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-3">
-                    <Spinner className="text-amber-400" />
-                    <span className="font-mono text-xs text-amber-400/80">{t('tamperRunning')}</span>
+                  <div className="flex items-center gap-3 max-w-[84ch] border-l-4 border-warn bg-pan px-5 py-4">
+                    <Spinner className="text-warn" />
+                    <span className="text-xs text-warn">{t('tamperRunning')}</span>
                   </div>
                 )}
                 {tamperReplay?.step6Error ? (
                   <>
-                    <div className="flex items-start gap-3 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3">
-                      <span className="text-red-400 text-xl mt-0.5" aria-hidden="true">✗</span>
+                    <div className="flex items-start gap-3 max-w-[84ch] border-l-4 border-vul bg-pan px-5 py-4">
+                      <span className="text-vult text-xl mt-0.5" aria-hidden="true">✗</span>
                       <div className="flex flex-col gap-0.5">
-                        <span className="font-mono text-xs text-red-400/70">{t('step6SuccessServer')}</span>
-                        <span className="font-mono text-sm text-red-300 leading-relaxed">
+                        <span className="text-xs text-vult">{t('step6SuccessServer')}</span>
+                        <span className="text-sm text-vult leading-relaxed">
                           {t(tamperReplay.step6Error as Parameters<typeof t>[0])}
                         </span>
                       </div>
                     </div>
                     {/* Original success dimmed */}
-                    <div className="flex items-start gap-3 rounded-lg border border-emerald-500/10 bg-emerald-500/5 px-4 py-3 opacity-30">
-                      <span className="text-emerald-400 text-xl mt-0.5" aria-hidden="true">✓</span>
+                    <div className="flex items-start gap-3 max-w-[84ch] border-l-4 border-safe bg-pan px-5 py-4 opacity-30">
+                      <span className="text-safe text-xl mt-0.5" aria-hidden="true">✓</span>
                       <div className="flex flex-col gap-0.5">
-                        <span className="font-mono text-xs text-emerald-400/70">{t('step6SuccessServer')}</span>
-                        <span className="font-mono text-base text-emerald-300 break-all">{s6.decrypted}</span>
+                        <span className="text-xs text-safe">{t('step6SuccessServer')}</span>
+                        <span className="font-mono text-base text-safe break-all">{s6.decrypted}</span>
                       </div>
                     </div>
                   </>
                 ) : (
-                  <div className="flex items-start gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3">
-                    <span className="text-emerald-400 text-xl mt-0.5" aria-hidden="true">✓</span>
+                  <div className="flex items-start gap-3 max-w-[84ch] border-l-4 border-safe bg-pan px-5 py-4">
+                    <span className="text-safe text-xl mt-0.5" aria-hidden="true">✓</span>
                     <div className="flex flex-col gap-0.5">
-                      <span className="font-mono text-xs text-emerald-400/70">{t('step6SuccessServer')}</span>
-                      <span className="font-mono text-base text-emerald-300 break-all">{s6.decrypted}</span>
+                      <span className="text-xs text-safe">{t('step6SuccessServer')}</span>
+                      <span className="font-mono text-base text-safe break-all">{s6.decrypted}</span>
                     </div>
                   </div>
                 )}

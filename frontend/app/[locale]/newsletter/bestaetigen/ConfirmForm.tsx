@@ -13,8 +13,8 @@ export default function ConfirmForm({ token }: { token: string }) {
   if (state.status === 'done' && (state.result === 'confirmed' || state.result === 'already')) {
     return (
       <div role="status">
-        <p className="text-xl font-semibold text-[var(--color-primary)]">{t('confirmedTitle')}</p>
-        <p className="mt-3 text-[var(--color-text-muted)] leading-relaxed">
+        <p className="text-[1.5rem] font-medium leading-tight">{t('confirmedTitle')}</p>
+        <p className="mt-3">
           {state.result === 'confirmed' ? t('confirmed') : t('already')}
         </p>
       </div>
@@ -23,7 +23,7 @@ export default function ConfirmForm({ token }: { token: string }) {
 
   if (state.status === 'done') {
     return (
-      <p role="alert" className="text-[var(--color-text-muted)] leading-relaxed">
+      <p role="alert">
         {state.result === 'expired' ? t('expired') : t('invalid')}
       </p>
     );
@@ -32,18 +32,18 @@ export default function ConfirmForm({ token }: { token: string }) {
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="t" value={token} />
-      <p className="text-[var(--color-text-muted)] leading-relaxed">{t('intro')}</p>
+      <p>{t('intro')}</p>
       {state.status === 'error' && (
-        <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">{t('error')}</p>
+        <p role="alert" className="font-medium text-vult">{t('error')}</p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg border border-[var(--color-primary)] bg-[var(--color-primary)]/10 px-6 py-3 font-mono text-sm font-semibold text-[var(--color-primary)] transition-all hover:bg-[var(--color-primary)]/20 disabled:cursor-not-allowed disabled:opacity-50"
+        className="btn"
       >
         {pending ? t('pending') : t('button')}
       </button>
-      <p className="text-xs text-[var(--color-text-dim)] leading-relaxed">{t('why')}</p>
+      <p className="note">{t('why')}</p>
     </form>
   );
 }

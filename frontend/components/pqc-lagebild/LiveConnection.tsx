@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { VERDICT } from './charts';
+import { Swatch } from './charts';
 
 interface Info { group: string | null; protocol: string | null; pq: boolean | null }
 
@@ -21,32 +21,27 @@ export default function LiveConnection() {
     return () => { alive = false; };
   }, []);
 
-  let tone: string | undefined;
   let headline = t('live.loading');
   let body: string | null = null;
   if (failed || (info && !info.group)) {
     headline = t('live.unknown');
     body = t('live.unknownBody');
   } else if (info?.pq) {
-    tone = VERDICT.pq.badge.borderColor;
     headline = t('live.pq');
     body = t('live.pqBody', { group: info.group ?? '', protocol: info.protocol ?? '' });
   } else if (info) {
-    tone = VERDICT.classic.badge.borderColor;
     headline = t('live.classic');
     body = t('live.classicBody', { group: info.group ?? '', protocol: info.protocol ?? '' });
   }
 
   return (
-    <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-base)]/40 p-5" style={tone ? { borderColor: tone } : undefined} aria-live="polite">
-      <p className="mono-label text-[var(--color-text-muted)]">{t('live.label')}</p>
-      <p className="mt-2 text-xl font-semibold text-[var(--color-text-base)]">
-        {info?.pq === true && <span aria-hidden="true" className="mr-2" style={{ color: VERDICT.pq.icon }}>✔</span>}
-        {info?.pq === false && <span aria-hidden="true" className="mr-2" style={{ color: VERDICT.classic.icon }}>!</span>}
+    <div className="bg-pan p-6" aria-live="polite">
+      <h3 className="text-[1.3rem]">{t('live.label')}</h3>
+      <p className="mt-3 flex items-center gap-3 text-[1.45rem] font-medium leading-tight">
+        {info?.pq != null && <Swatch fill={info.pq ? 'safe' : 'vul'} />}
         {headline}
       </p>
-      {body && <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-muted)]">{body}</p>}
-      {info?.group && <p className="mt-3 font-mono text-xs text-[var(--color-text-muted)]">{info.protocol} · {info.group}</p>}
+      {body && <p className="mt-2">{body}</p>}
     </div>
   );
 }

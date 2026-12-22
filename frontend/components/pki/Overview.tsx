@@ -261,33 +261,33 @@ export default function Overview({ profileId, step, attacker, data, busy, onStar
   const factText = fact();
 
   return (
-    <figure className="rounded-xl border border-[var(--color-glass-border)] bg-[var(--color-bg-surface)]/70 p-3 sm:p-4">
+    <figure className="border border-[var(--color-glass-border)] bg-[var(--color-bg-surface)]/70 p-3 sm:p-4">
       <svg viewBox={`0 0 ${L.w} ${L.h}`} className="w-full h-auto" role="img" aria-label={t('overview.aria')}>
         {edges.map(([a, b]) => {
           const on = moves[phase].some((m) => (m.from === a && m.to === b) || (m.from === b && m.to === a));
           return <polyline key={`${a}-${b}`} points={route(L, a, b).map((q) => q.join(',')).join(' ')} fill="none"
-            stroke={on ? '#06b6d4' : '#1e3a5f'} strokeWidth={on ? 1.6 : 1} strokeDasharray={on ? undefined : '3 4'} />;
+            stroke={on ? 'var(--safe)' : 'var(--ln)'} strokeWidth={on ? 1.6 : 1} strokeDasharray={on ? undefined : '3 4'} />;
         })}
         {(Object.keys(L.nodes) as NodeId[]).filter((id) => id !== 'mallory' || attacker).map((id) => {
           const [x, y, w, h] = L.nodes[id];
           const { title, sub, alg } = label(id);
           const v = verdictOf(id);
           const active = activeNodes.has(id);
-          const stroke = id === 'mallory' ? '#f87171' : v === true ? '#34d399' : v === false ? '#f87171' : active ? '#06b6d4' : '#1e3a5f';
+          const stroke = id === 'mallory' ? 'var(--vul)' : v === true ? 'var(--safe)' : v === false ? 'var(--vul)' : active ? 'var(--safe)' : 'var(--ln)';
           const small = narrow && id.startsWith('c');
           return (
             <g key={id}>
-              <rect x={x} y={y} width={w} height={h} rx={8} fill={id === 'mallory' ? '#1a0b10' : '#060b16'}
+              <rect x={x} y={y} width={w} height={h}  fill="var(--bg)"
                 stroke={stroke} strokeWidth={active || v !== undefined ? 1.8 : 1} />
               {/* HTML inside the box: titles shrink to fit (or wrap), subtitles wrap — nothing is cut off */}
               <foreignObject x={x + 1} y={y + 1} width={w - 2} height={h - 2}>
                 <div className="flex h-full flex-col px-2 py-1.5 leading-tight">
                   <div className="flex items-start gap-1">
-                    <FitText text={title} base={small ? 10.5 : 12} min={9} refitKey={String(v)} className="font-mono font-semibold text-[#e2e8f0]" />
-                    {v !== undefined && <span className={`shrink-0 font-bold ${v ? 'text-emerald-400' : 'text-red-400'}`}>{v ? '✓' : '✗'}</span>}
+                    <FitText text={title} base={small ? 10.5 : 12} min={9} refitKey={String(v)} className="font-semibold text-ink" />
+                    {v !== undefined && <span className={`shrink-0 font-bold ${v ? 'text-safe' : 'text-vult'}`}>{v ? '✓' : '✗'}</span>}
                   </div>
-                  <span className={`mt-0.5 text-[#94a3b8] ${small ? 'text-xs' : narrow ? 'text-xs' : 'text-[10.5px]'}`}>{sub}</span>
-                  {alg && <span className="mt-auto flex"><FitText text={alg} base={10.5} min={8.5} className="font-mono text-[var(--color-primary)]" /></span>}
+                  <span className="mt-0.5 text-mut" style={{ fontSize: small ? 9.5 : 10.5 }}>{sub}</span>
+                  {alg && <span className="mt-auto flex"><FitText text={alg} base={10.5} min={8.5} className="text-[var(--color-primary)]" /></span>}
                 </div>
               </foreignObject>
             </g>
@@ -301,8 +301,8 @@ export default function Overview({ profileId, step, attacker, data, busy, onStar
           const w = Math.max(34, m.label.length * 7 + 14);
           return (
             <g key={`${phase}-${i}`}>
-              <rect x={x - w / 2} y={y - 10} width={w} height={20} rx={10} fill="#06b6d4" />
-              <text x={x} y={y + 4} textAnchor="middle" fill="#030712" fontSize={11} fontFamily="'JetBrains Mono',monospace" fontWeight="700">{m.label}</text>
+              <rect x={x - w / 2} y={y - 10} width={w} height={20}  fill="var(--safe)" />
+              <text x={x} y={y + 4} textAnchor="middle" fill="var(--bg)" fontSize={11} fontFamily="inherit" fontWeight="700">{m.label}</text>
             </g>
           );
         })}
@@ -312,8 +312,8 @@ export default function Overview({ profileId, step, attacker, data, busy, onStar
         <ol className="flex flex-wrap gap-1.5" aria-label={t('overview.steps')}>
           {PHASES.map((ph, i) => (
             <li key={ph} aria-current={i === step ? 'step' : undefined}
-              className={`rounded-full border px-2.5 py-0.5 font-mono text-xs ${i === step
-                ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/15 text-[var(--color-primary)]'
+              className={`border px-2.5 py-0.5 text-xs ${i === step
+                ? 'border-[var(--color-primary)] bg-pan text-[var(--color-primary)]'
                 : i < step ? 'border-[var(--color-border)] text-[var(--color-text-base)]' : 'border-[var(--color-border-dim)] text-[var(--color-text-muted)]'}`}>
               {i + 1} {t(`overview.phase.${ph}.short`)}
             </li>
@@ -321,10 +321,10 @@ export default function Overview({ profileId, step, attacker, data, busy, onStar
         </ol>
         <div aria-live="polite" className="flex min-h-[4.5rem] flex-col gap-1.5">
           {phase === 'idle' ? (
-            <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">{t('overview.idleText')}</p>
+            <p className="text-sm leading-relaxed">{t('overview.idleText')}</p>
           ) : (
             <>
-              <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">
+              <p className="text-sm leading-relaxed">
                 <span className="font-semibold text-[var(--color-text-base)]">{t('overview.stepOf', { n: step + 1, total: PHASES.length })} · {t(`overview.phase.${phase}.short`)}: </span>
                 {phase === 'verdict'
                   ? t('overview.verdictText', { accepted: handshakes?.filter((h) => h.accepted).length ?? 0, total: handshakes?.length ?? 3 })
@@ -339,28 +339,28 @@ export default function Overview({ profileId, step, attacker, data, busy, onStar
         <div className="flex flex-wrap items-center gap-2">
           {phase === 'idle' ? (
             <button type="button" onClick={onStart} disabled={busy}
-              className="inline-flex items-center gap-2 rounded-lg bg-[var(--color-primary)] px-5 py-2 font-mono text-sm font-semibold text-[var(--color-bg-base)] hover:opacity-90 disabled:opacity-50">
-              ▶ {t('overview.start')}
+              className="inline-flex items-center gap-2 bg-[var(--color-primary)] px-5 py-2 text-sm font-semibold text-[var(--color-bg-base)] hover:opacity-90 disabled:opacity-50">
+              {t('overview.start')}
             </button>
           ) : (
             <>
               <button type="button" onClick={onBack} disabled={busy || step === 0}
-                className="rounded-lg border border-[var(--color-border)] px-4 py-2 font-mono text-sm text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] disabled:opacity-40">
-                ← {t('overview.back')}
+                className="border border-[var(--color-border)] px-4 py-2 text-sm text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] disabled:opacity-40">
+                {t('overview.back')}
               </button>
               {step < PHASES.length - 1 ? (
                 <button type="button" onClick={onNext} disabled={busy}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[var(--color-primary)] px-5 py-2 font-mono text-sm font-semibold text-[var(--color-bg-base)] hover:opacity-90 disabled:opacity-50">
+                  className="inline-flex items-center gap-2 bg-[var(--color-primary)] px-5 py-2 text-sm font-semibold text-[var(--color-bg-base)] hover:opacity-90 disabled:opacity-50">
                   {busy && <span className="h-3.5 w-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" aria-hidden="true" />}
-                  {t('overview.next')} →
+                  {t('overview.next')}
                 </button>
               ) : (
                 <button type="button" onClick={onStart} disabled={busy}
-                  className="rounded-lg bg-[var(--color-primary)] px-5 py-2 font-mono text-sm font-semibold text-[var(--color-bg-base)] hover:opacity-90 disabled:opacity-50">
+                  className="bg-[var(--color-primary)] px-5 py-2 text-sm font-semibold text-[var(--color-bg-base)] hover:opacity-90 disabled:opacity-50">
                   ↺ {t('overview.restart')}
                 </button>
               )}
-              <a href="#ceremony" className="ml-1 font-mono text-xs text-[var(--color-primary)] hover:underline">{t('overview.toDetails')}</a>
+              <a href="#ceremony" className="ml-1 text-xs text-[var(--color-primary)] hover:underline">{t('overview.toDetails')}</a>
             </>
           )}
         </div>

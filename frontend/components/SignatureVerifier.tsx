@@ -31,7 +31,7 @@ function bytesToHex(bytes: Uint8Array): string {
     .join('');
 }
 
-function truncateHex(hex: string, start = 28, end = 12): string {
+function truncateHex(hex: string, start = 20, end = 12): string {
   if (hex.length <= start + end + 3) return hex;
   return `${hex.slice(0, start)}…${hex.slice(-end)}`;
 }
@@ -81,9 +81,7 @@ async function serializeBlocks(blocks: ContentBlock[]): Promise<string> {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const inputCls =
-  'w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-surface)] px-3 py-2 text-xs font-mono ' +
-  'text-[var(--color-text-base)] placeholder:text-[var(--color-text-dim)] ' +
-  'focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]/30 transition-colors';
+  'min-h-12 w-full border-2 border-ink bg-bg-base px-3.5 py-2.5 font-mono text-ink placeholder:text-mut';
 
 interface Props {
   defaultSig?: string;
@@ -396,10 +394,9 @@ export default function SignatureVerifier({
 
       {/* ── Page header ──────────────────────────────────────────────── */}
       <header className="mb-10">
-        <p className="mono-label text-[var(--color-primary)] mb-2">{t('label')}</p>
         <h1
           id="verifier-heading"
-          className="text-3xl sm:text-4xl font-bold text-[var(--color-text-base)]"
+          className="text-[clamp(2.4rem,5vw,3.75rem)] leading-[1.02] tracking-[-0.03em] text-[var(--color-text-base)]"
         >
           {t('pageTitle')}
         </h1>
@@ -409,7 +406,7 @@ export default function SignatureVerifier({
       <div
         role="tablist"
         aria-label={t('modeToggleLabel')}
-        className="mb-10 grid grid-cols-2 gap-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-base)] p-1 sm:flex sm:w-fit"
+        className="mb-10 grid grid-cols-2 border-2 border-ink sm:flex sm:w-fit"
       >
         {(['article', 'newsletter', 'cbom', 'lagebild'] as const).map((m) => (
           <button
@@ -417,10 +414,10 @@ export default function SignatureVerifier({
             role="tab"
             aria-selected={mode === m}
             onClick={() => switchMode(m)}
-            className={`px-3 py-1.5 sm:px-5 rounded-md font-mono text-sm transition-all ${
+            className={`min-h-12 px-4 font-medium hover:underline hover:underline-offset-4 sm:px-5 ${
               mode === m
-                ? 'bg-[var(--color-primary)] text-[var(--color-bg-base)] shadow-sm'
-                : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-base)]'
+                ? 'bg-ink text-bg-base'
+                : ''
             }`}
           >
             {m === 'article' ? t('modeArticle') : m === 'newsletter' ? t('modeNewsletter') : m === 'cbom' ? t('modeCbom') : t('modeLagebild')}
@@ -430,10 +427,10 @@ export default function SignatureVerifier({
 
       {/* ── Description ──────────────────────────────────────────────── */}
       <div className="mb-8 space-y-3 max-w-3xl">
-        <p className="text-[var(--color-text-muted)] leading-relaxed">
+        <p className="leading-relaxed">
           {mode === 'article' ? t('description') : mode === 'newsletter' ? t('descriptionNewsletter') : mode === 'cbom' ? t('descriptionCbom') : t('descriptionLagebild')}
         </p>
-        <p className="text-[var(--color-text-muted)] leading-relaxed">
+        <p className="leading-relaxed">
           {mode === 'article' ? t('intro') : mode === 'newsletter' ? t('introNewsletter') : mode === 'cbom' ? t('introCbom') : t('introLagebild')}
         </p>
       </div>
@@ -441,7 +438,7 @@ export default function SignatureVerifier({
       {/* ── Public key (articles and CBOM share one key; the PQC-Lagebild has its own) ── */}
       <div className="mb-8">
         <p className="mono-label text-[var(--color-text-muted)] mb-2">{mode === 'lagebild' ? t('pubKeyLabelLagebild') : t('pubKeyLabel')}</p>
-        <div className="flex items-center gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-surface)] px-4 py-3">
+        <div className="flex items-center gap-3 border border-[var(--color-border)] bg-[var(--color-bg-surface)] px-4 py-3">
           <code className="min-w-0 flex-1 break-all text-xs font-mono leading-relaxed text-[var(--color-primary)]">
             {shownKey
               ? truncateHex(shownKey, 40, 16)
@@ -451,7 +448,7 @@ export default function SignatureVerifier({
             <button
               type="button"
               onClick={copyKey}
-              className="shrink-0 rounded border border-[var(--color-border)] px-3 py-1 text-xs font-mono text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+              className="shrink-0 border border-[var(--color-border)] px-3 py-1 text-sm text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
             >
               {copied ? t('pubKeyCopied') : t('pubKeyCopy')}
             </button>
@@ -464,7 +461,7 @@ export default function SignatureVerifier({
         <p className="mono-label text-[var(--color-text-muted)] mb-2">
           {mode === 'article' || mode === 'newsletter' ? t('messageFormatLabel') : t('messageFormatLabelCbom')}
         </p>
-        <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-surface)] px-4 py-3">
+        <div className="border border-[var(--color-border)] bg-[var(--color-bg-surface)] px-4 py-3">
           {mode === 'article' ? (
             <>
               <code className="text-xs font-mono text-[var(--color-text-muted)]">
@@ -482,7 +479,7 @@ export default function SignatureVerifier({
             </>
           ) : mode === 'newsletter' ? (
             <>
-              <code className="text-xs font-mono text-[var(--color-text-muted)]">
+              <code className="text-xs text-[var(--color-text-muted)]">
                 documentId <span className="text-[var(--color-primary)]">|</span> locale{' '}
                 <span className="text-[var(--color-primary)]">|</span> edition{' '}
                 <span className="text-[var(--color-primary)]">|</span> subject{' '}
@@ -523,7 +520,7 @@ export default function SignatureVerifier({
 
           {/* Signature (newsletter: optional, otherwise loaded from the server) */}
           <div>
-            <label className="mb-1 block text-xs font-mono text-[var(--color-text-muted)]">
+            <label className="mb-1 block text-xs text-[var(--color-text-muted)]">
               {mode === 'newsletter' ? t('fieldSignatureOptional') : t('fieldSignature')}
             </label>
             <textarea
@@ -539,7 +536,7 @@ export default function SignatureVerifier({
 
           {/* Document ID */}
           <div>
-            <label className="mb-1 block text-xs font-mono text-[var(--color-text-muted)]">
+            <label className="mb-1 block text-xs text-[var(--color-text-muted)]">
               {t('fieldDocumentId')}
             </label>
             <input
@@ -555,7 +552,7 @@ export default function SignatureVerifier({
           <button
             type="submit"
             disabled={status === 'verifying'}
-            className="rounded-lg border border-[var(--color-primary)] bg-[var(--color-primary)]/10 px-6 py-2.5 text-sm font-mono font-semibold text-[var(--color-primary)] transition-all hover:bg-[var(--color-primary)]/20 disabled:cursor-not-allowed disabled:opacity-50"
+            className="border border-[var(--color-primary)] bg-pan px-6 py-2.5 text-sm font-semibold text-[var(--color-primary)] hover:bg-pan disabled:cursor-not-allowed disabled:opacity-50"
           >
             {status === 'verifying' ? t('verifying') : t('submitButton')}
           </button>
@@ -569,7 +566,7 @@ export default function SignatureVerifier({
           <button
             onClick={verifyCbom}
             disabled={status === 'verifying'}
-            className="rounded-lg border border-[var(--color-primary)] bg-[var(--color-primary)]/10 px-6 py-2.5 text-sm font-mono font-semibold text-[var(--color-primary)] transition-all hover:bg-[var(--color-primary)]/20 disabled:cursor-not-allowed disabled:opacity-50"
+            className="border border-[var(--color-primary)] bg-pan px-6 py-2.5 text-sm font-semibold text-[var(--color-primary)] hover:bg-pan disabled:cursor-not-allowed disabled:opacity-50"
           >
             {status === 'verifying' ? t('verifying') : t('submitButtonCbom')}
           </button>
@@ -583,7 +580,7 @@ export default function SignatureVerifier({
           {lagebildFiles.length ? (
             <>
               <div>
-                <label htmlFor="lb-file" className="mb-1 block text-xs font-mono text-[var(--color-text-muted)]">{t('lagebildFileLabel')}</label>
+                <label htmlFor="lb-file" className="mb-1 block text-xs text-[var(--color-text-muted)]">{t('lagebildFileLabel')}</label>
                 <select
                   id="lb-file"
                   value={lbFile}
@@ -596,27 +593,27 @@ export default function SignatureVerifier({
               <button
                 onClick={verifyLagebild}
                 disabled={status === 'verifying'}
-                className="rounded-lg border border-[var(--color-primary)] bg-[var(--color-primary)]/10 px-6 py-2.5 text-sm font-mono font-semibold text-[var(--color-primary)] transition-all hover:bg-[var(--color-primary)]/20 disabled:cursor-not-allowed disabled:opacity-50"
+                className="border border-[var(--color-primary)] bg-pan px-6 py-2.5 text-sm font-semibold text-[var(--color-primary)] hover:bg-pan disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {status === 'verifying' ? t('verifying') : t('submitButtonLagebild')}
               </button>
             </>
           ) : (
-            <p className="text-sm text-[var(--color-text-muted)]">{t('lagebildNoFiles')}</p>
+            <p className="text-sm">{t('lagebildNoFiles')}</p>
           )}
         </div>
       )}
 
       {/* ── Verification steps (shared for all modes) ────────────────── */}
       {steps.length > 0 && (
-        <div className="mt-8 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-surface)] p-5 space-y-3">
+        <div className="mt-8 border border-[var(--color-border)] bg-[var(--color-bg-surface)] p-5 space-y-3">
           <p className="mono-label text-[var(--color-text-muted)] mb-4">{t('stepsLabel')}</p>
 
           {steps.map((step, i) => (
-            <div key={i} className="flex gap-3 text-xs font-mono">
+            <div key={i} className="flex gap-3 text-xs">
               <span
                 className={`mt-0.5 shrink-0 ${
-                  step.status === 'done' ? 'text-emerald-400' : 'text-red-400'
+                  step.status === 'done' ? 'text-safe' : 'text-vult'
                 }`}
                 aria-hidden="true"
               >
@@ -628,8 +625,8 @@ export default function SignatureVerifier({
                   className={`break-all ${
                     i === steps.length - 1
                       ? step.status === 'done'
-                        ? 'text-emerald-400 font-semibold'
-                        : 'text-red-400 font-semibold'
+                        ? 'text-safe font-semibold'
+                        : 'text-vult font-semibold'
                       : 'text-[var(--color-text-base)]'
                   }`}
                 >

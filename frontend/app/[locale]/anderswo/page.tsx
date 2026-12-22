@@ -3,6 +3,7 @@ import { pageMeta } from '@/lib/seo';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { getAppearances, type Appearance } from '@/lib/strapi';
 import { youTubeId } from '@/lib/youtube';
+import PageHeader from '@/components/design/PageHeader';
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -48,64 +49,30 @@ export default async function ElsewherePage({ params }: PageProps) {
     byYear.set(year, [...(byYear.get(year) ?? []), item]);
   }
 
+  const groups = [
+    ...(upcoming.length ? [{ id: 'upcoming', title: t('upcoming'), list: upcoming, upcoming: true }] : []),
+    ...[...byYear].map(([year, list]) => ({ id: year, title: year, list, upcoming: false })),
+  ];
+
   return (
-    <div className="bg-[var(--color-bg-surface)]">
-      <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-24">
-        <header className="mb-12">
-          <p className="mono-label text-[var(--color-primary)] mb-2">{t('label')}</p>
-          <h1 className="text-3xl font-bold text-[var(--color-text-base)] sm:text-4xl">{t('title')}</h1>
-          <p className="mt-4 max-w-2xl text-base text-[var(--color-text-muted)] leading-relaxed">{t('intro')}</p>
-          {items.length > 0 && (
-            <p className="mt-3 font-mono text-xs text-[var(--color-text-muted)]">
-              {t('count', { count: items.length })}
-            </p>
-          )}
-        </header>
+    <div className="wrap pb-20 pt-11">
+      <PageHeader title={t('title')}><p>{t('intro')}</p></PageHeader>
 
-        {items.length === 0 ? (
-          <div
-            className="rounded-lg border border-dashed border-[var(--color-border)] p-12 text-center"
-            aria-live="polite"
-          >
-            <p className="font-mono text-[var(--color-primary)] text-sm mb-2">{t('empty')}</p>
-            <p className="text-[var(--color-text-muted)] text-sm">{t('emptyDesc')}</p>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-12">
-            {upcoming.length > 0 && (
-              <section aria-labelledby="elsewhere-upcoming">
-                <h2 id="elsewhere-upcoming" className="mono-label text-[var(--color-primary)] mb-4">
-                  {t('upcoming')}
-                </h2>
-                <ul className="flex flex-col gap-4 list-none m-0 p-0">
-                  {upcoming.map((item) => (
-                    <li key={item.documentId}>
-                      <AppearanceCard item={item} locale={locale} upcoming t={t} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            {[...byYear.entries()].map(([year, list]) => (
-              <section key={year} aria-labelledby={`elsewhere-${year}`}>
-                <h2 id={`elsewhere-${year}`} className="mono-label text-[var(--color-text-muted)] mb-4">
-                  {year}
-                </h2>
-                <ul className="flex flex-col gap-4 list-none m-0 p-0">
-                  {list.map((item) => (
-                    <li key={item.documentId}>
-                      <AppearanceCard item={item} locale={locale} t={t} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
+      {groups.length === 0 && <p className="border-t-2 border-ink pt-6" aria-live="polite">{t('empty')}</p>}
+      {groups.map((g) => (
+        <section key={g.id} aria-labelledby={`elsewhere-${g.id}`} className="grid gap-x-14 border-t-2 border-ink py-8 md:grid-cols-[180px_minmax(0,1fr)]">
+          <h2 id={`elsewhere-${g.id}`} className="text-[2.1rem]">{g.title}</h2>
+          <ul className="m-0 list-none p-0">
+            {g.list.map((item) => (
+              <li key={item.documentId} className="border-t border-ln py-6 first:border-0 first:pt-1">
+                <AppearanceCard item={item} locale={locale} upcoming={g.upcoming} t={t} />
+              </li>
             ))}
-          </div>
-        )}
+          </ul>
+        </section>
+      ))}
 
-        <p className="mt-12 text-xs text-[var(--color-text-muted)] leading-relaxed">{t('privacyNote')}</p>
-      </div>
+      <p className="note mt-8 max-w-[84ch]">{t('privacyNote')}</p>
     </div>
   );
 }
@@ -121,7 +88,7 @@ function AppearanceCard({ item, locale, upcoming = false, t }: {
   const videoId = youTubeId(item.url);
 
   return (
-    <article className="glass-panel card-glass-hover rounded-lg p-5 sm:flex sm:gap-5">
+    <article className="sm:flex sm:gap-7">
       {videoId && item.url && (
         // Duplicate of the title link for pointer users; hidden from keyboard and screen readers
         <a
@@ -130,7 +97,7 @@ function AppearanceCard({ item, locale, upcoming = false, t }: {
           rel="noopener noreferrer"
           tabIndex={-1}
           aria-hidden="true"
-          className="group relative mb-4 block aspect-video shrink-0 overflow-hidden rounded-md border border-[var(--color-glass-border)] bg-[var(--color-bg-base)] sm:mb-0 sm:w-56 sm:self-start"
+          className="group relative mb-4 block aspect-video shrink-0 overflow-hidden bg-pan sm:mb-0 sm:w-64 sm:self-start"
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- served by our own route, already sized */}
           <img
@@ -140,38 +107,29 @@ function AppearanceCard({ item, locale, upcoming = false, t }: {
             height={360}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover"
           />
-          <span className="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/10">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/70 text-white ring-1 ring-white/30">
+          <span className="absolute bottom-0 left-0">
+            <span className="flex h-11 w-11 items-center justify-center bg-ink text-bg-base">
               <svg viewBox="0 0 24 24" className="ml-0.5 h-5 w-5" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
             </span>
           </span>
         </a>
       )}
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2 font-mono text-xs text-[var(--color-text-muted)]">
-          <span className="mono-label text-[var(--color-primary)]">{t(`kind_${item.kind}`)}</span>
-          <span>{item.outlet}</span>
-          <span aria-hidden="true">·</span>
-          {upcoming
-            ? <span className="text-[var(--color-primary)]">{t('upcomingBadge', { date })}</span>
-            : <time dateTime={item.date}>{date}</time>}
-          {showLanguage && (
-            <span className="rounded border border-[var(--color-glass-border)] px-1.5 py-0.5">
-              {t(`language_${item.language}`)}
-            </span>
-          )}
-        </div>
-
-        <h3 className="text-lg font-semibold text-[var(--color-text-base)] leading-snug" lang={item.language.toLowerCase()}>
+        <h3 className="text-[1.35rem] leading-tight" lang={item.language.toLowerCase()}>
           {item.url
-            ? <a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--color-primary)] transition-colors">{item.title}</a>
+            ? <a href={item.url} target="_blank" rel="noopener noreferrer" className="quiet">{item.title}</a>
             : item.title}
         </h3>
-
+        <p className="note mt-1">
+          {[
+            t(`kind_${item.kind}`), item.outlet, upcoming ? t('upcomingBadge', { date }) : date,
+            showLanguage && t(`language_${item.language}`),
+          ].filter(Boolean).join(', ')}
+        </p>
         {summary && (
-          <p className="mt-2 text-sm text-[var(--color-text-muted)] leading-relaxed">{summary}</p>
+          <p className="mt-2 max-w-[68ch]">{summary}</p>
         )}
 
         {item.url && (
@@ -179,9 +137,9 @@ function AppearanceCard({ item, locale, upcoming = false, t }: {
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 inline-flex items-center gap-1 font-mono text-xs text-[var(--color-primary)] hover:underline"
+            className="link mt-1 inline-flex min-h-11 items-center"
           >
-            {t(`link_${item.kind}`)} <span aria-hidden="true">↗</span>
+            {t(`link_${item.kind}`)}
             <span className="sr-only">{t('newTab')}</span>
           </a>
         )}

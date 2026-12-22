@@ -1,12 +1,13 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { useRouter, usePathname } from '@/i18n/navigation';
 
+const NAME = { de: 'Deutsch', en: 'English' } as const;
+
 export default function LanguageSwitcher() {
   const locale = useLocale();
-  const t = useTranslations('lang');
   const router = useRouter();
   const pathname = usePathname();
   const params = useParams();
@@ -14,6 +15,8 @@ export default function LanguageSwitcher() {
 
   return (
     <button
+      type="button"
+      lang={next}
       onClick={() => router.replace(
         // Keep the query string (e.g. the blog's ?category filter). Read at
         // click time instead of via useSearchParams, which would force a
@@ -22,10 +25,9 @@ export default function LanguageSwitcher() {
         { pathname, params, query: Object.fromEntries(new URLSearchParams(window.location.search)) } as any,
         { locale: next },
       )}
-      className="mono-label border border-[var(--color-border)] rounded px-2 py-1 text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors cursor-pointer"
-      aria-label={t('switchTo', { locale: next.toUpperCase() })}
+      className="quiet min-h-12 px-1"
     >
-      {t('switchTo', { locale: next.toUpperCase() })}
+      {NAME[next]}
     </button>
   );
 }

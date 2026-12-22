@@ -9,20 +9,20 @@
  * Test structure per algorithm:
  *  1. Switch to signatures mode
  *  2. Select algorithm
- *  3. Click "// Sign →"
- *  4. Wait for "✓  Signature valid …" to appear
+ *  3. Click "Sign"
+ *  4. Wait for "Signature valid …" to appear
  *  5. Assert the result text
  */
 
 import { test, expect } from '@playwright/test';
 
-const SIG_VALID_TEXT = '✓  Signature valid: content is authentic and unaltered';
-const SIG_INVALID_TEXT = '✗  Signature invalid: content was altered or signature is forged';
+const SIG_VALID_TEXT = 'Signature valid: content is authentic and unaltered';
+const SIG_INVALID_TEXT = 'Signature invalid: content was altered or signature is forged';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/en/playground#signatures');
   // Ensure we're in signatures mode
-  await expect(page.getByText('// Sign →')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign', exact: true })).toBeVisible();
 });
 
 // ── Helper ────────────────────────────────────────────────────────────────────
@@ -31,8 +31,8 @@ async function runDsa(page: import('@playwright/test').Page, displayName: string
   // Select algorithm by button display name
   await page.getByRole('button', { name: displayName, exact: true }).click();
 
-  // Click "Sign →"
-  await page.getByText('// Sign →').click();
+  // Click "Sign"
+  await page.getByRole('button', { name: 'Sign', exact: true }).click();
 
   // Wait for valid verification result
   await expect(page.getByText(SIG_VALID_TEXT)).toBeVisible({ timeout: timeoutMs });
@@ -46,7 +46,7 @@ test('ECDSA P-256: keygen → sign → verify roundtrip', async ({ page }) => {
 
 test('ECDSA P-256: runs twice in a row (state resets correctly)', async ({ page }) => {
   await runDsa(page, 'ECDSA P-256', 15_000);
-  await page.getByText('// Sign →').click();
+  await page.getByRole('button', { name: 'Sign', exact: true }).click();
   await expect(page.getByText(SIG_VALID_TEXT)).toBeVisible({ timeout: 15_000 });
 });
 
@@ -70,49 +70,24 @@ test('SLH-DSA-SHA2-128s: keygen → sign → verify roundtrip', async ({ page })
 
 // ── Tamper mode ───────────────────────────────────────────────────────────────
 
-test('ML-DSA-65: tampering message invalidates signature', async ({ page }) => {
-  await runDsa(page, 'ML-DSA-65', 20_000);
+for (const [name, timeout] of [['ML-DSA-65', 20_000], ['ECDSA P-256', 15_000]] as const) {
+  test(`${name}: tampering message invalidates signature`, async ({ page }) => {
+    await runDsa(page, name, timeout);
+    await page.getByRole('button', { name: 'Tamper Mode', exact: true }).click();
+    await page.getByRole('button', { name: 'edit', exact: true }).first().click();
 
-  // Look for the "edit" button next to the message hex field
-  const editBtn = page.getByRole('button', { name: 'edit' }).first();
-  if (await editBtn.isVisible({ timeout: 3_000 })) {
-    await editBtn.click();
-
+    // Flip the first byte of the message
     const textarea = page.locator('textarea').first();
-    const originalHex = await textarea.inputValue();
-    if (originalHex.length >= 2) {
-      // Flip the first byte of the message hex
-      const flipped = (parseInt(originalHex.slice(0, 2), 16) ^ 0xff)
-        .toString(16).padStart(2, '0');
-      await textarea.fill(flipped + originalHex.slice(2));
+    const hex = await textarea.inputValue();
+    expect(hex.length).toBeGreaterThan(2);
+    const flipped = (parseInt(hex.slice(0, 2), 16) ^ 0xff).toString(16).padStart(2, '0');
+    await textarea.fill(flipped + hex.slice(2));
+    await textarea.press('Tab');
+    await page.keyboard.press('Enter');
 
-      // Submit tamper
-      await page.getByRole('button').filter({ hasText: /tamper|manipul/i }).last().click();
-
-      // Signature should now be invalid
-      await expect(page.getByText(SIG_INVALID_TEXT)).toBeVisible({ timeout: 20_000 });
-    }
-  }
-});
-
-test('ECDSA P-256: tampering message invalidates signature', async ({ page }) => {
-  await runDsa(page, 'ECDSA P-256', 15_000);
-
-  const editBtn = page.getByRole('button', { name: 'edit' }).first();
-  if (await editBtn.isVisible({ timeout: 3_000 })) {
-    await editBtn.click();
-
-    const textarea = page.locator('textarea').first();
-    const originalHex = await textarea.inputValue();
-    if (originalHex.length >= 2) {
-      const flipped = (parseInt(originalHex.slice(0, 2), 16) ^ 0xff)
-        .toString(16).padStart(2, '0');
-      await textarea.fill(flipped + originalHex.slice(2));
-      await page.getByRole('button').filter({ hasText: /tamper|manipul/i }).last().click();
-      await expect(page.getByText(SIG_INVALID_TEXT)).toBeVisible({ timeout: 15_000 });
-    }
-  }
-});
+    await expect(page.getByText(SIG_INVALID_TEXT)).toBeVisible({ timeout });
+  });
+}
 
 // ── Algorithm switching ───────────────────────────────────────────────────────
 
@@ -133,7 +108,7 @@ test('ML-DSA-65: custom message signs and verifies correctly', async ({ page }) 
   await messageInput.clear();
   await messageInput.fill('Quantencomputer können ECDSA brechen, nicht ML-DSA-65.');
 
-  await page.getByText('// Sign →').click();
+  await page.getByRole('button', { name: 'Sign', exact: true }).click();
   await expect(page.getByText(SIG_VALID_TEXT)).toBeVisible({ timeout: 20_000 });
 });
 
@@ -143,10 +118,7 @@ test('ML-DSA-65: share button encodes state in URL hash', async ({ page }) => {
   await runDsa(page, 'ML-DSA-65', 20_000);
 
   // The "share" or "copy link" button should appear after a run
-  const shareBtn = page.getByRole('button').filter({ hasText: /share|link|teil/i }).first();
-  if (await shareBtn.isVisible({ timeout: 3_000 })) {
-    await shareBtn.click();
-    // After clicking share, the URL hash should contain state=
-    await expect(page).toHaveURL(/state=/, { timeout: 3_000 });
-  }
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  // After clicking share, the URL hash should contain state=
+  await expect(page).toHaveURL(/state=/, { timeout: 3_000 });
 });

@@ -1,16 +1,19 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { Heading } from '@/lib/headings';
 
 interface Props {
   headings: Heading[];
-  locale: string;
-  variant: 'inline' | 'margin';
+  label: string;
+  showLabel: string;
 }
 
-export default function TableOfContents({ headings, locale, variant }: Props) {
-  const [activeId, setActiveId] = useState<string>('');
+/** Contents beside the text; on narrower screens a fold-out above it. */
+export default function TableOfContents({ headings, label, showLabel }: Props) {
+  const [activeId, setActiveId] = useState('');
+  const chapters = headings.filter((h) => h.level === 2);
+  const shown = chapters.length >= 3 ? chapters : headings;
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -20,36 +23,28 @@ export default function TableOfContents({ headings, locale, variant }: Props) {
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
         if (visible.length > 0) setActiveId(visible[0].target.id);
       },
-      { rootMargin: '-80px 0% -70% 0%', threshold: 0 },
+      { rootMargin: '0px 0% -70% 0%', threshold: 0 },
     );
-
-    headings.forEach((h) => {
+    for (const h of headings) {
       const el = document.getElementById(h.id);
       if (el) observer.observe(el);
-    });
-
+    }
     return () => observer.disconnect();
   }, [headings]);
 
-  if (headings.length < 3) return null;
-
-  const label = locale === 'de' ? 'Inhaltsverzeichnis' : 'Table of contents';
+  // Keeps the grid's first column even without contents
+  if (shown.length < 3) return <div className="hidden min-[1080px]:block" />;
 
   // Real links on purpose: the hash ends up in the URL, so sections can be shared
   // and the browser's back button works. Smooth scrolling comes from globals.css.
-  const list = (linkClass: string) => (
-    <ul className="space-y-1.5 border-l border-[var(--color-border)]">
-      {headings.map((h) => (
+  const list = (
+    <ul className="m-0 list-none p-0">
+      {shown.map((h) => (
         <li key={h.id}>
           <a
             href={`#${h.id}`}
             aria-current={activeId === h.id ? 'location' : undefined}
-            className={`block leading-relaxed transition-colors border-l -ml-px ${linkClass} ${
-              activeId === h.id
-                ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
-                : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-base)]'
-            }`}
-            style={{ paddingLeft: `${0.75 + (h.level - 2) * 0.75}rem` }}
+            className={`quiet block py-2.5 leading-[1.3] ${activeId === h.id ? 'font-bold' : ''}`}
           >
             {h.text}
           </a>
@@ -58,28 +53,16 @@ export default function TableOfContents({ headings, locale, variant }: Props) {
     </ul>
   );
 
-  // Collapsed above the text on most screens, in the margin where there is room for it.
-  if (variant === 'inline') {
-    return (
-      <details className="2xl:hidden mb-10 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-base)]/40">
-        <summary className="px-4 py-3 text-sm font-semibold text-[var(--color-text-base)]">{label}</summary>
-        <nav className="px-4 pb-4" aria-label={label}>
-          {list('py-1 text-sm')}
-        </nav>
-      </details>
-    );
-  }
-
   return (
-    <nav
-      className="hidden 2xl:block fixed top-28 z-10 w-52 max-h-[calc(100vh-10rem)] overflow-y-auto"
-      style={{ left: 'calc(50% + 26rem)' }}
-      aria-label={label}
-    >
-      <p className="mono-label text-[var(--color-primary)] mb-4">
-        {locale === 'de' ? '// inhalt' : '// contents'}
-      </p>
-      {list('text-xs')}
-    </nav>
+    <div>
+      <details className="border-b border-ln min-[1080px]:hidden">
+        <summary className="link flex min-h-12 items-center font-bold">{showLabel}</summary>
+        <nav className="pb-3" aria-label={label}>{list}</nav>
+      </details>
+      <nav className="sticky top-0 hidden max-h-screen overflow-y-auto pb-8 pt-16 text-sm min-[1080px]:block" aria-label={label}>
+        <p className="pb-1 font-bold">{label}</p>
+        {list}
+      </nav>
+    </div>
   );
 }

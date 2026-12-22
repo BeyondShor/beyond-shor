@@ -1,184 +1,162 @@
 /**
  * Small, dependency-free chart primitives for the PQC-Lagebild (plain HTML/SVG).
- * Colours carry one meaning each across the whole page (COLORS below). Validated against
- * the dark surface (#0f172a) with the dataviz validate_palette.js: lightness band, chroma,
- * contrast >= 3:1, and every pair that can sit next to each other in a bar clears the CVD
- * and normal-vision floors. Grey (unreachable) is deliberately achromatic: it means "no answer".
- * Every mark has a text equivalent (aria-label / title / visible value).
+ * Filled blue is quantum-safe, every orange hatching is a classical algorithm, grey means
+ * "no answer". The hatchings differ in direction and shape, so no value depends on colour alone.
+ * Every mark has a text equivalent next to it.
  */
 import type { ReactNode } from 'react';
 
-export const COLORS = {
-  pq: '#3987e5',          // quantum-safe (X25519MLKEM768 and every "share quantum-safe" bar/line)
-  classic: '#d95926',     // X25519 / not quantum-safe
-  p256: '#199e70',        // P-256 key exchange
-  other: '#c98500',       // "other" in every breakdown
-  unreachable: '#64748b', // provider did not answer
-  rsa: '#a865d8',         // RSA signatures and keys
-  ecdsa: '#d55181',       // ECDSA signatures and keys
-} as const;
+export type Fill = 'safe' | 'vul' | 'vul-2' | 'vul-3' | 'none';
+export const FILL: Record<Fill, string> = {
+  safe: 'fill-safe', vul: 'fill-vul', 'vul-2': 'fill-vul-2', 'vul-3': 'fill-vul-3', none: 'fill-none-known',
+};
 
-/** Badges and icons for single verdicts (tables, live check): same meaning, same hue as the bars. */
-export const VERDICT = {
-  pq: { icon: '#6da7ec', badge: { borderColor: `${COLORS.pq}66`, background: `${COLORS.pq}1f` } },
-  classic: { icon: '#ec835a', badge: { borderColor: `${COLORS.classic}66`, background: `${COLORS.classic}1a` } },
-} as const;
+export function Swatch({ fill }: { fill: Fill }) {
+  return <span aria-hidden="true" className={`inline-block h-3.5 w-4 shrink-0 ${FILL[fill]}`} />;
+}
 
-export function StatTile({ value, label, sub, accent = false }: { value: string; label: string; sub?: ReactNode; accent?: boolean }) {
+/** Section of the report: heading and introduction on the left, data on the right. */
+export function Section({ id, title, intro, children }: { id: string; title: string; intro?: ReactNode; children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-base)]/40 p-5">
-      <p className="mono-label text-[var(--color-text-muted)]">{label}</p>
-      <p className={`mt-2 text-4xl font-bold tabular-nums ${accent ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-base)]'}`}>{value}</p>
-      {sub && <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-muted)]">{sub}</p>}
-    </div>
+    <section className="sec" aria-labelledby={id}>
+      <div className="flex flex-col gap-4">
+        <h2 id={id} className="scroll-mt-6 text-[2rem] sm:text-[2.25rem]">{title}</h2>
+        {intro}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
   );
 }
 
-export interface BarDatum {
-  key: string;
-  label: string;
-  value: number | null; // 0..1
-  valueLabel: string;
-  detail?: string; // e.g. "1.234 von 5.678 erreichbaren Websites"
-  highlight?: boolean;
-}
+export interface ShareRow { key: string; label: ReactNode; note?: string; value: number | null; valueLabel: string }
 
-/** Horizontal share bars (one series: share quantum-safe, in COLORS.pq). Value at the tip, details on hover/focus and for screen readers. */
-export function ShareBars({ data, emptyLabel }: { data: BarDatum[]; emptyLabel: string }) {
-  if (!data.length) return <p className="text-sm text-[var(--color-text-muted)]">{emptyLabel}</p>;
+/** One share per line: name, bar, percentage. `strong` is the taller form for totals. */
+export function ShareRows({ rows, strong = false }: { rows: ShareRow[]; strong?: boolean }) {
   return (
-    <ul className="space-y-3">
-      {data.map((d) => (
-        <li key={d.key} className="group" title={d.detail}>
-          <div className="mb-1 flex items-baseline justify-between gap-4 text-sm">
-            <span className={d.highlight ? 'font-semibold text-[var(--color-text-base)]' : 'text-[var(--color-text-base)]'}>{d.label}</span>
-            <span className="font-mono text-xs text-[var(--color-text-muted)] tabular-nums">{d.valueLabel}</span>
-          </div>
-          <div
-            className="relative h-2.5 w-full rounded-full bg-[var(--color-bg-elevated)]"
-            role="img"
-            aria-label={d.detail ? `${d.label}: ${d.valueLabel} (${d.detail})` : `${d.label}: ${d.valueLabel}`}
-          >
-            {d.value != null && d.value > 0 && (
-              <div
-                className={`absolute inset-y-0 left-0 rounded-full transition-opacity ${d.highlight ? '' : 'opacity-80 group-hover:opacity-100'}`}
-                style={{ width: `${Math.max(1, d.value * 100)}%`, background: COLORS.pq }}
-              />
+    <ul className="m-0 list-none p-0">
+      {rows.map((r) => (
+        <li
+          key={r.key}
+          className={`grid grid-cols-[minmax(0,1fr)_72px] items-center gap-x-4 gap-y-1.5 border-b border-ln md:grid-cols-[minmax(0,240px)_minmax(0,1fr)_72px] ${strong ? 'py-3' : 'py-1.5'}`}
+        >
+          <span>
+            {strong ? <strong className="font-bold">{r.label}</strong> : r.label}
+            {r.note && <span className={`note ${strong ? 'block' : 'ml-2'}`}>{r.note}</span>}
+          </span>
+          <span aria-hidden="true" className={`col-span-2 row-start-2 flex gap-0.5 md:col-span-1 md:row-start-auto ${strong ? 'h-[26px]' : 'h-3'}`}>
+            {r.value != null && (
+              <>
+                <span className="fill-safe" style={{ width: `${r.value * 100}%` }} />
+                <span className="fill-vul flex-1" />
+              </>
             )}
-          </div>
-          {d.detail && <p className="mt-1 hidden font-mono text-xs text-[var(--color-text-muted)] group-hover:block group-focus-within:block">{d.detail}</p>}
+          </span>
+          <span className={`text-right ${strong ? 'text-[1.2rem] font-bold' : 'font-medium'}`}>{r.valueLabel}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-export interface Part { key: string; label: string; value: number; color: string }
+export interface Part { key: string; label: string; value: number; fill: Fill }
 
-/** Tall segmented bar (one whole split into parts) with legend; shares printed inside when they fit. */
-export function SegmentedBar({ parts, total, locale, ariaLabel, legend = true, counts = true }: { parts: Part[]; total: number; locale: string; ariaLabel: string; legend?: boolean; counts?: boolean }) {
-  const fmt = new Intl.NumberFormat(locale === 'de' ? 'de-DE' : 'en-US', { style: 'percent', maximumFractionDigits: 0 });
-  const visible = parts.filter((p) => p.value > 0);
-  const described = parts.map((p) => `${p.label} ${total ? fmt.format(p.value / total) : '–'}`).join(', ');
+/** One whole split into its parts, with the share of every part in the legend below. */
+export function StackedBar({ parts, total, locale }: { parts: Part[]; total: number; locale: string }) {
+  const nf = new Intl.NumberFormat(locale === 'de' ? 'de-DE' : 'en-US', { style: 'percent', maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  const fmt = (x: number) => (x > 0 && x < 0.001 ? `< ${nf.format(0.001)}` : nf.format(x));
+  const share = (p: Part) => (total ? p.value / total : 0);
   return (
     <div>
-      <div className="flex h-7 w-full gap-[2px] overflow-hidden rounded" role="img" aria-label={`${ariaLabel}: ${described}`}>
-        {visible.map((p) => {
-          const s = total ? p.value / total : 0;
-          return (
-            <div
-              key={p.key}
-              className="flex h-full items-center rounded-[4px] px-2 font-mono text-xs font-semibold text-white"
-              style={{ width: `${s * 100}%`, background: p.color, minWidth: 2 }}
-              title={counts ? `${p.label}: ${fmt.format(s)} (${new Intl.NumberFormat(locale === 'de' ? 'de-DE' : 'en-US').format(p.value)})` : `${p.label}: ${fmt.format(s)}`}
-            >
-              {s >= 0.08 ? fmt.format(s) : ''}
-            </div>
-          );
-        })}
+      <div aria-hidden="true" className="flex h-[26px] w-full gap-0.5">
+        {parts.filter((p) => share(p) > 0.002).map((p) => <span key={p.key} className={FILL[p.fill]} style={{ width: `${share(p) * 100}%` }} />)}
       </div>
-      {legend && <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[var(--color-text-muted)]">
+      <ul className="m-0 mt-2 flex list-none flex-wrap gap-x-6 gap-y-1 p-0 text-sm">
         {parts.map((p) => (
-          <li key={p.key} className="flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: p.color }} aria-hidden="true" />
-            <span>{p.label}</span>
-            {(!total || p.value / total < 0.08) && <span className="tabular-nums">{!total ? '–' : p.value / total < 0.005 ? `< ${fmt.format(0.01)}` : fmt.format(p.value / total)}</span>}
-          </li>
+          <li key={p.key} className="inline-flex items-center gap-2"><Swatch fill={p.fill} />{p.label}: {fmt(share(p))}</li>
         ))}
-      </ul>}
+      </ul>
     </div>
   );
 }
 
-export interface LinePoint { x: string; y: number | null }
-export interface LineSeries { key: string; label: string; color: string; dashed?: boolean; points: LinePoint[] }
-
-/** Share over months (0..1), one axis, 2px lines, end labels. Needs at least two months. */
-export function LineChart({ series, xLabels, locale, ariaLabel }: { series: LineSeries[]; xLabels: string[]; locale: string; ariaLabel: string }) {
-  const W = 640;
-  const H = 220;
-  const pad = { l: 40, r: 64, t: 12, b: 28 };
-  const fmt = new Intl.NumberFormat(locale === 'de' ? 'de-DE' : 'en-US', { style: 'percent', maximumFractionDigits: 0 });
-  const ys = series.flatMap((s) => s.points.map((p) => p.y).filter((y): y is number => y != null));
-  const max = Math.min(1, Math.max(0.1, Math.ceil((Math.max(...ys, 0) + 0.05) * 10) / 10));
-  const x = (i: number) => pad.l + (xLabels.length === 1 ? 0 : (i / (xLabels.length - 1)) * (W - pad.l - pad.r));
-  const y = (v: number) => pad.t + (1 - v / max) * (H - pad.t - pad.b);
-  const ticks = [0, max / 2, max];
+/** Shares of classical algorithms as plain hatched bars. */
+export function ClassicalRows({ rows }: { rows: { key: string; label: string; share: number; valueLabel: string }[] }) {
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={ariaLabel}>
-      {ticks.map((t) => (
-        <g key={t}>
-          <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="var(--color-border-dim)" strokeWidth={1} />
-          <text x={pad.l - 6} y={y(t) + 4} textAnchor="end" fontSize={11} fill="var(--color-text-muted)">{fmt.format(t)}</text>
-        </g>
+    <ul className="m-0 list-none p-0">
+      {rows.map((r) => (
+        <li key={r.key} className="grid grid-cols-[minmax(0,1fr)_72px] items-center gap-x-4 gap-y-1.5 border-b border-ln py-1.5 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)_72px]">
+          <span>{r.label}</span>
+          <span aria-hidden="true" className="col-span-2 row-start-2 md:col-span-1 md:row-start-auto">
+            <span className="fill-vul block h-3" style={{ width: `max(3px, ${r.share * 100}%)` }} />
+          </span>
+          <span className="text-right font-medium">{r.valueLabel}</span>
+        </li>
       ))}
-      {xLabels.map((l, i) => (
-        <text key={l} x={x(i)} y={H - 8} textAnchor="middle" fontSize={11} fill="var(--color-text-muted)">{l}</text>
-      ))}
-      {series.map((s) => {
-        const pts = s.points.map((p, i) => (p.y == null ? null : [x(i), y(p.y)] as const)).filter((p): p is readonly [number, number] => !!p);
-        const last = s.points.at(-1);
-        return (
-          <g key={s.key}>
-            <polyline points={pts.map((p) => p.join(',')).join(' ')} fill="none" stroke={s.color} strokeWidth={2} strokeDasharray={s.dashed ? '6 4' : undefined} strokeLinejoin="round" strokeLinecap="round" />
-            {s.points.map((p, i) => p.y == null ? null : (
-              <circle key={i} cx={x(i)} cy={y(p.y)} r={4} fill={s.color} stroke="var(--color-bg-surface)" strokeWidth={2}>
-                <title>{`${s.label} · ${xLabels[i]}: ${fmt.format(p.y)}`}</title>
-              </circle>
-            ))}
-            {last?.y != null && (
-              <text x={x(s.points.length - 1) + 8} y={y(last.y) + 4} fontSize={11} fill="var(--color-text-base)">{s.label}</text>
-            )}
-          </g>
-        );
-      })}
+    </ul>
+  );
+}
+
+/** A thousand squares, one per thousandth of all reachable sites. */
+export function ThousandField({ share, label, id }: { share: number; label: string; id: string }) {
+  const P = 9;
+  const safe = Math.round(share * 1000);
+  const full = Math.floor(safe / 10);
+  const rest = safe % 10;
+  const col = (rest ? full + 1 : full) * P;
+  return (
+    <svg role="img" aria-label={label} viewBox={`0 0 ${100 * P} ${10 * P}`} className="block h-auto w-full">
+      <pattern id={`${id}-s`} width={P} height={P} patternUnits="userSpaceOnUse"><rect width={7.4} height={7.4} fill="var(--safe)" /></pattern>
+      <pattern id={`${id}-v`} width={P} height={P} patternUnits="userSpaceOnUse"><rect x={0.7} y={0.7} width={6} height={6} fill="none" stroke="var(--vul)" strokeWidth={1.4} /></pattern>
+      <rect width={full * P} height={10 * P} fill={`url(#${id}-s)`} />
+      {rest > 0 && (
+        <>
+          <rect x={full * P} width={P} height={rest * P} fill={`url(#${id}-s)`} />
+          <rect x={full * P} y={rest * P} width={P} height={(10 - rest) * P} fill={`url(#${id}-v)`} />
+        </>
+      )}
+      <rect x={col} width={100 * P - col} height={10 * P} fill={`url(#${id}-v)`} />
     </svg>
   );
 }
 
-export function Legend({ items }: { items: { label: string; color: string; dashed?: boolean }[] }) {
-  return (
-    <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[var(--color-text-muted)]">
-      {items.map((i) => (
-        <li key={i.label} className="flex items-center gap-1.5">
-          <span
-            className="inline-block h-0 w-4 border-t-2"
-            style={{ borderColor: i.color, borderTopStyle: i.dashed ? 'dashed' : 'solid' }}
-            aria-hidden="true"
-          />
-          {i.label}
-        </li>
-      ))}
-    </ul>
-  );
-}
+export interface LineSeries { key: string; label: string; dashed?: boolean; points: (number | null)[] }
 
-export function SectionTitle({ label, title, children }: { label: string; title: string; children?: ReactNode }) {
+/** Quantum-safe share over the months (0..1), labelled at the end of each line. Needs at least two months. */
+export function LineChart({ series, xLabels, locale, ariaLabel }: { series: LineSeries[]; xLabels: string[]; locale: string; ariaLabel: string }) {
+  const W = 760;
+  const H = 260;
+  const pad = { l: 52, r: 96, t: 14, b: 34 };
+  const fmt = new Intl.NumberFormat(locale === 'de' ? 'de-DE' : 'en-US', { style: 'percent', maximumFractionDigits: 0 });
+  const ys = series.flatMap((s) => s.points.filter((y): y is number => y != null));
+  const max = Math.min(1, Math.max(0.1, Math.ceil((Math.max(...ys, 0) + 0.05) * 10) / 10));
+  const x = (i: number) => pad.l + (xLabels.length === 1 ? 0 : (i / (xLabels.length - 1)) * (W - pad.l - pad.r));
+  const y = (v: number) => pad.t + (1 - v / max) * (H - pad.t - pad.b);
   return (
-    <div className="mb-6 space-y-1">
-      <p className="font-mono text-xs text-[var(--color-primary)]">{label}</p>
-      <h2 className="text-2xl font-bold text-[var(--color-text-base)]">{title}</h2>
-      {children && <div className="max-w-3xl pt-2 text-[var(--color-text-muted)] leading-relaxed">{children}</div>}
-    </div>
+    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={ariaLabel} fill="var(--ink)" fontSize={15}>
+      {[0, max / 2, max].map((v) => (
+        <g key={v}>
+          <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke="var(--ln)" />
+          <text x={pad.l - 8} y={y(v) + 5} textAnchor="end">{fmt.format(v)}</text>
+        </g>
+      ))}
+      {xLabels.map((l, i) => (
+        <text key={l} x={x(i)} y={H - 8} textAnchor={i === 0 ? 'start' : i === xLabels.length - 1 ? 'end' : 'middle'}>{l}</text>
+      ))}
+      {series.map((s) => {
+        const last = s.points.at(-1);
+        return (
+          <g key={s.key}>
+            <polyline
+              points={s.points.flatMap((p, i) => (p == null ? [] : [`${x(i)},${y(p)}`])).join(' ')}
+              fill="none" stroke="var(--safe)" strokeWidth={3} strokeDasharray={s.dashed ? '8 5' : undefined}
+            />
+            {s.points.map((p, i) => p != null && (
+              <rect key={i} x={x(i) - 5} y={y(p) - 5} width={10} height={10} fill="var(--safe)"><title>{`${s.label}, ${xLabels[i]}: ${fmt.format(p)}`}</title></rect>
+            ))}
+            {last != null && <text x={x(s.points.length - 1) + 12} y={y(last) + 5} fontWeight={700}>{s.label}</text>}
+          </g>
+        );
+      })}
+    </svg>
   );
 }

@@ -84,15 +84,9 @@ export default function PlaygroundWrapper({
               aria-selected={active}
               aria-controls={`track-panel-${id}`}
               onClick={() => switchTrack(id)}
-              className={`rounded-xl border p-4 text-left transition-all ${
-                active
-                  ? 'bg-[var(--color-primary)]/10 border-[var(--color-primary)]/50'
-                  : 'bg-[var(--color-bg-base)] border-[var(--color-glass-border)] hover:border-[var(--color-primary)]/30'
-              }`}>
-              <span className={`block font-mono text-sm ${active ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-base)]'}`}>
-                {title}
-              </span>
-              <span className="mt-1 block text-xs text-[var(--color-text-muted)] leading-relaxed">{desc}</span>
+              className={`border-2 p-4 text-left ${active ? 'border-ink bg-pan' : 'border-ln hover:border-ink'}`}>
+              <span className="block text-[1.3rem] font-medium leading-tight">{title}</span>
+              <span className="note mt-1 block">{desc}</span>
             </button>
           );
         })}
@@ -107,25 +101,18 @@ export default function PlaygroundWrapper({
       {track === 'pqc' && (
         <div role="tabpanel" id="track-panel-pqc" aria-labelledby="track-pqc" className="flex flex-col gap-10">
           {/* Mode toggle */}
-          <div className="flex w-fit gap-1 p-1 rounded-xl bg-[var(--color-bg-base)] border border-[var(--color-glass-border)]">
-            <button
-              onClick={() => switchMode('encryption')}
-              className={`px-5 py-2 rounded-lg font-mono text-sm transition-all ${
-                mode === 'encryption'
-                  ? 'bg-[var(--color-primary)]/15 border border-[var(--color-primary)]/40 text-[var(--color-primary)]'
-                  : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-base)]'
-              }`}>
-              {t('modeToggleEncryption')}
-            </button>
-            <button
-              onClick={() => switchMode('signatures')}
-              className={`px-5 py-2 rounded-lg font-mono text-sm transition-all ${
-                mode === 'signatures'
-                  ? 'bg-[var(--color-primary)]/15 border border-[var(--color-primary)]/40 text-[var(--color-primary)]'
-                  : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-base)]'
-              }`}>
-              {t('modeToggleSignatures')}
-            </button>
+          <div role="group" aria-label={t('modeLabel')} className="flex">
+            {(['encryption', 'signatures'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={mode === m}
+                onClick={() => switchMode(m)}
+                className={`min-h-12 border-2 border-ink px-5 font-medium hover:underline hover:underline-offset-4 ${m === 'signatures' ? 'border-l-0' : ''} ${mode === m ? 'bg-ink text-bg-base' : ''}`}
+              >
+                {t(m === 'encryption' ? 'modeToggleEncryption' : 'modeToggleSignatures')}
+              </button>
+            ))}
           </div>
 
           {/* Content */}

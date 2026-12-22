@@ -97,8 +97,7 @@ const utf8Length = (s: string) => new TextEncoder().encode(s).length;
 
 function Card({ children, active, done }: { children: ReactNode; active?: boolean; done?: boolean }) {
   return (
-    <div className={`rounded-xl border p-6 transition-colors bg-[var(--color-bg-surface)]
-      ${done ? 'border-[var(--color-primary)]/20' : active ? 'border-[var(--color-primary)]/40' : 'border-[var(--color-glass-border)]'}`}>
+    <div className={`border-t-2 pt-7 ${active || done ? 'border-ink' : 'border-ln'}`}>
       {children}
     </div>
   );
@@ -106,15 +105,9 @@ function Card({ children, active, done }: { children: ReactNode; active?: boolea
 
 function StepTitle({ n, title, done, doneLbl }: { n: number | string; title: string; done?: boolean; doneLbl: string }) {
   return (
-    <div className="flex items-center gap-3 mb-4">
-      <span className={`inline-flex w-6 h-6 rounded-full items-center justify-center text-xs font-mono font-bold flex-shrink-0
-        ${done
-          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-          : 'bg-[var(--color-primary)]/10 text-[var(--color-primary)] border border-[var(--color-primary)]/30'}`}>
-        {done ? '✓' : n}
-      </span>
-      <h3 className="font-semibold text-[var(--color-text-base)]">{title}</h3>
-      {done && <span className="ml-auto text-xs font-mono text-emerald-400/70">{doneLbl}</span>}
+    <div className="mb-4 flex items-baseline gap-3">
+      <h3 className="text-[1.6rem]"><span className="mr-3 text-mut">{n}</span>{title}</h3>
+      {done && <span className="ml-auto text-safe">{doneLbl}</span>}
     </div>
   );
 }
@@ -122,12 +115,12 @@ function StepTitle({ n, title, done, doneLbl }: { n: number | string; title: str
 type CalloutVariant = 'info' | 'warn' | 'success' | 'danger';
 function Callout({ variant = 'info', children }: { variant?: CalloutVariant; children: ReactNode }) {
   const cls: Record<CalloutVariant, string> = {
-    info:    'border-[var(--color-primary)]/25 bg-[var(--color-primary)]/5 text-[var(--color-text-muted)]',
-    warn:    'border-amber-500/30 bg-amber-500/5 text-amber-300/90',
-    success: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-300',
-    danger:  'border-red-500/40 bg-red-500/8 text-red-300',
+    info:    '',
+    warn:    'border-l-4 border-warn',
+    success: 'border-l-4 border-safe',
+    danger:  'border-l-4 border-vul',
   };
-  return <div className={`rounded-lg border px-4 py-3 text-sm leading-relaxed ${cls[variant]}`}>{children}</div>;
+  return <div className={`max-w-[84ch] bg-pan px-5 py-4 ${cls[variant]}`}>{children}</div>;
 }
 
 function Mono({ children }: { children: ReactNode }) {
@@ -139,18 +132,18 @@ function Formula({ tex }: { tex: string }) {
   const html = katex.renderToString(tex, { throwOnError: false, displayMode: true, output: 'html' });
   return (
     <div
-      className="my-4 overflow-x-auto rounded-lg border border-[var(--color-glass-border)] bg-[var(--color-bg-base)] px-4 text-[var(--color-text-base)]"
+      className="my-4 overflow-x-auto border border-[var(--color-glass-border)] bg-[var(--color-bg-base)] px-4 text-[var(--color-text-base)]"
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
 }
 
 function ValueBox({ label, value, secret, garbled }: { label: string; value: string; secret?: boolean; garbled?: boolean }) {
-  const tone = garbled || secret ? 'border-red-500/25 bg-red-500/5 text-red-300/80' : 'border-[var(--color-glass-border)] bg-[var(--color-bg-base)] text-[var(--color-text-muted)]';
+  const tone = garbled || secret ? 'border-vul bg-pan text-vult' : 'border-[var(--color-glass-border)] bg-[var(--color-bg-base)] text-[var(--color-text-muted)]';
   return (
-    <div className={`rounded-lg border px-3 py-2 ${tone}`}>
-      {/* No uppercase here: labels contain variable names such as sk, pk, A_0 */}
-      <span className="block font-mono text-xs text-[var(--color-text-muted)] mb-1">{label}</span>
+    <div className={` border px-3 py-2 ${tone}`}>
+      {/* No here: labels contain variable names such as sk, pk, A_0 */}
+      <span className="block text-xs text-[var(--color-text-muted)] mb-1">{label}</span>
       <code className="block font-mono text-xs break-all leading-relaxed">{value}</code>
     </div>
   );
@@ -158,13 +151,13 @@ function ValueBox({ label, value, secret, garbled }: { label: string; value: str
 
 function NoiseBar({ noise, label }: { noise: number; label: (pct: number) => string }) {
   const ratio = Math.min(noise / (P.q / 4), 1);
-  const color = ratio < 0.5 ? 'bg-emerald-400' : ratio < 0.9 ? 'bg-amber-400' : 'bg-red-400';
+  const color = ratio < 0.5 ? 'bg-safe' : ratio < 0.9 ? 'bg-warn' : 'bg-vul';
   return (
     <div className="space-y-1">
       <div className="h-1.5 w-full rounded-full bg-[var(--color-bg-base)] border border-[var(--color-glass-border)] overflow-hidden">
         <div className={`h-full ${color}`} style={{ width: `${Math.max(ratio * 100, 1)}%` }} />
       </div>
-      <p className="font-mono text-xs text-[var(--color-text-muted)]">{label(ratio * 100)}</p>
+      <p className="text-xs text-[var(--color-text-muted)]">{label(ratio * 100)}</p>
     </div>
   );
 }
@@ -176,32 +169,30 @@ function Btn({ onClick, disabled, busy, variant = 'outline', nextLabel, children
 }) {
   const isNext = !!nextLabel;
   const cls = {
-    primary: 'bg-[var(--color-primary)] px-5 font-semibold text-[var(--color-bg-base)] hover:opacity-90',
-    outline: isNext
-      ? 'border border-[var(--color-primary)] bg-[var(--color-primary)]/10 px-4 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20'
-      : 'border border-[var(--color-glass-border)] px-4 text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]',
-    danger:  'border border-red-500/40 px-4 text-red-400/80 hover:border-red-500/70 hover:text-red-300',
+    primary: '',
+    outline: 'btn-outline',
+    danger:  'btn-outline !border-vult !text-vult',
   }[variant];
-  const ring = isNext ? 'ring-2 ring-[var(--color-primary)]/50 ring-offset-2 ring-offset-[var(--color-bg-surface)]' : '';
+  const ring = isNext ? 'outline-3 outline-offset-3 outline-safe' : '';
   return (
     <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
       <button
         onClick={onClick}
         disabled={disabled || busy}
         data-rbe-next={isNext ? '' : undefined}
-        className={`inline-flex items-center gap-2 rounded-lg py-2.5 font-mono text-sm transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${cls} ${ring}`}
+        className={`btn gap-2 ${cls} ${ring}`}
       >
         {busy && <span className="w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin" />}
         {children}
       </button>
       {/* on narrow screens the marker would wrap below the button; the ring is enough there */}
-      {isNext && !busy && <span className="hidden sm:inline font-mono text-xs text-[var(--color-primary)]">{nextLabel}</span>}
+      {isNext && !busy && <span className="hidden sm:inline text-xs text-[var(--color-primary)]">{nextLabel}</span>}
     </span>
   );
 }
 
 function DoneNote({ children }: { children: ReactNode }) {
-  return <p className="font-mono text-xs text-emerald-400">{children}</p>;
+  return <p className="text-xs text-safe">{children}</p>;
 }
 
 // ── Guidance: the next action in the intended order ───────────────────────────
@@ -392,36 +383,36 @@ export default function RbePlayground() {
   return (
     <div className="space-y-5">
       {s.error && (
-        <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 font-mono text-sm text-red-300">
+        <div className="max-w-[84ch] border-l-4 border-vul bg-pan px-5 py-4 text-vult">
           {t('errorLabel')} {s.error}
         </div>
       )}
       {/* Guide bar: stays below the site header and always says what comes next */}
-      <div className="sticky top-16 z-30 flex items-center gap-3 rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-bg-base)]/95 px-3 py-2 sm:px-4 sm:py-2.5 backdrop-blur" aria-live="polite">
+      <div className="sticky top-16 z-30 flex items-center gap-3 border-2 border-ink bg-bg-base px-3 py-2 sm:px-4 sm:py-2.5" aria-live="polite">
         {s.busy ? (
           <>
             <span className="w-3.5 h-3.5 rounded-full border-2 border-[var(--color-primary)] border-t-transparent animate-spin flex-shrink-0" />
-            <span className="font-mono text-sm text-[var(--color-primary)]">{s.busyLabel}</span>
+            <span className="text-sm text-[var(--color-primary)]">{s.busyLabel}</span>
           </>
         ) : next ? (
           <>
-            <span className="min-w-0 flex-1 font-mono text-sm leading-snug">
+            <span className="min-w-0 flex-1 text-sm leading-snug">
               <span className="text-xs text-[var(--color-text-muted)]">{t('guideNext')}</span>{' '}
               <span className="text-[var(--color-text-base)]">{nextText(next)}</span>
             </span>
             <button
               onClick={jumpToNext}
-              className="shrink-0 font-mono text-xs px-2.5 py-1 rounded border border-[var(--color-primary)]/40 text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 transition-colors cursor-pointer"
+              className="shrink-0 text-sm px-2.5 py-1 border border-[var(--color-primary)]/40 text-[var(--color-primary)] hover:bg-pan cursor-pointer"
             >
               {t('guideJump')}
             </button>
           </>
         ) : (
           <>
-            <span className="min-w-0 flex-1 font-mono text-sm text-emerald-400">{t('guideDone')}</span>
+            <span className="min-w-0 flex-1 text-sm text-safe">{t('guideDone')}</span>
             <button
               onClick={reset}
-              className="shrink-0 font-mono text-xs px-2.5 py-1 rounded border border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors cursor-pointer"
+              className="shrink-0chip"
             >
               {t('resetDemo')}
             </button>
@@ -431,8 +422,8 @@ export default function RbePlayground() {
 
       {/* ── Intro ── */}
       <Card>
-        <p className="font-mono text-xs text-[var(--color-primary)] mb-2">{t('introComment')}</p>
-        <div className="text-sm text-[var(--color-text-muted)] leading-relaxed space-y-3">
+        <p className="text-xs text-[var(--color-primary)] mb-2">{t('introComment')}</p>
+        <div className="text-sm leading-relaxed space-y-3">
           <p>{t('intro1')}</p>
           <p>{rich('intro2')}</p>
           <p>{rich('intro3')}</p>
@@ -443,7 +434,7 @@ export default function RbePlayground() {
       {/* ── Step 0: Setup ── */}
       <Card active={!hasSetup} done={hasSetup}>
         <StepTitle n={0} title={t('step0Title')} done={hasSetup} doneLbl={t('stepDone')} />
-        <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">{rich('step0Text', { blocks: P.ell + 1 })}</p>
+        <p className="text-sm leading-relaxed">{rich('step0Text', { blocks: P.ell + 1 })}</p>
         <Formula tex={`R_q = \\mathbb{Z}_q[X]/(X^{${P.nR}}+1),\\quad q = ${P.q.toLocaleString('en').replace(/,/g, '\\,')},\\qquad A = [A_0 \\mid \\dots \\mid A_{${P.ell}}] \\in R_q^{${P.n}\\times ${DV.width}}`} />
         {hasSetup
           ? <DoneNote>{t('doneSetup')}</DoneNote>
@@ -461,23 +452,23 @@ export default function RbePlayground() {
       {hasSetup && (
         <Card active={!allReg} done={allReg}>
           <StepTitle n="1–3" title={t('step13Title')} done={allReg} doneLbl={t('stepDone')} />
-          <div className="text-sm text-[var(--color-text-muted)] leading-relaxed space-y-2">
+          <div className="text-sm leading-relaxed space-y-2">
             <p>{rich('step13Text1')}</p>
             <p>{rich('step13Text2', { ell: P.ell, d: DV.d })}</p>
           </div>
           <Formula tex={'\\mathit{pk}_i = (B_i \\mid B_i s_i + e_i),\\qquad \\mathit{mpk} = \\sum_i A_{\\delta_i}\\, G^{-1}(\\mathit{pk}_i)'} />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {USER_NAMES.map((u) => (
-              <div key={u} className="rounded-lg border border-[var(--color-glass-border)] p-4 space-y-3 bg-[var(--color-bg-base)]">
+              <div key={u} className="border border-[var(--color-glass-border)] p-4 space-y-3 bg-[var(--color-bg-base)]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-sm font-semibold text-[var(--color-text-base)]">{DISPLAY[u]}</span>
+                  <span className="text-sm font-semibold text-[var(--color-text-base)]">{DISPLAY[u]}</span>
                   {s.users[u].registered && (
-                    <span className="text-xs font-mono text-emerald-400 border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                    <span className="text-xs text-safe border border-safe bg-pan px-2 py-0.5">
                       {t('userRegistered')}
                     </span>
                   )}
                 </div>
-                <p className="font-mono text-xs text-[var(--color-text-muted)]">
+                <p className="text-xs text-[var(--color-text-muted)]">
                   {t('identityLabel', { id: IDENTITY[u], bits: bits(IDENTITY[u]) })}
                 </p>
                 {!s.users[u].keys ? (
@@ -518,7 +509,7 @@ export default function RbePlayground() {
       {allReg && (
         <Card active={!bothCts} done={bothCts}>
           <StepTitle n={4} title={t('step4Title')} done={bothCts} doneLbl={t('stepDone')} />
-          <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">{rich('step4Text')}</p>
+          <p className="text-sm leading-relaxed">{rich('step4Text')}</p>
           <Formula tex={'\\mathit{ct}_0 = r\\,(A - \\tilde{\\imath}\\otimes G) + e_0,\\qquad \\mathit{ct}_1 = r\\cdot\\mathit{mpk} + \\lfloor q/2\\rfloor\\,(0,\\ \\mathit{msg}) + e_1'} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {(['bob', 'alice'] as const).map((to) => {
@@ -527,7 +518,7 @@ export default function RbePlayground() {
               return (
                 <div key={to} className="space-y-3">
                   <label className="block">
-                    <span className="block mb-1.5 font-mono text-xs text-[var(--color-text-muted)]">
+                    <span className="block mb-1.5 text-xs text-[var(--color-text-muted)]">
                       {t(to === 'bob' ? 'msgForBobLabel' : 'msgForAliceLabel')}
                     </span>
                     <input
@@ -538,12 +529,12 @@ export default function RbePlayground() {
                         const v = e.target.value;
                         if (utf8Length(v) <= MAX_BYTES) setS((prev) => ({ ...prev, msg: { ...prev.msg, [to]: v } }));
                       }}
-                      className="w-full rounded-lg border border-[var(--color-glass-border)] bg-[var(--color-bg-base)] px-3 py-2
-                        font-mono text-sm text-[var(--color-text-base)]
+                      className="w-full border border-[var(--color-glass-border)] bg-[var(--color-bg-base)] px-3 py-2
+ text-sm text-[var(--color-text-base)]
                         focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]/30
                         disabled:opacity-40 disabled:cursor-not-allowed"
                     />
-                    <span className="mt-1 block font-mono text-xs text-[var(--color-text-muted)]">
+                    <span className="mt-1 block text-xs text-[var(--color-text-muted)]">
                       {t('bytesLeft', { used, max: MAX_BYTES })}
                     </span>
                   </label>
@@ -554,10 +545,10 @@ export default function RbePlayground() {
                   )}
                   {ct && (
                     <div className="space-y-2">
-                      <p className="font-mono text-xs text-amber-300/90">{t('ctBoundTo', { id: IDENTITY[to], bits: bits(IDENTITY[to]) })}</p>
+                      <p className="text-xs text-warn">{t('ctBoundTo', { id: IDENTITY[to], bits: bits(IDENTITY[to]) })}</p>
                       <ValueBox label="ct0" value={centeredPreview(ct.ct.ct0, 4)} />
                       <ValueBox label="ct1" value={centeredPreview(ct.ct.ct1, 4)} />
-                      <p className="font-mono text-xs text-[var(--color-text-muted)]">
+                      <p className="text-xs text-[var(--color-text-muted)]">
                         {t('ctSummary', { ct0: ct.ct.ct0.cols, ct1: ct.ct.ct1.cols, kib: kib(ct.ct.ct0, ct.ct.ct1), ms: fmt(ct.ms) })}
                       </p>
                     </div>
@@ -578,18 +569,18 @@ export default function RbePlayground() {
       {bothCts && (
         <Card active={!bothDecoded} done={bothDecoded}>
           <StepTitle n={5} title={t('step5Title')} done={bothDecoded} doneLbl={t('stepDone')} />
-          <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">{rich('step5Text')}</p>
+          <p className="text-sm leading-relaxed">{rich('step5Text')}</p>
           <Formula tex={'\\mathit{hsk}_i = \\sum_j H_{\\delta_j,i}\\, G^{-1}(\\mathit{pk}_j),\\qquad (A - \\tilde{\\imath}\\otimes G)\\cdot\\mathit{hsk}_i = \\mathit{mpk} - \\mathit{pk}_i'} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {(['bob', 'alice'] as const).map((to) => {
               const d = s.dec[to];
               return (
-                <div key={to} className="rounded-lg border border-[var(--color-glass-border)] p-4 space-y-4 bg-[var(--color-bg-base)]">
-                  <span className="font-mono text-sm font-semibold text-[var(--color-text-base)]">{DISPLAY[to]}</span>
+                <div key={to} className="border border-[var(--color-glass-border)] p-4 space-y-4 bg-[var(--color-bg-base)]">
+                  <span className="text-sm font-semibold text-[var(--color-text-base)]">{DISPLAY[to]}</span>
                   <div className="space-y-2">
                     {!d.hsk && <Btn onClick={() => doFetchHsk(to)} busy={s.busy} nextLabel={nx(`hsk:${to}`)}>{t('decBtnFetchHsk')}</Btn>}
                     {d.hsk && (
-                      <p className="font-mono text-xs text-[var(--color-text-muted)]">
+                      <p className="text-xs text-[var(--color-text-muted)]">
                         {t('hskSummary', { name: to, rows: d.hsk.rows, cols: d.hsk.cols, norm: fmt(d.hskNorm ?? 0) })}
                       </p>
                     )}
@@ -607,9 +598,9 @@ export default function RbePlayground() {
                       {d.message === null && <Btn variant="primary" onClick={() => doDecStep2(to)} busy={s.busy} nextLabel={nx(`dec2:${to}`)}>{t('decBtnStep2')}</Btn>}
                       {d.message !== null && (
                         <div className="space-y-2">
-                          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/8 px-3 py-2">
-                            <p className="font-mono text-xs text-emerald-400/70 mb-1">{t('readsLabel', { name: DISPLAY[to] })}</p>
-                            <p className="font-mono text-sm text-emerald-300 break-all">&quot;{d.message}&quot;</p>
+                          <div className="border border-safe bg-pan px-3 py-2">
+                            <p className="text-xs text-safe mb-1">{t('readsLabel', { name: DISPLAY[to] })}</p>
+                            <p className="font-mono text-sm text-safe break-all">&quot;{d.message}&quot;</p>
                           </div>
                           <NoiseBar noise={d.noise ?? 0} label={noiseLabel} />
                         </div>
@@ -628,16 +619,16 @@ export default function RbePlayground() {
       {bothDecoded && (
         <Card active={!s.attack} done={!!s.attack}>
           <StepTitle n={6} title={t('step6Title')} done={!!s.attack} doneLbl={t('stepDone')} />
-          <div className="text-sm text-[var(--color-text-muted)] leading-relaxed space-y-2 mb-4">
+          <div className="text-sm leading-relaxed space-y-2 mb-4">
             <p>{rich('step6Text1')}</p>
             <p>{rich('step6Text2')}</p>
           </div>
           {!s.attack && <Btn variant="danger" onClick={doAttack} busy={s.busy} nextLabel={nx('attack')}>{t('btnAttack')}</Btn>}
           {s.attack && (
             <div className="mt-4 space-y-3">
-              <div className="rounded-lg border border-red-500/30 bg-red-500/5 px-4 py-3">
-                <p className="font-mono text-xs text-red-400/70 mb-1">{t('aliceReadsLabel')}</p>
-                <p className="font-mono text-sm text-red-300 break-all">
+              <div className="max-w-[84ch] border-l-4 border-vul bg-pan px-5 py-4">
+                <p className="text-xs text-vult mb-1">{t('aliceReadsLabel')}</p>
+                <p className="font-mono text-sm text-vult break-all">
                   {s.attack.message.length > 0 ? `"${s.attack.message}"` : <span className="italic">{t('emptyOutput')}</span>}
                 </p>
               </div>
@@ -645,7 +636,7 @@ export default function RbePlayground() {
               <Callout variant="success">{rich('step6Done')}</Callout>
               <button
                 onClick={reset}
-                className="font-mono text-xs text-[var(--color-text-muted)] hover:text-[var(--color-primary)] underline cursor-pointer"
+                className="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-primary)] underline cursor-pointer"
               >
                 {t('resetDemo')}
               </button>

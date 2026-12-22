@@ -1,6 +1,5 @@
 import { getTranslations } from 'next-intl/server';
 import type { MatrixDataset, MatrixRelease, MatrixResult } from '@/lib/pqc-lagebild';
-import { VERDICT } from './charts';
 
 // Column order and labels; a column is shown only if some release in the table has it.
 const SERVER_COLS: [string, string][] = [
@@ -29,20 +28,21 @@ function detail(r: MatrixResult): string {
   if (Array.isArray(r.keyShares) && r.keyShares.length) parts.push(`key shares: ${r.keyShares.join(', ')}`);
   if (Array.isArray(r.kex) && r.kex.length) parts.push(`kex: ${r.kex.slice(0, 3).join(', ')}${r.kex.length > 3 ? ', …' : ''}`);
   if (r.error) parts.push(String(r.error));
-  return parts.join(' · ');
+  return parts.join(', ');
 }
 
-function ResultCell({ r, labels }: { r: MatrixResult | undefined; labels: { pq: string; classic: string; na: string } }) {
+interface Labels { yes: string; no: string; na: string; naShort: string; pq: string; classic: string }
+
+function ResultCell({ r, labels }: { r: MatrixResult | undefined; labels: Labels }) {
   if (!r || r.status === 'error' || r.status === 'skipped' || r.pq == null) {
-    return <span className="text-[var(--color-text-muted)]" title={r ? detail(r) : labels.na}>–<span className="sr-only">{labels.na}</span></span>;
+    return <abbr className="note no-underline" title={r ? detail(r) || labels.na : labels.na}>{labels.naShort}</abbr>;
   }
-  return r.pq ? (
-    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border font-mono text-xs" style={{ ...VERDICT.pq.badge, color: VERDICT.pq.icon }} title={detail(r)}>
-      ✔<span className="sr-only"> {labels.pq}</span>
-    </span>
-  ) : (
-    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border font-mono text-xs" style={{ ...VERDICT.classic.badge, color: VERDICT.classic.icon }} title={detail(r)}>
-      ✘<span className="sr-only"> {labels.classic}</span>
+  return (
+    <span
+      title={[r.pq ? labels.pq : labels.classic, detail(r)].filter(Boolean).join(': ')}
+      className={`inline-block min-w-13 border-2 px-2 py-0.5 text-center text-sm ${r.pq ? 'border-safe bg-safe text-bg-base' : 'border-vul'}`}
+    >
+      {r.pq ? labels.yes : labels.no}
     </span>
   );
 }
@@ -64,44 +64,40 @@ async function Table({ releases, caption, locale, showOpenssl }: { releases: Mat
   const has = (k: string) => releases.some((r) => r.results?.[k]);
   const servers = SERVER_COLS.filter(([k]) => has(k));
   const clients = CLIENT_COLS.filter(([k]) => has(k));
-  const labels = { pq: t('matrix.pq'), classic: t('matrix.classic'), na: t('matrix.na') };
-  const cols = [...servers, ...clients].map(([k]) => k);
-  // only explain "–" if the table actually shows one
-  const hasGap = releases.some((r) => cols.some((k) => { const x = r.results?.[k]; return !x || x.status === 'error' || x.status === 'skipped' || x.pq == null; }));
+  const labels: Labels = {
+    yes: t('matrix.yes'), no: t('matrix.no'), na: t('matrix.na'), naShort: t('matrix.naShort'),
+    pq: t('matrix.legendPq'), classic: t('matrix.legendClassic'),
+  };
+  const cols = [...servers, ...clients];
 
   return (
-    <div className="relative overflow-x-auto rounded-xl border border-[var(--color-border)]">
-      <table className="min-w-full text-sm">
+    <div role="region" aria-label={caption} tabIndex={0} className="overflow-x-auto">
+      <table className="tbl tbl-tight" style={{ minWidth: 220 + 88 * cols.length }}>
         <caption className="sr-only">{caption}</caption>
-        <thead className="bg-[var(--color-bg-base)]/60 text-left">
-          <tr className="font-mono text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
-            <th scope="col" rowSpan={2} className="px-3 py-2 align-bottom">{t('matrix.release')}</th>
-            {servers.length > 0 && <th scope="colgroup" colSpan={servers.length} className="border-l border-[var(--color-border-dim)] px-2 pt-2">{t('matrix.servers')}</th>}
-            {clients.length > 0 && <th scope="colgroup" colSpan={clients.length} className="border-l border-[var(--color-border-dim)] px-2 pt-2">{t('matrix.clients')}</th>}
+        <thead>
+          <tr>
+            <th scope="col" rowSpan={2}>{t('matrix.release')}</th>
+            {servers.length > 0 && <th scope="colgroup" colSpan={servers.length} className="!border-b-0">{t('matrix.servers')}</th>}
+            {clients.length > 0 && <th scope="colgroup" colSpan={clients.length} className="!border-b-0">{t('matrix.clients')}</th>}
           </tr>
-          <tr className="text-xs text-[var(--color-text-base)]">
-            {servers.map(([k, l], i) => <th key={k} scope="col" className={`px-2 pb-2 text-center font-semibold ${i === 0 ? 'border-l border-[var(--color-border-dim)]' : ''}`}>{l}</th>)}
-            {clients.map(([k, l], i) => <th key={k} scope="col" className={`px-2 pb-2 text-center font-semibold ${i === 0 ? 'border-l border-[var(--color-border-dim)]' : ''}`}>{l}</th>)}
-          </tr>
+          <tr>{cols.map(([k, label]) => <th key={k} scope="col" className="!font-medium">{label}</th>)}</tr>
         </thead>
         <tbody>
-          {releases.map((r) => (
-            <tr key={r.id} className="border-t border-[var(--color-border-dim)]">
-              <th scope="row" className="whitespace-nowrap px-3 py-2 text-left font-normal">
-                <span className="text-[var(--color-text-base)]">{DISPLAY[r.distro] ?? r.name ?? r.distro}{r.rolling ? '' : ` ${r.version}`}</span>
-                {r.lts && <span className="ml-2 font-mono text-xs text-[var(--color-text-muted)]">LTS</span>}
-                {r.rolling && <span className="ml-2 font-mono text-xs text-[var(--color-text-muted)]">rolling</span>}
-                {showOpenssl && shortVersion(r.packages?.openssl) && <span className="block font-mono text-xs text-[var(--color-text-muted)]">OpenSSL {shortVersion(r.packages?.openssl)}</span>}
-              </th>
-              {servers.map(([k], i) => <td key={k} className={`px-2 py-2 text-center ${i === 0 ? 'border-l border-[var(--color-border-dim)]' : ''}`}><ResultCell r={r.results?.[k]} labels={labels} /></td>)}
-              {clients.map(([k], i) => <td key={k} className={`px-2 py-2 text-center ${i === 0 ? 'border-l border-[var(--color-border-dim)]' : ''}`}><ResultCell r={r.results?.[k]} labels={labels} /></td>)}
-            </tr>
-          ))}
+          {releases.map((r) => {
+            const openssl = showOpenssl ? shortVersion(r.packages?.openssl) : null;
+            const notes = [r.lts && 'LTS', r.rolling && 'rolling', openssl && `OpenSSL ${openssl}`].filter(Boolean).join(', ');
+            return (
+              <tr key={r.id}>
+                <th scope="row" className="whitespace-nowrap">
+                  {DISPLAY[r.distro] ?? r.name ?? r.distro}{r.rolling ? '' : ` ${r.version}`}
+                  {notes && <span className="note block font-normal">{notes}</span>}
+                </th>
+                {cols.map(([k]) => <td key={k}><ResultCell r={r.results?.[k]} labels={labels} /></td>)}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
-      <p className="border-t border-[var(--color-border-dim)] px-4 py-2.5 font-mono text-xs text-[var(--color-text-muted)]">
-        ✔ = {t('matrix.legendPq')} · ✘ = {t('matrix.legendClassic')}{hasGap ? ` · – = ${labels.na}` : ''}
-      </p>
     </div>
   );
 }
@@ -116,10 +112,10 @@ export default async function MatrixTable({ matrix, locale }: { matrix: MatrixDa
     [t('matrix.linuxTitle'), sortReleases(matrix.releases.filter((r) => r.source !== 'github-hosted-runner')), true],
   ];
   return (
-    <div className="space-y-8">
+    <div className="flex flex-col gap-10">
       {groups.filter(([, list]) => list.length > 0).map(([title, list, linux]) => (
         <div key={title}>
-          <h3 className="mb-3 text-lg font-semibold text-[var(--color-text-base)]">{title}</h3>
+          <h3 className="mb-2 text-[1.3rem]">{title}</h3>
           <Table releases={list} caption={title} locale={locale} showOpenssl={linux} />
         </div>
       ))}

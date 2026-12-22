@@ -113,7 +113,7 @@ let _highlighter: Awaited<ReturnType<typeof createHighlighter>> | null = null;
 async function getHighlighter() {
   if (!_highlighter) {
     _highlighter = await createHighlighter({
-      themes: ['github-dark'],
+      themes: ['github-light', 'github-dark'],
       langs: ['typescript'],
     });
   }
@@ -122,7 +122,7 @@ async function getHighlighter() {
 
 async function getKemSnippetHtmls(): Promise<Record<KemAlgorithm, string>> {
   const h = await getHighlighter();
-  const render = (code: string) => h.codeToHtml(code, { lang: 'typescript', theme: 'github-dark' });
+  const render = (code: string) => h.codeToHtml(code, { lang: 'typescript', themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: false });
   return {
     mlkem:    render(KEM_SNIPPETS.mlkem),
     mceliece: render(KEM_SNIPPETS.mceliece),
@@ -132,7 +132,7 @@ async function getKemSnippetHtmls(): Promise<Record<KemAlgorithm, string>> {
 
 async function getDsaSnippetHtmls(): Promise<Record<DsaAlgorithm, string>> {
   const h = await getHighlighter();
-  const render = (code: string) => h.codeToHtml(code, { lang: 'typescript', theme: 'github-dark' });
+  const render = (code: string) => h.codeToHtml(code, { lang: 'typescript', themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: false });
   return {
     ecdsa:      render(DSA_SNIPPETS.ecdsa),
     mldsa65:    render(DSA_SNIPPETS.mldsa65),
@@ -199,14 +199,14 @@ export default async function PlaygroundPage({ params }: PageProps) {
     : undefined;
 
   return (
-    <div className="bg-[var(--color-bg-surface)]">
+    <>
       {/* JSON-LD structured data */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}
       />
 
-      <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-24">
+      <div className="wrap pt-11 pb-20">
         <PlaygroundWrapper
           kemSnippetHtmls={kemSnippetHtmls}
           dsaSnippetHtmls={dsaSnippetHtmls}
@@ -214,9 +214,8 @@ export default async function PlaygroundPage({ params }: PageProps) {
           sigRealWorldItems={sigRealWorldItems}
           publishedSlugs={publishedSlugs}
         />
-
-        <NewsletterSignup locale={locale} source="playground" className="mt-20" />
       </div>
-    </div>
+      <NewsletterSignup locale={locale} source="playground" />
+    </>
   );
 }

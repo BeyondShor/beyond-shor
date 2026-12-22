@@ -36,14 +36,13 @@ export function blogHref(page: number, category?: string | null) {
   return { pathname: '/blog' as const, query };
 }
 
-const box = 'h-9 w-8 sm:w-9 rounded border font-mono text-sm flex items-center justify-center';
-const idle =
-  'border-[var(--color-border)] text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]';
+const box = 'flex h-11 min-w-9 items-center justify-center border-2 px-1 sm:min-w-11';
+const idle = 'border-transparent hover:border-ink';
 
 function Chevron({ dir }: { dir: 'left' | 'right' }) {
   return (
-    <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-      <path d={dir === 'left' ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'} strokeLinecap="round" strokeLinejoin="round" />
+    <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d={dir === 'left' ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'} />
     </svg>
   );
 }
@@ -58,17 +57,17 @@ export default async function Pagination({ currentPage, pageCount, category }: P
         <Chevron dir={dir} />
       </Link>
     ) : (
-      <span className={`${box} border-[var(--color-border)] text-[var(--color-text-muted)] opacity-40`} aria-hidden="true">
+      <span className={`${box} border-transparent text-ln`} aria-hidden="true">
         <Chevron dir={dir} />
       </span>
     );
 
   return (
-    <nav className="mt-12 flex justify-center gap-1 sm:gap-2" aria-label={t('pagination')}>
+    <nav className="mt-10 flex gap-1" aria-label={t('pagination')}>
       {arrow(currentPage - 1, 'left', t('paginationPrev'))}
       {pageItems(currentPage, pageCount).map((item, i) =>
         item === 'gap' ? (
-          <span key={`gap-${i}`} className={`${box} border-transparent text-[var(--color-text-muted)]`} aria-hidden="true">
+          <span key={`gap-${i}`} className={`${box} border-transparent text-mut`} aria-hidden="true">
             …
           </span>
         ) : (
@@ -77,7 +76,7 @@ export default async function Pagination({ currentPage, pageCount, category }: P
             href={blogHref(item, category)}
             className={`${box} ${
               item === currentPage
-                ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-bg-base)] font-bold'
+                ? 'border-ink bg-ink font-bold text-bg-base'
                 : idle
             }`}
             aria-label={`${t('paginationPage')} ${item}`}

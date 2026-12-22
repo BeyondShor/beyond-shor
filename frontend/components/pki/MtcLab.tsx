@@ -35,8 +35,8 @@ export default function MtcLab({ call }: { call: Call }) {
       <div><Button onClick={run} busy={busy}>{t('mtc.run')}</Button></div>
       {error && <Note tone="danger">{error}</Note>}
       {rows && (
-        <div className="overflow-x-auto rounded-lg border border-[var(--color-border-dim)]">
-          <table className="w-full min-w-[560px] text-xs font-mono">
+        <div className="overflow-x-auto border border-[var(--color-border-dim)]">
+          <table className="w-full min-w-[560px] text-xs">
             <thead>
               <tr className="border-b border-[var(--color-border-dim)] bg-[var(--color-bg-base)] text-left text-[var(--color-text-muted)]">
                 <th className="px-3 py-2 font-normal">{t('mtc.logSize')}</th>

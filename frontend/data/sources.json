@@ -1,0 +1,652 @@
+{
+  "https://algassert.com/post/2500": {
+    "publisher": "Craig Gidney",
+    "title": "Why haven't quantum computers factored 21 yet?"
+  },
+  "https://arxiv.org/abs/1008.4593": {
+    "publisher": "arXiv 1008.4593",
+    "title": "Hacking commercial quantum cryptography systems by tailored bright illumination"
+  },
+  "https://arxiv.org/abs/1801.04418": {
+    "publisher": "arXiv 1801.04418",
+    "title": "Satellite-relayed intercontinental quantum network"
+  },
+  "https://arxiv.org/abs/2307.15116": {
+    "publisher": "arXiv 2307.15116",
+    "title": "The debate over QKD: A rebuttal to the NSA's objections"
+  },
+  "https://arxiv.org/abs/2408.13687": {
+    "publisher": "arXiv 2408.13687",
+    "title": "Quantum error correction below the surface code threshold"
+  },
+  "https://arxiv.org/abs/2505.15917": {
+    "publisher": "arXiv 2505.15917",
+    "title": "How to factor 2048 bit RSA integers with less than a million noisy qubits"
+  },
+  "https://arxiv.org/abs/2509.13048": {
+    "publisher": "arXiv 2509.13048",
+    "title": "SLasH-DSA: Breaking SLH-DSA Using an Extensible End-To-End Rowhammer Framework"
+  },
+  "https://arxiv.org/abs/2602.11457": {
+    "publisher": "arXiv 2602.11457",
+    "title": "The Pinnacle Architecture: Reducing the cost of breaking RSA-2048 to 100 000 physical qubits using quantum LDPC codes"
+  },
+  "https://arxiv.org/abs/2603.28846": {
+    "publisher": "arXiv 2603.28846",
+    "title": "Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities: Resource Estimates and Mitigations"
+  },
+  "https://arxiv.org/abs/quant-ph/9508027": {
+    "publisher": "arXiv quant-ph/9508027",
+    "title": "Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer"
+  },
+  "https://blog.cloudflare.com/automatic-key-exchange-for-origins/": {
+    "publisher": "Cloudflare",
+    "title": "Automatic Key Exchange: faster, post-quantum secure origin handshakes for 45 billion daily connections (and counting)"
+  },
+  "https://blog.cloudflare.com/project-quantum-leap/": {
+    "publisher": "Cloudflare",
+    "title": "Cloudflare will be fully post-quantum in 2027"
+  },
+  "https://blog.cloudflare.com/radar-2025-year-in-review": {
+    "publisher": "Cloudflare",
+    "title": "The 2025 Cloudflare Radar Year in Review- the rise of AI, post-quantum, and record-breaking DDoS attacks"
+  },
+  "https://blog.cloudflare.com/unauthorized-issuance-of-certificates-for-1-1-1-1": {
+    "publisher": "Cloudflare",
+    "title": "Addressing the unauthorized issuance of multiple TLS certificates for 1.1.1.1"
+  },
+  "https://blog.google/security/cultivating-a-robust-and-efficient-quantum-safe-https/": {
+    "publisher": "Google",
+    "title": "Cultivating a robust and efficient quantum-safe HTTPS"
+  },
+  "https://blog.google/security/keeping-https-connections-safe-in-chrome/": {
+    "publisher": "Google",
+    "title": "Keeping HTTPS Connections Safe in Chrome"
+  },
+  "https://blog.mozilla.org/en/mozilla/post-quantum-transition/": {
+    "publisher": "Mozilla",
+    "title": "Accelerating Mozilla’s post-quantum cryptography transition"
+  },
+  "https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge": {
+    "publisher": "Microsoft",
+    "title": "Post-quantum certificate changes coming to Microsoft Edge"
+  },
+  "https://blogs.windows.com/msedgedev/2026/12/04/post-quantum-certificate-changes-coming-to-microsoft-edge/": {
+    "publisher": "Microsoft",
+    "title": "Post-quantum certificate changes coming to Microsoft Edge"
+  },
+  "https://bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Quantentechnologien-und-Post-Quanten-Kryptografie/Entwicklungsstand-Quantencomputer/entwicklungsstand-quantencomputer.html": {
+    "publisher": "BSI",
+    "title": "The status of quantum computer development"
+  },
+  "https://bsi.bund.de/dok/TR-02102-en": {
+    "publisher": "BSI",
+    "title": "TR-02102: Cryptographic Mechanisms"
+  },
+  "https://cabforum.org/working-groups/server/baseline-requirements/documents/CA-Browser-Forum-TLS-BR-2.3.1.pdf": {
+    "publisher": "CA/Browser Forum",
+    "title": "TLS Baseline Requirements, Version 2.3.1"
+  },
+  "https://certification.enisa.europa.eu/publications/eucc-guidelines-cryptography_en": {
+    "publisher": "ENISA",
+    "title": "EUCC Guidelines on Cryptography: Agreed Cryptographic Mechanisms"
+  },
+  "https://cims.nyu.edu/~regev/papers/qcrypto.pdf": {
+    "publisher": "Oded Regev",
+    "title": "On Lattices, Learning with Errors, Random Linear Codes, and Cryptography"
+  },
+  "https://cirg.org/statements/1/": {
+    "publisher": "CIRG",
+    "title": "Initial Assessment of Anthropic’s Findings on Lattice Cryptography"
+  },
+  "https://cognition.com/blog/factoring-rsa-260": {
+    "publisher": "Cognition",
+    "title": "Factoring RSA-260"
+  },
+  "https://csrc.nist.gov/Projects/post-quantum-cryptography/faqs": {
+    "publisher": "NIST",
+    "title": "Post-Quantum Cryptography: FAQs"
+  },
+  "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5497": {
+    "publisher": "NIST CMVP",
+    "title": "Certificate #5497"
+  },
+  "https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5586": {
+    "publisher": "NIST CMVP",
+    "title": "Certificate #5586"
+  },
+  "https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final": {
+    "publisher": "NIST",
+    "title": "CSWP 39: Considerations for Achieving Crypto Agility"
+  },
+  "https://csrc.nist.gov/pubs/fips/203/final": {
+    "publisher": "NIST",
+    "title": "FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard"
+  },
+  "https://csrc.nist.gov/pubs/ir/8547/final": {
+    "publisher": "NIST",
+    "title": "IR 8547: Transition to Post-Quantum Cryptography Standards"
+  },
+  "https://csrc.nist.gov/pubs/sp/800/208/final": {
+    "publisher": "NIST",
+    "title": "SP 800-208: Recommendation for Stateful Hash-Based Signature Schemes"
+  },
+  "https://csrc.nist.gov/pubs/sp/800/230/ipd": {
+    "publisher": "NIST",
+    "title": "SP 800-230 (Initial Public Draft): Additional SLH-DSA Parameter Sets for Limited Signature Use Cases"
+  },
+  "https://cyberscoop.com/nist-post-quantum-encryption-standards-deprecation-timeline/": {
+    "publisher": "CyberScoop",
+    "title": "NIST mulls more ‘aggressive’ timeline on PQC migration as Google phases out older forms of encryption"
+  },
+  "https://data.consilium.europa.eu/doc/document/ST-16438-2026-INIT/en/pdf": {
+    "publisher": "EU Council",
+    "title": "ST 16438/26: COM(2026) 965"
+  },
+  "https://datatracker.ietf.org/doc/draft-becker-cnsa2-tls-profile/": {
+    "publisher": "IETF Internet-Draft",
+    "title": "Commercial National Security Algorithm (CNSA) Suite 2.0 Profile for TLS 1.3"
+  },
+  "https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/": {
+    "publisher": "IETF Internet-Draft",
+    "title": "Merkle Tree Certificates"
+  },
+  "https://datatracker.ietf.org/doc/draft-ietf-pquip-pqc-hsm-constrained/": {
+    "publisher": "IETF Internet-Draft",
+    "title": "Adapting Constrained Devices for Post-Quantum Cryptography"
+  },
+  "https://datatracker.ietf.org/doc/draft-ietf-tls-composite-mldsa/": {
+    "publisher": "IETF",
+    "title": "Use of Composite ML-DSA in TLS 1.3"
+  },
+  "https://datatracker.ietf.org/doc/rfc10073/": {
+    "publisher": "IETF",
+    "title": "RFC 10073: Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure"
+  },
+  "https://decrypt.co/384540/your-coins-are-fine-openai-and-anthropic-havent-broken-rsa-encryption": {
+    "publisher": "Decrypt",
+    "title": "Your Coins Are Fine? OpenAI and Anthropic Haven’t Broken RSA Encryption: Report"
+  },
+  "https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography": {
+    "publisher": "EU Commission",
+    "title": "A Coordinated Implementation Roadmap for the Transition to Post-Quantum Cryptography"
+  },
+  "https://digitaltrends.com/computing/your-passwords-and-private-chats-are-why-the-us-wants-post-quantum-encryption-sooner": {
+    "publisher": "Digital Trends",
+    "title": "Big Tech joins the NSA in pushing post-quantum encryption after AI math breakthroughs"
+  },
+  "https://doi.org/10.6028/NIST.SP.800-227": {
+    "publisher": "NIST",
+    "title": "SP 800-227: Recommendations for Key-Encapsulation Mechanisms"
+  },
+  "https://doi.org/10.6028/NIST.SP.800-56Cr2": {
+    "publisher": "NIST",
+    "title": "SP 800-56C Rev. 2: Recommendation for Key-Derivation Methods in Key-Establishment Schemes"
+  },
+  "https://ellipticnews.wordpress.com/2026/10/29/subexponential-time-elliptic-curve-discrete-logarithms/": {
+    "publisher": "Elliptic News",
+    "title": "Subexponential-time elliptic curve discrete logarithms"
+  },
+  "https://eprint.iacr.org/2008/318": {
+    "publisher": "IACR ePrint 2008/318",
+    "title": "Attacking and defending the McEliece cryptosystem"
+  },
+  "https://eprint.iacr.org/2012/318": {
+    "publisher": "IACR ePrint 2012/318",
+    "title": "Non-uniform cracks in the concrete: the power of free precomputation"
+  },
+  "https://eprint.iacr.org/2015/1075": {
+    "publisher": "IACR ePrint 2015/1075",
+    "title": "Cybersecurity in an era with quantum computers: will we be ready?"
+  },
+  "https://eprint.iacr.org/2017/314": {
+    "publisher": "IACR ePrint 2017/314",
+    "title": "Post-quantum cryptography – dealing with the fallout of physics success"
+  },
+  "https://eprint.iacr.org/2020/379": {
+    "publisher": "IACR ePrint 2020/379",
+    "title": "Post-quantum WireGuard"
+  },
+  "https://eprint.iacr.org/2022/1061": {
+    "publisher": "IACR ePrint 2022/1061",
+    "title": "Breaking Category Five SPHINCS+ with SHA-256"
+  },
+  "https://eprint.iacr.org/2022/1225": {
+    "publisher": "IACR ePrint 2022/1225",
+    "title": "Hybrid Post-Quantum Signatures in Hardware Security Keys"
+  },
+  "https://eprint.iacr.org/2023/1572": {
+    "publisher": "IACR ePrint 2023/1572",
+    "title": "Faulting Winternitz One-Time Signatures to forge LMS, XMSS, or SPHINCS+ signatures"
+  },
+  "https://eprint.iacr.org/2024/1049": {
+    "publisher": "IACR ePrint 2024/1049",
+    "title": "KyberSlash: Exploiting secret-dependent division timings in Kyber implementations"
+  },
+  "https://eprint.iacr.org/2024/555": {
+    "publisher": "IACR ePrint 2024/555",
+    "title": "Quantum Algorithms for Lattice Problems"
+  },
+  "https://eprint.iacr.org/2026/1630": {
+    "publisher": "IACR ePrint 2026/1630",
+    "title": "Quasipolynomial Cryptanalysis of the McEliece Cryptosystem (or: PIR Meets McEliece)"
+  },
+  "https://eprint.iacr.org/2026/1786": {
+    "publisher": "IACR ePrint 2026/1786",
+    "title": "Bit Operation Cost of “Holdout” Key-Recovery Attacks Against Classic McEliece"
+  },
+  "https://eprint.iacr.org/2026/192": {
+    "publisher": "IACR ePrint 2026/192",
+    "title": "Verification Theatre: False Assurance in Formally Verified Cryptographic Libraries"
+  },
+  "https://eprint.iacr.org/2026/1984": {
+    "publisher": "IACR ePrint 2026/1984",
+    "title": "Improving GIJS Key Recovery for Classic McEliece"
+  },
+  "https://eprint.iacr.org/2026/2297": {
+    "publisher": "IACR ePrint 2026/2297",
+    "title": "An Analysis of the ITU-T Multiple Cryptographic Algorithms X.509 Extensions for PQC Migration"
+  },
+  "https://eprint.iacr.org/2026/2665": {
+    "publisher": "IACR ePrint 2026/2665",
+    "title": "Shor's algorithm compiled on cat qubits: 22 593 qubits for RSA-2048 in 3.14 days"
+  },
+  "https://eprint.iacr.org/2026/3020": {
+    "publisher": "IACR ePrint 2026/3020",
+    "title": "A Deterministic Subexponential-time Algorithm for the Discrete Logarithm Problem"
+  },
+  "https://eprint.iacr.org/2026/625": {
+    "publisher": "IACR ePrint 2026/625",
+    "title": "Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities: Resource Estimates and Mitigations"
+  },
+  "https://eprint.iacr.org/2026/628": {
+    "publisher": "IACR ePrint 2026/628",
+    "title": "Fast and Compact Lattice-Based Registration-Based Encryption"
+  },
+  "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/deu": {
+    "publisher": "EUR-Lex"
+  },
+  "https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng": {
+    "publisher": "EUR-Lex"
+  },
+  "https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj": {
+    "publisher": "EUR-Lex"
+  },
+  "https://fragdenstaat.de/dokumente/3194/": {
+    "publisher": "BSI, FragDenStaat"
+  },
+  "https://frodokem.org/files/FrodoKEM-specification-20210604.pdf": {
+    "publisher": "FrodoKEM",
+    "title": "Algorithm Specifications and Supporting Documentation, June 2021"
+  },
+  "https://git-scm.com/docs/hash-function-transition": {
+    "publisher": "Git",
+    "title": "Hash function transition"
+  },
+  "https://github.com/anthropics/formal-math/tree/main/lattices": {
+    "publisher": "Anthropic",
+    "title": "formal-math/lattices"
+  },
+  "https://github.com/bochum-crypto/subexponential-ecdl": {
+    "publisher": "Ruhr-Universität Bochum",
+    "title": "subexponential-ecdl"
+  },
+  "https://github.com/google/boringssl": {
+    "publisher": "Google",
+    "title": "BoringSSL"
+  },
+  "https://github.com/mupq/pqm4": {
+    "publisher": "mupq",
+    "title": "pqm4: Post-quantum crypto library for the ARM Cortex-M4"
+  },
+  "https://github.com/openssh/openssh-portable/commit/0b47a8f6137c5ac87f1c5b1df18870571770394c": {
+    "publisher": "OpenSSH",
+    "title": "Commit 0b47a8f: change the default signature algorithm preference order"
+  },
+  "https://github.com/openssh/openssh-portable/commit/5b63da24d393ec5f08ec4371e09b692fc86587a8": {
+    "publisher": "OpenSSH",
+    "title": "Commit 5b63da2: switch default key type generated to ECDSA NISTP384"
+  },
+  "https://github.com/openssh/openssh-portable/commit/fc6f265302adcbf88c5b4273e9cc9f4e5f81ab94": {
+    "publisher": "OpenSSH",
+    "title": "Commit fc6f265: Add support for composite ML-DSA 87 / ECDSA p384"
+  },
+  "https://github.com/pq-code-package/mlkem-native/blob/main/SOUNDNESS.md": {
+    "publisher": "mlkem-native",
+    "title": "SOUNDNESS.md"
+  },
+  "https://gizmodo.com/here-are-the-best-guesses-about-the-undisclosed-encryption-flaws-found-by-anthropic-and-openai-2000849470": {
+    "publisher": "Gizmodo",
+    "title": "Here Are Possible Cryptography Weaknesses Big AI May Have Found"
+  },
+  "https://googlechrome.github.io/chromerootprogram/crp/policy/": {
+    "publisher": "Google",
+    "title": "Chrome Root Program Policy, Version 1.8"
+  },
+  "https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/2kfyUnLObWQ/m/Iyw8s89pAAAJ": {
+    "publisher": "pqc-forum",
+    "title": "Quasipolynomial attack on Classic McEliece"
+  },
+  "https://infoscience.epfl.ch/record/149461": {
+    "publisher": "EPFL",
+    "title": "The Magic Words Are Squeamish Ossifrage"
+  },
+  "https://letsencrypt.org/2026/12/03/crypto-algorithms": {
+    "publisher": "Let’s Encrypt",
+    "title": "Cryptographic Algorithm Plans and Recommendations"
+  },
+  "https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html": {
+    "publisher": "WireGuard",
+    "title": "Post Quantum WireGuard, WireGuard v2, ongoing AI discoveries, and so forth"
+  },
+  "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF": {
+    "publisher": "NSA",
+    "title": "The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ"
+  },
+  "https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF": {
+    "publisher": "NSA",
+    "title": "Cybersecurity Advisory: Immediate Actions, Push Toward PQC"
+  },
+  "https://neilmadden.blog/2026/12/04/is-elliptic-curve-crypto-broken/": {
+    "publisher": "Neil Madden",
+    "title": "Is elliptic curve crypto broken?"
+  },
+  "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf": {
+    "publisher": "NIST",
+    "title": "FIPS 205: Stateless Hash-Based Digital Signature Standard"
+  },
+  "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-208.pdf": {
+    "publisher": "NIST",
+    "title": "SP 800-208: Recommendation for Stateful Hash-Based Signature Schemes"
+  },
+  "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-227.pdf": {
+    "publisher": "NIST",
+    "title": "SP 800-227: Recommendations for Key-Encapsulation Mechanisms"
+  },
+  "https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.203.pdf": {
+    "publisher": "NIST",
+    "title": "FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard"
+  },
+  "https://officechai.com/ai/martin-shkreli-claims-openai-has-disclosed-a-pbqp-result-to-us-intelligence-says-p-256-curve-has-a-practical-break/": {
+    "publisher": "OfficeChai",
+    "title": "Martin Shkreli Claims OpenAI Has Disclosed A P=BQP Result To US Intelligence, Says P-256 Curve Has A \"Practical Break\""
+  },
+  "https://openquantumsafe.org": {
+    "publisher": "Open Quantum Safe",
+    "title": "Website"
+  },
+  "https://opentitan.org/book/sw/device/silicon_creator/rom/doc/sigverify.html": {
+    "publisher": "OpenTitan",
+    "title": "Signature Verification"
+  },
+  "https://pereq.eu/blog/strengths-and-limitations/": {
+    "publisher": "pereq",
+    "title": "The strengths and limits of formal verification"
+  },
+  "https://postquantum.com/post-quantum/is-p256-broken/": {
+    "publisher": "PostQuantum.com",
+    "title": "Is P-256 Broken? What I'm Hearing and What to Do"
+  },
+  "https://postquantum.com/security-pqc/nsa-post-quantum-advisory/": {
+    "publisher": "PostQuantum.com",
+    "title": "NSA Post-Quantum Advisory: Accelerate, Don't Panic"
+  },
+  "https://saweis.net/posts/rsa-896.html": {
+    "publisher": "Steve Weis",
+    "title": "RSA-896"
+  },
+  "https://scottaaronson.blog/?p=10362": {
+    "publisher": "Scott Aaronson",
+    "title": "I’ve been drinking wine in my kitchen"
+  },
+  "https://scottaaronson.blog/?p=10379": {
+    "publisher": "Scott Aaronson",
+    "title": "Shtetl-Optimized"
+  },
+  "https://security.googleblog.com/2024/09/a-new-path-for-kyber-on-web.html": {
+    "publisher": "Google",
+    "title": "A new path for Kyber on the web"
+  },
+  "https://signal.org/docs/specifications/pqxdh/": {
+    "publisher": "Signal",
+    "title": "The PQXDH Key Agreement Protocol"
+  },
+  "https://therecord.media/uk-cryptography-cyber-encryption": {
+    "publisher": "The Record",
+    "title": "UK cyber agency confirms new encryption threat, separate from Anthropic research"
+  },
+  "https://tldr.fail/": {
+    "publisher": "tldr.fail"
+  },
+  "https://unmitigatedrisk.com/2026/12/why-the-nsa-wants-you-to-hurry/": {
+    "publisher": "Ryan Hurst",
+    "title": "Why the NSA wants you to hurry"
+  },
+  "https://words.filippo.io/128-bits/": {
+    "publisher": "Filippo Valsorda",
+    "title": "Quantum Computers Are Not a Threat to 128-bit Symmetric Keys"
+  },
+  "https://words.filippo.io/nsa-advisory/": {
+    "publisher": "Filippo Valsorda",
+    "title": "What to Make of the NSA Advisory"
+  },
+  "https://words.filippo.io/right-answers/": {
+    "publisher": "Filippo Valsorda",
+    "title": "(Post-Quantum) Cryptographic Right Answers"
+  },
+  "https://www.anthropic.com/news/joint-statement-cryptography": {
+    "publisher": "Anthropic",
+    "title": "Joint statement from Anthropic and OpenAI on recent advances in cryptography"
+  },
+  "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography": {
+    "publisher": "Anthropic",
+    "title": "Joint statement on transition to post-quantum cryptography"
+  },
+  "https://www.bsi.bund.de/DE/Service-Navi/Presse/Alle-Meldungen-News/Meldungen/2026/Classic-McEliece_261001.html": {
+    "publisher": "BSI",
+    "title": "Fortschritte in der Kryptoanalyse von Classic McEliece"
+  },
+  "https://www.bsi.bund.de/DE/Service-Navi/Presse/Pressemitteilungen/Presse2026/261012_Leitlinie-PQC.html": {
+    "publisher": "BSI",
+    "title": "Umstellung auf Post-Quanten-Kryptografie: Leitlinie zur nationalen Umsetzung der EU-Roadmap veröffentlicht"
+  },
+  "https://www.bsi.bund.de/DE/Service-Navi/Presse/Pressemitteilungen/Presse2026/261203_Umstieg_quantensichere_Kryptografie.html": {
+    "publisher": "BSI",
+    "title": "BSI rät zu zügigem und konsequentem Umstieg auf quantensichere Kryptografie"
+  },
+  "https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Kryptografie/Kryptobibliothek-Botan/kryptobibliothek-botan_node.html": {
+    "publisher": "BSI",
+    "title": "BSI-Projekt: Entwicklung einer sicheren Kryptobibliothek"
+  },
+  "https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr02102/tr-02102.html": {
+    "publisher": "BSI",
+    "title": "TR-02102: Kryptographische Verfahren"
+  },
+  "https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr02102/tr02102_node.html": {
+    "publisher": "BSI",
+    "title": "TR-02102: Kryptographische Verfahren"
+  },
+  "https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Informationen-und-Empfehlungen/Kryptografie/Kryptobibliothek-Botan/kryptobibliothek-botan_node.html": {
+    "publisher": "BSI",
+    "title": "BSI project: Development of a secure crypto library"
+  },
+  "https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr02102/tr02102_node.html": {
+    "publisher": "BSI",
+    "title": "TR-02102: Cryptographic Mechanisms"
+  },
+  "https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Publikationen/TechnischeRichtlinien/TR02102/BSI-TR-02102.html": {
+    "publisher": "BSI",
+    "title": "TR-02102-1: Kryptographische Verfahren, Empfehlungen und Schlüssellängen"
+  },
+  "https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Publikationen/TechnischeRichtlinien/TR02102/BSI-TR-02102.pdf?__blob=publicationFile": {
+    "publisher": "BSI",
+    "title": "TR-02102-1: Kryptographische Verfahren, Empfehlungen und Schlüssellängen"
+  },
+  "https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Crypto/Notes_Classic_McEliece.pdf?__blob=publicationFile&v=2": {
+    "publisher": "BSI",
+    "title": "Notes on recent developments concerning Classic McEliece"
+  },
+  "https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Crypto/Quantum_Positionspapier.html": {
+    "publisher": "BSI",
+    "title": "Position Paper on Quantum Key Distribution"
+  },
+  "https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/TechGuidelines/TG02102/BSI-TR-02102-1.pdf": {
+    "publisher": "BSI",
+    "title": "TR-02102-1: Cryptographic Mechanisms, Recommendations and Key Lengths"
+  },
+  "https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/TechGuidelines/TG02102/BSI-TR-02102-1.pdf?__blob=publicationFile": {
+    "publisher": "BSI",
+    "title": "TR-02102-1: Cryptographic Mechanisms, Recommendations and Key Lengths"
+  },
+  "https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/TechGuidelines/TG02102/BSI-TR-02102-1.pdf?__blob=publicationFile&v=10": {
+    "publisher": "BSI",
+    "title": "TR-02102-1: Cryptographic Mechanisms, Recommendations and Key Lengths"
+  },
+  "https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/TechGuidelines/TG02102/BSI-TR-02102-2.pdf?__blob=publicationFile": {
+    "publisher": "BSI",
+    "title": "TR-02102-2: Cryptographic Mechanisms, Use of Transport Layer Security (TLS)"
+  },
+  "https://www.bsi.bund.de/qcstudie": {
+    "publisher": "BSI",
+    "title": "Entwicklungsstand Quantencomputer"
+  },
+  "https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities": {
+    "publisher": "CISA",
+    "title": "Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities"
+  },
+  "https://www.cs.columbia.edu/~smb/blog/2026-12/2026-12-03.html": {
+    "publisher": "Steven Bellovin",
+    "title": "SMBlog, 3 December 2026"
+  },
+  "https://www.cyber.gov.au/business-government/secure-design/quantum/post-quantum-questions-to-ask-your-vendors": {
+    "publisher": "ASD"
+  },
+  "https://www.federalregister.gov/documents/2026/06/25/2026-12909/securing-the-nation-against-advanced-cryptographic-attacks": {
+    "publisher": "Federal Register",
+    "title": "Executive Order 14412: Securing the Nation Against Advanced Cryptographic Attacks"
+  },
+  "https://www.govinfo.gov/content/pkg/PLAW-117publ260/html/PLAW-117publ260.htm": {
+    "publisher": "US Congress",
+    "title": "Public Law 117-260: Quantum Computing Cybersecurity Preparedness Act"
+  },
+  "https://www.iacr.org/archive/eurocrypt2010/66320288/66320288.pdf": {
+    "publisher": "EUROCRYPT 2010",
+    "title": "On Ideal Lattices and Learning with Errors over Rings"
+  },
+  "https://www.icann.org/en/system/files/files/root-zone-algorithm-rollover-study-23may24-en.pdf": {
+    "publisher": "ICANN",
+    "title": "Root Zone Algorithm Rollover Study Report, May 2024"
+  },
+  "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines": {
+    "publisher": "NCSC",
+    "title": "Timelines for migration to post-quantum cryptography"
+  },
+  "https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography": {
+    "publisher": "NCSC",
+    "title": "NCSC advises urgent action on migration to post-quantum cryptography"
+  },
+  "https://www.ncsc.gov.uk/news/ncsc-statement-on-recent-post-quantum-cryptography-research": {
+    "publisher": "NCSC",
+    "title": "NCSC statement on recent post-quantum cryptography research"
+  },
+  "https://www.nsa.gov/Cybersecurity/Post-Quantum-Cryptography-Resource-Hub/Article-Display/Article/4616320/cryptograph-solutions-are-limited-compared-to-quantum-resistant-algorithms/": {
+    "publisher": "NSA",
+    "title": "Cryptography Solutions Are Limited Compared to Quantum-Resistant Algorithms"
+  },
+  "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4615285/nsa-announces-post-quantum-cryptography-measures-to-safeguard-national-security/": {
+    "publisher": "NSA",
+    "title": "NSA Announces Post-Quantum Cryptography Measures to Safeguard National Security"
+  },
+  "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/": {
+    "publisher": "NSA",
+    "title": "NSA Advises Immediate Transition to Post-Quantum Cryptography"
+  },
+  "https://www.openssh.com/releasenotes.html": {
+    "publisher": "OpenSSH",
+    "title": "Release Notes"
+  },
+  "https://www.openssl.org": {
+    "publisher": "OpenSSL",
+    "title": "Website"
+  },
+  "https://www.rfc-editor.org/rfc/rfc10024": {
+    "publisher": "IETF",
+    "title": "RFC 10024: Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3"
+  },
+  "https://www.rfc-editor.org/rfc/rfc10024.html": {
+    "publisher": "IETF",
+    "title": "RFC 10024: Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3"
+  },
+  "https://www.rfc-editor.org/rfc/rfc10073.html": {
+    "publisher": "IETF",
+    "title": "RFC 10073: Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure"
+  },
+  "https://www.rfc-editor.org/rfc/rfc5280": {
+    "publisher": "IETF",
+    "title": "RFC 5280: Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile"
+  },
+  "https://www.rfc-editor.org/rfc/rfc7383": {
+    "publisher": "IETF",
+    "title": "RFC 7383: Internet Key Exchange Protocol Version 2 (IKEv2) Message Fragmentation"
+  },
+  "https://www.rfc-editor.org/rfc/rfc7696": {
+    "publisher": "IETF",
+    "title": "RFC 7696: Guidelines for Cryptographic Algorithm Agility and Selecting Mandatory-to-Implement Algorithms"
+  },
+  "https://www.rfc-editor.org/rfc/rfc8391": {
+    "publisher": "IETF",
+    "title": "RFC 8391: XMSS: eXtended Merkle Signature Scheme"
+  },
+  "https://www.rfc-editor.org/rfc/rfc8554": {
+    "publisher": "IETF",
+    "title": "RFC 8554: Leighton-Micali Hash-Based Signatures"
+  },
+  "https://www.rfc-editor.org/rfc/rfc8900.html": {
+    "publisher": "IETF",
+    "title": "RFC 8900: IP Fragmentation Considered Fragile"
+  },
+  "https://www.rfc-editor.org/rfc/rfc9001.html#section-4.3": {
+    "publisher": "IETF",
+    "title": "RFC 9001: Using TLS to Secure QUIC, Section 4.3"
+  },
+  "https://www.rfc-editor.org/rfc/rfc9151": {
+    "publisher": "IETF",
+    "title": "RFC 9151: Commercial National Security Algorithm (CNSA) Suite Profile for TLS and DTLS 1.2 and 1.3"
+  },
+  "https://www.rfc-editor.org/rfc/rfc9763.html": {
+    "publisher": "IETF",
+    "title": "RFC 9763: Related Certificates for Use in Multiple Authentications within a Protocol"
+  },
+  "https://www.rfc-editor.org/rfc/rfc9881.html": {
+    "publisher": "IETF",
+    "title": "RFC 9881: Internet X.509 Public Key Infrastructure: Algorithm Identifiers for the Module-Lattice-Based Digital Signature Algorithm (ML-DSA)"
+  },
+  "https://www.rfc-editor.org/rfc/rfc9954.html": {
+    "publisher": "IETF",
+    "title": "RFC 9954: Hybrid Key Exchange in TLS 1.3"
+  },
+  "https://www.schneier.com/blog/archives/2026/12/nsa-urging-transition-to-post-quantum-cryptography.html": {
+    "publisher": "Bruce Schneier",
+    "title": "NSA Urging Rapid Transition to Post-Quantum Cryptography"
+  },
+  "https://www.technologyreview.com/2026/12/01/1150237/anthropics-bombshell-cryptography-breakthrough-is-kind-of-fine-actually/": {
+    "publisher": "MIT Technology Review",
+    "title": "Anthropic’s bombshell cryptography breakthrough is kind of fine, actually"
+  },
+  "https://www.usenix.org/conference/usenixsecurity25/presentation/zohaib": {
+    "publisher": "USENIX Security 2025",
+    "title": "Exposing and Circumventing SNI-based QUIC Censorship of the Great Firewall of China"
+  },
+  "https://x.com/eastdakota/status/2128329678633287903": {
+    "publisher": "X",
+    "title": "@eastdakota"
+  },
+  "https://x.com/elonmusk/status/2127095392907248028": {
+    "publisher": "X",
+    "title": "@elonmusk"
+  },
+  "https://x.com/elonmusk/status/2128358091607642482": {
+    "publisher": "X",
+    "title": "@elonmusk"
+  }
+}

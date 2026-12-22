@@ -26,18 +26,18 @@ export default function ProtocolSequenceDiagram({ activeStep, quantumMode }: Pro
   ];
 
   return (
-    <div className="glass-panel rounded-xl border border-[var(--color-glass-border)] p-5">
-      <span className="font-mono text-xs text-[var(--color-primary)] block mb-4">{t('seqTitle')}</span>
+    <div className="bg-pan p-5 sm:p-6">
+      <span className="text-xs text-[var(--color-primary)] block mb-4">{t('seqTitle')}</span>
 
       <div className="overflow-x-auto">
         <div className="min-w-[320px] relative">
           {/* Column headers */}
           <div className="grid grid-cols-[1fr_auto_1fr] gap-0 mb-3">
-            <div className="text-center font-mono text-xs text-[var(--color-text-muted)] pb-1.5 border-b border-[var(--color-glass-border)]">
+            <div className="text-center text-xs text-[var(--color-text-muted)] pb-1.5 border-b border-[var(--color-glass-border)]">
               {t('seqClient')}
             </div>
             <div className="w-16 sm:w-24" />
-            <div className="text-center font-mono text-xs text-[var(--color-text-muted)] pb-1.5 border-b border-[var(--color-glass-border)]">
+            <div className="text-center text-xs text-[var(--color-text-muted)] pb-1.5 border-b border-[var(--color-glass-border)]">
               {t('seqServer')}
             </div>
           </div>
@@ -62,7 +62,7 @@ export default function ProtocolSequenceDiagram({ activeStep, quantumMode }: Pro
               return (
                 <div
                   key={i}
-                  className={`grid grid-cols-[1fr_auto_1fr] items-center py-2.5 transition-all duration-300 ${
+                  className={`grid grid-cols-[1fr_auto_1fr] items-center py-2.5 ${
                     visible ? 'opacity-100' : 'opacity-0'
                   }`}
                 >
@@ -70,7 +70,7 @@ export default function ProtocolSequenceDiagram({ activeStep, quantumMode }: Pro
                   <div className="flex justify-end pr-3">
                     {(arrow.direction === 'ltr' || arrow.direction === 'both') && (
                       <div className={`w-2 h-2 rounded-full ${
-                        isBreached ? 'bg-red-400' : isSafe ? 'bg-emerald-400' : 'bg-[var(--color-primary)]/60'
+                        isBreached ? 'bg-vul' : isSafe ? 'bg-safe' : 'bg-[var(--color-primary)]/60'
                       }`} />
                     )}
                   </div>
@@ -80,23 +80,23 @@ export default function ProtocolSequenceDiagram({ activeStep, quantumMode }: Pro
                     <div className="relative w-full flex items-center">
                       {/* Arrow line */}
                       <div className={`absolute inset-0 top-1/2 h-px ${
-                        isBreached ? 'bg-red-500/60' : isSafe ? 'bg-emerald-500/60' : 'bg-[var(--color-primary)]/40'
+                        isBreached ? 'bg-vul' : isSafe ? 'bg-safe' : 'bg-[var(--color-primary)]/40'
                       }`} />
                       {/* Arrowheads */}
                       {(arrow.direction === 'ltr' || arrow.direction === 'both') && (
                         <span className={`absolute right-0 text-xs leading-none -translate-y-px ${
-                          isBreached ? 'text-red-400' : isSafe ? 'text-emerald-400' : 'text-[var(--color-primary)]/70'
+                          isBreached ? 'text-vult' : isSafe ? 'text-safe' : 'text-[var(--color-primary)]/70'
                         }`}>▶</span>
                       )}
                       {(arrow.direction === 'rtl' || arrow.direction === 'both') && (
                         <span className={`absolute left-0 text-xs leading-none -translate-y-px ${
-                          isBreached ? 'text-red-400' : isSafe ? 'text-emerald-400' : 'text-[var(--color-primary)]/70'
+                          isBreached ? 'text-vult' : isSafe ? 'text-safe' : 'text-[var(--color-primary)]/70'
                         }`}>◀</span>
                       )}
                       <div className="w-full h-3" /> {/* spacer */}
                     </div>
-                    <span className={`font-mono text-xs leading-tight text-center px-0.5 ${
-                      isBreached ? 'text-red-400/80' : isSafe ? 'text-emerald-400/80' : 'text-[var(--color-text-muted)]'
+                    <span className={` text-xs leading-tight text-center px-0.5 ${
+                      isBreached ? 'text-vult' : isSafe ? 'text-safe' : 'text-[var(--color-text-muted)]'
                     }`}>
                       {isSafe && '🛡 '}
                       {arrow.label}
@@ -107,7 +107,7 @@ export default function ProtocolSequenceDiagram({ activeStep, quantumMode }: Pro
                   <div className="flex justify-start pl-3">
                     {(arrow.direction === 'rtl' || arrow.direction === 'both') && (
                       <div className={`w-2 h-2 rounded-full ${
-                        isBreached ? 'bg-red-400' : isSafe ? 'bg-emerald-400' : 'bg-[var(--color-primary)]/60'
+                        isBreached ? 'bg-vul' : isSafe ? 'bg-safe' : 'bg-[var(--color-primary)]/60'
                       }`} />
                     )}
                   </div>
@@ -118,7 +118,7 @@ export default function ProtocolSequenceDiagram({ activeStep, quantumMode }: Pro
             {/* Final "done" row */}
             {activeStep >= 6 && (
               <div className="flex justify-center pt-2 pb-1">
-                <span className="font-mono text-xs text-emerald-400/80 border border-emerald-500/20 bg-emerald-500/5 rounded-full px-3 py-0.5">
+                <span className="text-xs text-safe border border-safe bg-pan px-3 py-0.5">
                   {t('seqDone')}
                 </span>
               </div>

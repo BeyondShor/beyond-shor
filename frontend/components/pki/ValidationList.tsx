@@ -33,8 +33,8 @@ export default function ValidationList({ checks, showPassed = true }: { checks: 
           <li key={`${c.id}-${c.cert ?? ''}-${i}`} className="flex gap-2 leading-relaxed">
             <StatusIcon status={c.status} />
             <span className="min-w-0">
-              <span className={c.status === 'fail' ? 'text-red-300' : 'text-[var(--color-text-base)]'}>{title}</span>
-              {c.cert && <span className="font-mono text-[var(--color-text-muted)]"> · {c.cert}</span>}
+              <span className={c.status === 'fail' ? 'text-vult' : 'text-[var(--color-text-base)]'}>{title}</span>
+              {c.cert && <span className="text-[var(--color-text-muted)]"> · {c.cert}</span>}
               {detail && <span className="block text-[var(--color-text-muted)]">{detail}</span>}
             </span>
           </li>

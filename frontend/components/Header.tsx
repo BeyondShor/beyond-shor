@@ -1,174 +1,58 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import LanguageSwitcher from './LanguageSwitcher';
 import LogoMark from './LogoMark';
+import ThemeToggle from './ThemeToggle';
 
+const NAV = [
+  { href: '/blog', key: 'blog' },
+  { href: '/pqc-lagebild', key: 'lagebild' },
+  { href: '/playground', key: 'playground' },
+  { href: '/cbom', key: 'cbom' },
+  { href: '/about', key: 'about' },
+] as const;
+
+/** All five destinations fit on a phone, so there is no menu to open. */
 export default function Header() {
   const t = useTranslations('nav');
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  const NAV_LINKS = [
-    { href: '/blog'       as const, label: t('blog')       },
-    { href: '/about'      as const, label: t('about')      },
-    { href: '/anderswo'   as const, label: t('elsewhere')  },
-    { href: '/cbom'       as const, label: t('cbom')       },
-    { href: '/pqc-lagebild' as const, label: t('lagebild')  },
-    { href: '/playground' as const, label: t('playground') },
-  ];
-
-  // Scroll lock when drawer is open
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
-  }, [menuOpen]);
-
-  // Close drawer on Escape key
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, []);
-
-  function isActive(href: string) {
-    return pathname === href || pathname.startsWith(href + '/');
-  }
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <>
-      <header
-        className="sticky top-0 z-50 border-b border-[var(--color-glass-border)] glass-panel-strong"
-        role="banner"
-      >
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          {/* Logo */}
-          <Link
-            href="/"
-            className="group flex items-center gap-2.5"
-            aria-label={`Beyond Shor, ${t('home')}`}
-          >
-            <LogoMark className="w-7 h-7 shrink-0 text-[var(--color-primary)] transition-opacity group-hover:opacity-75" />
-            <span className="font-mono text-[var(--color-text-base)] text-sm font-semibold tracking-wide uppercase group-hover:text-[var(--color-primary)] transition-colors">
-              Beyond Shor
-            </span>
-          </Link>
+    <header>
+      <div className="wrap flex flex-wrap items-center justify-between gap-x-7 pb-2.5 pt-3.5">
+        <Link
+          href="/"
+          aria-label={`Beyond Shor, ${t('home')}`}
+          className="quiet inline-flex min-h-12 items-center gap-2.5 text-[1.25rem] font-bold"
+        >
+          <LogoMark className="h-[30px] w-[30px] shrink-0" />
+          Beyond Shor
+        </Link>
 
-          {/* Desktop navigation */}
-          <nav aria-label={t('main')} className="hidden md:block">
-            <ul className="flex items-center gap-6 list-none m-0 p-0">
-              {NAV_LINKS.map(({ href, label }) => {
-                const active = isActive(href);
-                return (
-                  <li key={href}>
-                    <Link
-                      href={href}
-                      aria-current={active ? 'page' : undefined}
-                      className={[
-                        'mono-label transition-colors duration-200 relative',
-                        'after:absolute after:bottom-[-4px] after:left-0 after:h-px after:bg-[var(--color-primary)] after:transition-all after:duration-200',
-                        active
-                          ? 'text-[var(--color-primary)] after:w-full'
-                          : 'text-[var(--color-text-muted)] hover:text-[var(--color-primary)] after:w-0 hover:after:w-full',
-                      ].join(' ')}
-                    >
-                      {label}
-                    </Link>
-                  </li>
-                );
-              })}
-              <li>
-                <LanguageSwitcher />
+        <nav aria-label={t('main')} className="order-3 w-full lg:order-none lg:w-auto">
+          <ul className="m-0 flex list-none flex-wrap justify-between gap-x-2 p-0 text-[0.9375rem] lg:justify-start lg:gap-x-[clamp(15px,2vw,26px)] lg:text-[1.0625rem]">
+            {NAV.map(({ href, key }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={isActive(href) ? 'page' : undefined}
+                  className={`quiet inline-flex min-h-12 items-center ${isActive(href) ? 'font-bold shadow-[inset_0_-4px_0_var(--ink)]' : ''}`}
+                >
+                  {t(key)}
+                </Link>
               </li>
-            </ul>
-          </nav>
+            ))}
+          </ul>
+        </nav>
 
-          {/* Mobile: language switcher + hamburger */}
-          <div className="flex items-center gap-3 md:hidden">
-            <LanguageSwitcher />
-            <button
-              className={`flex flex-col justify-center items-center gap-[5px] w-11 h-11 rounded focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]${menuOpen ? ' hamburger-open' : ''}`}
-              aria-label={menuOpen ? t('closeMenu') : t('openMenu')}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-nav"
-              onClick={() => setMenuOpen(v => !v)}
-            >
-              <span className="hamburger-bar" />
-              <span className="hamburger-bar" />
-              <span className="hamburger-bar" />
-            </button>
-          </div>
+        <div className="flex items-center gap-3 sm:gap-4">
+          <LanguageSwitcher />
+          <ThemeToggle />
         </div>
-      </header>
-
-      {/* Mobile navigation */}
-      {menuOpen && (
-        <>
-          {/* Overlay */}
-          <div
-            className="mobile-nav-overlay"
-            aria-hidden="true"
-            onClick={() => setMenuOpen(false)}
-          />
-
-          {/* Drawer */}
-          <nav
-            id="mobile-nav"
-            className="mobile-nav-drawer"
-            aria-label={t('mobile')}
-          >
-            {/* Drawer header */}
-            <div className="flex items-center justify-between p-5 border-b border-[var(--color-glass-border)]">
-              <span className="mono-label text-[var(--color-text-dim)]">{'// navigation'}</span>
-              <button
-                onClick={() => setMenuOpen(false)}
-                aria-label={t('closeMenu')}
-                className="w-11 h-11 flex items-center justify-center rounded text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors"
-              >
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M2 2l12 12M14 2L2 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-                </svg>
-              </button>
-            </div>
-
-            {/* Link list */}
-            <ul className="flex flex-col gap-3 p-5 list-none m-0">
-              {NAV_LINKS.map(({ href, label }, i) => {
-                const active = isActive(href);
-                return (
-                  <li
-                    key={href}
-                    className={i === 0 ? 'animate-fade-up' : `animate-fade-up-delay-${i}`}
-                  >
-                    <Link
-                      href={href}
-                      onClick={() => setMenuOpen(false)}
-                      aria-current={active ? 'page' : undefined}
-                      className={[
-                        'glass-panel flex items-center gap-3 rounded-lg px-4 py-3 transition-colors group',
-                        active
-                          ? 'text-[var(--color-primary)] border border-[var(--color-primary)] border-opacity-40'
-                          : 'text-[var(--color-text-base)] hover:text-[var(--color-primary)]',
-                      ].join(' ')}
-                    >
-                      <span className={[
-                        'mono-label transition-colors',
-                        active ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-dim)] group-hover:text-[var(--color-primary-dim)]',
-                      ].join(' ')}>
-                        {String(i + 1).padStart(2, '0')}.
-                      </span>
-                      <span className="font-semibold">{label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-
-          </nav>
-        </>
-      )}
-    </>
+      </div>
+    </header>
   );
 }

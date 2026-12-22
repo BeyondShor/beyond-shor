@@ -76,30 +76,18 @@ export default function NewsletterSignup({ locale, source, className = '' }: Pro
   const canSubmit = email.includes('@') && answer.trim().length > 0 && consent && !!challenge;
 
   return (
-    <section
-      ref={rootRef}
-      aria-labelledby={`${id}-title`}
-      className={`relative overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] p-6 sm:p-8 ${className}`}
-    >
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{ background: 'radial-gradient(ellipse 70% 60% at 100% 0%, rgba(6,182,212,0.08) 0%, transparent 70%)' }}
-        aria-hidden="true"
-      />
-      <div className="relative">
-        <p className="mono-label text-[var(--color-primary)] mb-2">{t('label')}</p>
-        <h2 id={`${id}-title`} className="text-xl sm:text-2xl font-bold text-[var(--color-text-base)]">
-          {v('title')}
-        </h2>
-        <p className="mt-3 max-w-2xl text-[var(--color-text-muted)] leading-relaxed">{v('text')}</p>
-        <p className="mt-2 font-mono text-xs text-[var(--color-text-dim)]">{t('promises')}</p>
+    <section ref={rootRef} aria-labelledby={`${id}-title`} className={`band-dark ${className}`}>
+      <div className="wrap grid gap-x-14 gap-y-8 py-14 lg:grid-cols-2">
+        <div className="flex flex-col gap-4">
+          <h2 id={`${id}-title`} className="text-[2.1rem] sm:text-[2.5rem]">{v('title')}</h2>
+          <p>{v('text')}</p>
+          <p className="note">{t('promises')}</p>
+        </div>
 
         {state.status === 'success' ? (
-          <div role="status" className="mt-6 rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 px-4 py-3 text-sm text-[var(--color-primary)]">
-            {state.message}
-          </div>
+          <p role="status" className="self-center border-2 border-safe px-5 py-4">{state.message}</p>
         ) : (
-          <form ref={formRef} action={action} noValidate className="mt-6 space-y-4">
+          <form ref={formRef} action={action} noValidate className="relative flex flex-col gap-5">
             {/* Honeypot */}
             <div className="absolute -left-[9999px] -top-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
               <input type="text" name="website" tabIndex={-1} autoComplete="off" />
@@ -109,72 +97,62 @@ export default function NewsletterSignup({ locale, source, className = '' }: Pro
             <input type="hidden" name="_locale" value={locale} />
             <input type="hidden" name="_source" value={source} />
 
-            <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
-              <div>
-                <label htmlFor={`${id}-email`} className="block mono-label text-[var(--color-text-muted)] mb-2">
-                  {t('emailLabel')}
-                </label>
-                <input
-                  id={`${id}-email`}
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  placeholder={t('emailPlaceholder')}
-                  value={email}
-                  onFocus={refreshIfStale}
-                  onChange={(e) => setEmail(e.target.value)}
-                  aria-invalid={state.field === 'email' || undefined}
-                  className={inputCls(state.field === 'email')}
-                />
-              </div>
+            <div>
+              <label htmlFor={`${id}-email`} className="mb-1.5 block font-bold">{t('emailLabel')}</label>
+              <input
+                id={`${id}-email`}
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder={t('emailPlaceholder')}
+                value={email}
+                onFocus={refreshIfStale}
+                onChange={(e) => setEmail(e.target.value)}
+                aria-invalid={state.field === 'email' || undefined}
+                className={inputCls(state.field === 'email')}
+              />
+            </div>
 
+            <div className="grid gap-5 sm:grid-cols-2">
               <fieldset>
-                <legend className="block mono-label text-[var(--color-text-muted)] mb-2">{t('languageLabel')}</legend>
-                <div className="flex gap-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-surface)] p-1">
+                <legend className="mb-1.5 block font-bold">{t('languageLabel')}</legend>
+                <div className="flex min-h-12 items-center gap-6">
                   {(['de', 'en'] as const).map((l) => (
-                    <label
-                      key={l}
-                      className={`cursor-pointer rounded-md px-3 py-2 font-mono text-sm transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-[var(--color-primary)] ${
-                        language === l
-                          ? 'bg-[var(--color-primary)] text-[var(--color-bg-base)]'
-                          : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-base)]'
-                      }`}
-                    >
+                    <label key={l} className="flex min-h-11 cursor-pointer items-center gap-2">
                       <input
                         type="radio"
                         name="language"
                         value={l}
                         checked={language === l}
                         onChange={() => setLanguage(l)}
-                        className="sr-only"
+                        className="h-5 w-5 accent-ink"
                       />
                       {l === 'de' ? t('langDe') : t('langEn')}
                     </label>
                   ))}
                 </div>
               </fieldset>
-            </div>
-
-            <div className="max-w-xs">
-              <label htmlFor={`${id}-captcha`} className="block mono-label text-[var(--color-text-muted)] mb-2">
-                {t('captchaLabel')}: {challenge ? `${challenge.question} = ?` : t('captchaLoading')}
-              </label>
-              <input
-                id={`${id}-captcha`}
-                name="_a"
-                type="text"
-                inputMode="numeric"
-                required
-                autoComplete="off"
-                placeholder={t('captchaPlaceholder')}
-                value={answer}
-                disabled={!challenge}
-                onFocus={refreshIfStale}
-                onChange={(e) => setAnswer(e.target.value)}
-                aria-invalid={state.field === 'captcha' || undefined}
-                className={inputCls(state.field === 'captcha')}
-              />
+              <div>
+                <label htmlFor={`${id}-captcha`} className="mb-1.5 block font-bold">
+                  {t('captchaLabel')}: {challenge ? `${challenge.question} = ?` : t('captchaLoading')}
+                </label>
+                <input
+                  id={`${id}-captcha`}
+                  name="_a"
+                  type="text"
+                  inputMode="numeric"
+                  required
+                  autoComplete="off"
+                  placeholder={t('captchaPlaceholder')}
+                  value={answer}
+                  disabled={!challenge}
+                  onFocus={refreshIfStale}
+                  onChange={(e) => setAnswer(e.target.value)}
+                  aria-invalid={state.field === 'captcha' || undefined}
+                  className={inputCls(state.field === 'captcha')}
+                />
+              </div>
             </div>
 
             <label className="flex cursor-pointer items-start gap-3">
@@ -184,32 +162,22 @@ export default function NewsletterSignup({ locale, source, className = '' }: Pro
                 required
                 checked={consent}
                 onChange={(e) => setConsent(e.target.checked)}
-                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[var(--color-primary)]"
+                className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-ink"
               />
-              <span className="text-xs leading-relaxed text-[var(--color-text-muted)]">
+              <span className="note">
                 {t('consentPrefix')}{' '}
-                <Link href="/datenschutz" className="text-[var(--color-primary)] hover:underline">
-                  {t('consentLink')}
-                </Link>
+                <Link href="/datenschutz" className="link">{t('consentLink')}</Link>
                 {t('consentSuffix')}
               </span>
             </label>
 
             {state.status === 'error' && (
-              <div role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
-                {state.message}
-              </div>
+              <p role="alert" className="border-2 border-vult px-4 py-3 text-vult">{state.message}</p>
             )}
 
-            <div>
-              <button
-                type="submit"
-                disabled={pending || !canSubmit}
-                className="rounded-lg border border-[var(--color-primary)] bg-[var(--color-primary)]/10 px-6 py-3 font-mono text-sm font-semibold text-[var(--color-primary)] transition-all hover:bg-[var(--color-primary)]/20 hover:shadow-[0_0_20px_rgba(6,182,212,0.2)] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
-              >
-                {pending ? t('submitting') : t('submit')}
-              </button>
-            </div>
+            <button type="submit" disabled={pending || !canSubmit} className="btn self-start">
+              {pending ? t('submitting') : t('submit')}
+            </button>
           </form>
         )}
       </div>
@@ -218,12 +186,5 @@ export default function NewsletterSignup({ locale, source, className = '' }: Pro
 }
 
 function inputCls(hasError: boolean): string {
-  return [
-    'w-full rounded-lg border bg-[var(--color-bg-surface)] px-4 py-3',
-    'text-sm text-[var(--color-text-base)] placeholder:text-[var(--color-text-dim)]',
-    'transition-colors focus:outline-none focus:ring-1 disabled:opacity-60',
-    hasError
-      ? 'border-red-500/50 focus:border-red-500 focus:ring-red-500/30'
-      : 'border-[var(--color-border)] focus:border-[var(--color-primary)] focus:ring-[var(--color-primary)]/30',
-  ].join(' ');
+  return `min-h-12 w-full border-2 bg-bg-base px-3.5 text-ink disabled:opacity-60 ${hasError ? 'border-vult' : 'border-ink'}`;
 }

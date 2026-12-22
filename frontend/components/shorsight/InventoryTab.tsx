@@ -8,7 +8,7 @@ import {
 } from '@/lib/shorsight';
 import {
   Badge, Chip, Drawer, DrawerSection, InfoTip, KeyValue, Panel, PanelTitle, Pill,
-  CONFIDENCE_STYLE, SOURCE_ICON, STATUS_FILL,
+  CONFIDENCE_STYLE, STATUS_FILL,
 } from './ui';
 
 type SortKey = 'name' | 'kind' | 'quantum' | 'classical' | 'family' | 'confidence' | 'uses';
@@ -76,65 +76,38 @@ export default function InventoryTab() {
     <div className="space-y-6">
 
       {/* ── headline numbers ──────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="m-0 grid grid-cols-2 gap-x-6 border-t-2 border-ink sm:grid-cols-4">
         {cards.map(c => (
-          <div key={c.label} className="glass-panel rounded-xl px-4 py-3.5">
-            <p className={`text-2xl font-bold tabular-nums sm:text-3xl ${
-              c.tone === 'safe' ? 'text-emerald-400' : c.tone === 'unsafe' && c.value > 0 ? 'text-red-400' : 'text-[var(--color-text-base)]'
-            }`}>
-              {c.value}
-            </p>
-            <p className="mt-1 font-mono text-xs uppercase tracking-wider text-[var(--color-text-muted)]">{c.label}</p>
+          <div key={c.label} className="flex flex-col-reverse justify-end border-b border-ln py-3.5">
+            <dt className="note">{c.label}</dt>
+            <dd className={`m-0 text-[2.1rem] font-medium leading-none tabular-nums ${c.tone === 'unsafe' && c.value > 0 ? 'text-vult' : c.tone === 'safe' ? 'text-safe' : ''}`}>{c.value}</dd>
           </div>
         ))}
-      </div>
+      </dl>
 
       {/* ── readiness + strength + provenance ─────────────────────────────── */}
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel>
           <PanelTitle>{t('quantumReadinessTitle')}</PanelTitle>
-          <div className="flex flex-wrap items-center gap-6">
-            <Donut counts={quantumCounts} total={model.algos.length} label={t('donutAssets')} />
-            <ul className="space-y-1.5">
-              {QUANTUM_ORDER.map(k => (
-                <li key={k} className="flex items-center gap-2 font-mono text-xs text-[var(--color-text-muted)]">
-                  <span className="h-2.5 w-2.5 rounded-sm" style={{ background: STATUS_FILL[k] }} />
-                  {t(`quantum_${k}`)}
-                  <b className="text-[var(--color-text-base)]">{quantumCounts[k] ?? 0}</b>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ShareBar
+            parts={QUANTUM_ORDER.map(k => ({ key: k, label: t(`quantum_${k}`), value: quantumCounts[k] ?? 0, fill: STATUS_FILL[k] }))}
+          />
         </Panel>
 
         <Panel>
           <PanelTitle>{t('classicalStrengthTitle')}</PanelTitle>
-          <div className="space-y-2">
-            {CLASSICAL_ORDER.map(k => {
-              const v = classicalCounts[k] ?? 0;
-              return (
-                <div key={k} className="flex items-center gap-3">
-                  <span className="w-16 shrink-0 font-mono text-xs text-[var(--color-text-muted)]">{t(`classical_${k}`)}</span>
-                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--color-bg-elevated)]">
-                    <div
-                      className="h-full rounded-full transition-[width] duration-500"
-                      style={{ width: `${(v / Math.max(model.algos.length, 1)) * 100}%`, background: STATUS_FILL[k] }}
-                    />
-                  </div>
-                  <b className="w-5 shrink-0 text-right font-mono text-xs tabular-nums text-[var(--color-text-base)]">{v}</b>
-                </div>
-              );
-            })}
-          </div>
+          <ShareBar
+            parts={CLASSICAL_ORDER.map(k => ({ key: k, label: t(`classical_${k}`), value: classicalCounts[k] ?? 0, fill: STATUS_FILL[k] }))}
+          />
 
-          <h4 className="mono-label mt-6 mb-2 text-[var(--color-primary)]">{t('whereItLivesTitle')}</h4>
-          <p className="font-mono text-xs text-[var(--color-text-base)]">{model.target}</p>
+          <h4 className="mb-2 mt-6 font-bold">{t('whereItLivesTitle')}</h4>
+          <p className="text-xs text-[var(--color-text-base)]">{model.target}</p>
           <ul className="mt-2 space-y-1">
             {model.sources.map(s => {
               const n = model.algos.filter(a => a.sources.includes(s.label)).length;
               return (
-                <li key={s.label} className="font-mono text-xs text-[var(--color-text-muted)]">
-                  {SOURCE_ICON[s.kind] ?? '•'} <b className="text-[var(--color-text-base)]">{s.label}</b>{' '}
+                <li key={s.label} className="text-xs text-[var(--color-text-muted)]">
+                  <b className="text-[var(--color-text-base)]">{s.label}</b>{' '}
                   {t('sourceMeta', { kind: s.kind, count: n })}
                 </li>
               );
@@ -153,10 +126,10 @@ export default function InventoryTab() {
             onChange={e => setSearch(e.target.value)}
             placeholder={t('searchPlaceholder')}
             aria-label={t('searchPlaceholder')}
-            className="w-36 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-base)] px-3 py-1 font-mono text-xs text-[var(--color-text-base)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none"
+            className="w-36 border border-[var(--color-border)] bg-[var(--color-bg-base)] px-3 py-1 text-xs text-[var(--color-text-base)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none"
           />
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-mono text-xs text-[var(--color-text-muted)]">{t('filterQuantum')}</span>
+            <span className="text-xs text-[var(--color-text-muted)]">{t('filterQuantum')}</span>
             {['all', ...QUANTUM_ORDER].map(k => (
               <Chip key={k} active={quantumFilter === k} onClick={() => setQuantumFilter(k)}>
                 {k === 'all' ? t('filterAll') : t(`quantum_${k}`)}
@@ -164,7 +137,7 @@ export default function InventoryTab() {
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-mono text-xs text-[var(--color-text-muted)]">{t('filterEvidence')}</span>
+            <span className="text-xs text-[var(--color-text-muted)]">{t('filterEvidence')}</span>
             {['all', 'literal', 'resolved', 'name-only'].map(k => (
               <Chip key={k} active={confidenceFilter === k} onClick={() => setConfidenceFilter(k)}>
                 {k === 'all' ? t('filterAll') : t(`evidence_${k}`)}
@@ -199,7 +172,7 @@ export default function InventoryTab() {
                     {label}
                   </SortableTh>
                 ))}
-                <th className="px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
+                <th className="px-4 py-2.5 text-xs text-[var(--color-text-muted)]">
                   {t('colSource')}
                 </th>
                 <SortableTh sortKey="uses" sort={sort} onSort={setSort} align="right">{t('colUses')}</SortableTh>
@@ -212,28 +185,28 @@ export default function InventoryTab() {
                   tabIndex={0}
                   onClick={() => setOpenAlgo(a)}
                   onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpenAlgo(a); } }}
-                  className="cursor-pointer border-b border-[var(--color-border-dim)] transition-colors last:border-0 hover:bg-[var(--color-primary-glow)] focus:bg-[var(--color-primary-glow)] focus:outline-none"
+                  className="cursor-pointer border-b border-[var(--color-border-dim)] last:border-0 hover:bg-[var(--color-primary-glow)] focus:bg-[var(--color-primary-glow)] focus:outline-none"
                 >
-                  <td className="px-4 py-2.5 font-mono text-xs font-semibold text-[var(--color-text-base)]">{a.name}</td>
-                  <td className="px-4 py-2.5 font-mono text-xs text-[var(--color-text-muted)]">{a.kind}</td>
+                  <td className="px-4 py-2.5 text-xs font-semibold text-[var(--color-text-base)]">{a.name}</td>
+                  <td className="px-4 py-2.5 text-xs text-[var(--color-text-muted)]">{a.kind}</td>
                   <td className="px-4 py-2.5"><Badge tone={a.quantum}>{t(`quantum_${a.quantum}`)}</Badge></td>
                   <td className="px-4 py-2.5"><Badge tone={a.classical}>{t(`classical_${a.classical}`)}</Badge></td>
-                  <td className="px-4 py-2.5 font-mono text-xs text-[var(--color-text-muted)]">{a.family}</td>
+                  <td className="px-4 py-2.5 text-xs text-[var(--color-text-muted)]">{a.family}</td>
                   <td className="px-4 py-2.5">
-                    <span className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 font-mono text-xs leading-4 ${CONFIDENCE_STYLE[a.confidence]}`}>
+                    <span className={`inline-flex shrink-0 items-center border px-2 py-0.5 text-xs leading-4 ${CONFIDENCE_STYLE[a.confidence]}`}>
                       {t(`evidence_${a.confidence}`)}
                     </span>
                   </td>
                   <td className="px-4 py-2.5">
                     <div className="flex flex-wrap gap-1">
-                      {a.sources.map(s => <Pill key={s}>{SOURCE_ICON[sourceKind(s)] ?? '•'} {s}</Pill>)}
+                      {a.sources.map(s => <Pill key={s}>{s}</Pill>)}
                     </div>
                   </td>
-                  <td className="px-4 py-2.5 text-right font-mono text-xs tabular-nums text-[var(--color-text-muted)]">{a.occ.length}</td>
+                  <td className="px-4 py-2.5 text-right text-xs tabular-nums text-[var(--color-text-muted)]">{a.occ.length}</td>
                 </tr>
               ))}
               {rows.length === 0 && (
-                <tr><td colSpan={8} className="px-4 py-8 text-center font-mono text-xs text-[var(--color-text-muted)]">{t('noMatches')}</td></tr>
+                <tr><td colSpan={8} className="px-4 py-8 text-center text-xs text-[var(--color-text-muted)]">{t('noMatches')}</td></tr>
               )}
             </tbody>
           </table>
@@ -254,12 +227,12 @@ export default function InventoryTab() {
                 <button
                   type="button"
                   onClick={() => setOpenLib(l)}
-                  className="w-full rounded-lg border border-[var(--color-border-dim)] px-3 py-2.5 text-left transition-colors hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-glow)]"
+                  className="w-full border border-[var(--color-border-dim)] px-3 py-2.5 text-left hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-glow)]"
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-[var(--color-text-base)]">{l.name}</span>
+                    <span className="text-xs font-semibold text-[var(--color-text-base)]">{l.name}</span>
                     {l.scope === 'transitive' && <Pill title={t('transitiveTitle')}>{t('transitive')}</Pill>}
-                    <span className="ml-auto font-mono text-xs text-[var(--color-text-muted)]">
+                    <span className="ml-auto text-xs text-[var(--color-text-muted)]">
                       {l.version ?? '—'}
                       {l.precision === 'exact'
                         ? <span title={t('versionExactTitle')}> 📌</span>
@@ -268,7 +241,7 @@ export default function InventoryTab() {
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     <CveCell lib={l} />
-                    {l.purl && <span className="font-mono text-xs text-[var(--color-text-muted)]">{l.purl}</span>}
+                    {l.purl && <span className="text-xs text-[var(--color-text-muted)]">{l.purl}</span>}
                   </div>
                 </button>
               </li>
@@ -285,15 +258,15 @@ export default function InventoryTab() {
             {t('sinksTitle')}
           </PanelTitle>
           {model.sinks.length === 0 ? (
-            <p className="font-mono text-xs text-[var(--color-text-muted)]">{t('sinksNone')}</p>
+            <p className="text-xs text-[var(--color-text-muted)]">{t('sinksNone')}</p>
           ) : (
             <ul className="space-y-1.5">
               {model.sinks.map((s, i) => {
                 const url = s.location ? blobUrl(model.prov[s.source ?? ''], s.location, s.line) : '';
                 const where = s.location ? `${s.location}${s.line ? `:${s.line}` : ''}` : '';
                 return (
-                  <li key={`${s.symbol}-${s.location}-${s.line}-${i}`} className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
-                    <code className="rounded bg-[var(--color-bg-elevated)] px-1.5 py-0.5 text-[var(--color-primary)]">{s.symbol}</code>
+                  <li key={`${s.symbol}-${s.location}-${s.line}-${i}`} className="flex flex-wrap items-center gap-1.5 text-xs">
+                    <code className="bg-[var(--color-bg-elevated)] px-1.5 py-0.5 text-[var(--color-primary)]">{s.symbol}</code>
                     {s.library && <Pill>{s.library}</Pill>}
                     {where && (
                       url
@@ -315,9 +288,6 @@ export default function InventoryTab() {
   );
 }
 
-function sourceKind(label: string): string {
-  return model.sources.find(s => s.label === label)?.kind ?? 'source';
-}
 
 /* ─── table header ────────────────────────────────────────────────────────── */
 
@@ -340,7 +310,7 @@ function SortableTh({ sortKey, sort, onSort, align, extra, children }: {
       <button
         type="button"
         onClick={() => onSort({ key: sortKey, dir: active && sort.dir === 1 ? -1 : 1 })}
-        className={`inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wider transition-colors hover:text-[var(--color-primary)] ${
+        className={`inline-flex items-center gap-1 text-xs hover:text-[var(--color-primary)] ${
           active ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]'
         }`}
       >
@@ -357,7 +327,7 @@ function SortableTh({ sortKey, sort, onSort, align, extra, children }: {
 function CveCell({ lib }: { lib: Lib }) {
   const t = useTranslations('cbom');
   if (lib.cveStatus === 'unaffected') {
-    return <Badge tone="safe" title={t('cveNotAffectedTitle')}>✓ {t('cveNotAffected')}</Badge>;
+    return <Badge tone="safe" title={t('cveNotAffectedTitle')}>{t('cveNotAffected')}</Badge>;
   }
   if (lib.cveStatus === 'unknown' || lib.precision === 'unpinned') {
     return <Badge tone="unknown" title={t('cveUnknownTitle')}>{t('cveUnknown')}</Badge>;
@@ -385,10 +355,10 @@ function AlgoDrawer({ algo, onClose }: { algo: Algo | null; onClose: () => void 
         <>
           <Badge tone={algo.quantum}>{t(`quantum_${algo.quantum}`)}</Badge>
           <Badge tone={algo.classical}>{t(`classical_${algo.classical}`)}</Badge>
-          <span className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-xs leading-4 ${CONFIDENCE_STYLE[algo.confidence]}`}>
+          <span className={`inline-flex items-center border px-2 py-0.5 text-xs leading-4 ${CONFIDENCE_STYLE[algo.confidence]}`}>
             {t(`evidence_${algo.confidence}`)}
           </span>
-          <span className="font-mono text-xs text-[var(--color-text-muted)]">{algo.kind} · {algo.family}</span>
+          <span className="text-xs text-[var(--color-text-muted)]">{algo.kind} · {algo.family}</span>
         </>
       }
     >
@@ -418,7 +388,7 @@ function AlgoDrawer({ algo, onClose }: { algo: Algo | null; onClose: () => void 
       <DrawerSection title={t('detailUsage', { count: algo.occ.length })}>
         <ul className="space-y-2">
           {algo.occ.map((o, i) => <OccurrenceRow key={`${o.file}-${o.line}-${i}`} occ={o} />)}
-          {algo.occ.length === 0 && <li className="font-mono text-xs text-[var(--color-text-muted)]">—</li>}
+          {algo.occ.length === 0 && <li className="text-xs text-[var(--color-text-muted)]">—</li>}
         </ul>
       </DrawerSection>
     </Drawer>
@@ -429,15 +399,15 @@ function OccurrenceRow({ occ }: { occ: Occurrence }) {
   const url = blobUrl(model.prov[occ.src], occ.file, occ.line);
   const where = `${occ.file}${occ.line ? `:${occ.line}` : ''}`;
   return (
-    <li className="rounded-lg border border-[var(--color-border-dim)] px-3 py-2">
+    <li className="border border-[var(--color-border-dim)] px-3 py-2">
       <p className="break-all font-mono text-xs">
         {url
           ? <a href={url} target="_blank" rel="noopener noreferrer" className="text-[var(--color-primary)] underline decoration-dotted underline-offset-2 hover:opacity-80">{where} ↗</a>
           : <span className="text-[var(--color-text-base)]">{where}</span>}
       </p>
-      {occ.symbol && <p className="mt-0.5 font-mono text-xs text-[var(--color-text-muted)]">{occ.symbol}</p>}
+      {occ.symbol && <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">{occ.symbol}</p>}
       {occ.context && (
-        <pre className="mt-1.5 overflow-x-auto rounded bg-[var(--color-bg-base)] px-2 py-1 font-mono text-xs leading-relaxed text-[var(--color-text-muted)]">
+        <pre className="mt-1.5 overflow-x-auto bg-[var(--color-bg-base)] px-2 py-1 font-mono text-xs leading-relaxed text-[var(--color-text-muted)]">
           {occ.context}
         </pre>
       )}
@@ -461,7 +431,7 @@ function LibDrawer({ lib, onClose }: { lib: Lib | null; onClose: () => void }) {
       open
       onClose={onClose}
       title={lib.name}
-      subtitle={<span className="font-mono text-xs text-[var(--color-text-muted)]">{lib.version ?? t('versionUnknown')}</span>}
+      subtitle={<span className="text-xs text-[var(--color-text-muted)]">{lib.version ?? t('versionUnknown')}</span>}
     >
       {lib.purl && (
         <DrawerSection title={t('detailPackage')}>
@@ -510,28 +480,20 @@ function LibDrawer({ lib, onClose }: { lib: Lib | null; onClose: () => void }) {
 
 /* ─── donut ───────────────────────────────────────────────────────────────── */
 
-function Donut({ counts, total, label }: {
-  counts: Record<string, number>; total: number; label: string;
-}) {
-  const sum = QUANTUM_ORDER.reduce((s, k) => s + (counts[k] ?? 0), 0) || 1;
-  // each segment runs from the sum of the counts before it to that sum plus its own
-  const segments = QUANTUM_ORDER.map((k, i) => {
-    const before = QUANTUM_ORDER.slice(0, i).reduce((s, j) => s + (counts[j] ?? 0), 0);
-    const until = before + (counts[k] ?? 0);
-    return `${STATUS_FILL[k]} ${(before / sum) * 100}% ${(until / sum) * 100}%`;
-  }).join(', ');
-
+function ShareBar({ parts }: { parts: { key: string; label: string; value: number; fill: string }[] }) {
   return (
-    <div
-      className="relative h-[9.5rem] w-[9.5rem] shrink-0 rounded-full"
-      style={{ background: `conic-gradient(${segments})` }}
-      role="img"
-      aria-label={`${total} ${label}`}
-    >
-      <div className="absolute inset-7 flex flex-col items-center justify-center rounded-full bg-[var(--color-bg-surface)]">
-        <span className="text-2xl font-bold tabular-nums text-[var(--color-text-base)]">{total}</span>
-        <span className="mono-label text-xs text-[var(--color-text-muted)]">{label}</span>
+    <>
+      <div className="flex h-8 w-full gap-[3px]" aria-hidden="true">
+        {parts.filter(p => p.value > 0).map(p => <span key={p.key} style={{ flexGrow: p.value, background: p.fill }} />)}
       </div>
-    </div>
+      <ul className="m-0 mt-3 flex list-none flex-wrap gap-x-6 gap-y-1.5 p-0">
+        {parts.map(p => (
+          <li key={p.key} className="flex items-center gap-2">
+            <span className="h-3.5 w-3.5" style={{ background: p.fill }} aria-hidden="true" />
+            {p.label} <b>{p.value}</b>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

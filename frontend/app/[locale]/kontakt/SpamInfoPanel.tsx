@@ -14,7 +14,7 @@ function Layer({ index, title, desc }: LayerProps) {
     <div className="flex gap-3">
       <span className="font-mono text-xs text-[var(--color-primary)] shrink-0 mt-0.5">{index}</span>
       <div className="flex flex-col gap-0.5">
-        <span className="font-mono text-xs text-[var(--color-text-base)]">{title}</span>
+        <span className="text-xs text-[var(--color-text-base)]">{title}</span>
         <span className="text-xs text-[var(--color-text-muted)] leading-relaxed">{desc}</span>
       </div>
     </div>
@@ -26,10 +26,10 @@ export default function SpamInfoPanel() {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="glass-panel rounded-lg overflow-hidden">
+    <div className="glass-panel overflow-hidden">
       <button
         onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center justify-between px-4 py-2.5 font-mono text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-base)] transition-colors text-left"
+        className="w-full flex items-center justify-between px-4 py-2.5 font-mono text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-base)] text-left"
       >
         <span>{t('toggle')}</span>
         <span aria-hidden="true">{open ? '−' : '+'}</span>
@@ -40,7 +40,7 @@ export default function SpamInfoPanel() {
 
           {/* Why no reCAPTCHA */}
           <div className="flex flex-col gap-1.5">
-            <span className="font-mono text-xs text-[var(--color-text-muted)] tracking-widest uppercase">
+            <span className="text-xs text-[var(--color-text-muted)]">
               {t('whyTitle')}
             </span>
             <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">{t('whyDesc')}</p>
@@ -48,7 +48,7 @@ export default function SpamInfoPanel() {
 
           {/* Four layers */}
           <div className="flex flex-col gap-1.5">
-            <span className="font-mono text-xs text-[var(--color-text-muted)] tracking-widest uppercase">
+            <span className="text-xs text-[var(--color-text-muted)]">
               {t('layersTitle')}
             </span>
             <div className="flex flex-col gap-3 mt-1">
@@ -61,7 +61,7 @@ export default function SpamInfoPanel() {
 
           {/* HMAC principle */}
           <div className="flex flex-col gap-1.5">
-            <span className="font-mono text-xs text-[var(--color-text-muted)] tracking-widest uppercase">
+            <span className="text-xs text-[var(--color-text-muted)]">
               {t('hmacTitle')}
             </span>
             <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">{t('hmacDesc')}</p>

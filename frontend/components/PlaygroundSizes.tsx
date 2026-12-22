@@ -1,11 +1,11 @@
 'use client';
 
-// Byte sizes in the playgrounds: always the exact count, with a rounded decimal
+// Byte sizes in the playgrounds: always the exact count, with a decimal
 // (SI) value next to large ones, so nobody has to guess whether "KB" meant 1000 or 1024.
 
 import { useLocale } from 'next-intl';
 
-/** [exact, rounded] — the rounded SI value only for 10 000 bytes and more */
+/** [exact, rounded] — the SI value only for 10 000 bytes and more */
 export function formatBytesParts(n: number, locale: string): [string, string | null] {
   const tag = locale === 'de' ? 'de-DE' : 'en-US';
   const unit = locale === 'de' ? 'Byte' : n === 1 ? 'byte' : 'bytes';
@@ -42,7 +42,7 @@ export function SizeSummary({ title, intro, groups, note }: {
   title: string; intro: string; groups: SizeGroup[]; note?: string;
 }) {
   const locale = useLocale();
-  // the rounded value moves to its own line on narrow screens, so labels keep their room
+  // the value moves to its own line on narrow screens, so labels keep their room
   const cell = (n: number) => {
     const [exact, approx] = formatBytesParts(n, locale);
     return (
@@ -53,13 +53,13 @@ export function SizeSummary({ title, intro, groups, note }: {
     );
   };
   return (
-    <div className="glass-panel rounded-xl border border-[var(--color-glass-border)] p-5 flex flex-col gap-4 animate-fade-up">
+    <div className="bg-pan p-5 sm:p-6 flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <span className="font-mono text-xs text-[var(--color-primary)]">{title}</span>
-        <p className="font-mono text-xs text-[var(--color-text-muted)]">{intro}</p>
+        <span className="text-xs text-[var(--color-primary)]">{title}</span>
+        <p className="text-xs text-[var(--color-text-muted)]">{intro}</p>
       </div>
       {groups.map(({ title: groupTitle, rows, total }) => (
-        <table key={groupTitle} className="w-full border-collapse font-mono text-xs">
+        <table key={groupTitle} className="w-full border-collapse text-xs">
           <caption className="text-left pb-1.5 text-[var(--color-text-base)]">{groupTitle}</caption>
           <tbody>
             {rows.map(({ label, bytes }) => (

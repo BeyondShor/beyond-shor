@@ -49,14 +49,14 @@ export default function RevocationLab({ call, crlAvailable, pkiKey }: { call: Ca
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="flex min-w-0 flex-col gap-1.5 text-xs">
-          <span className="font-mono text-[var(--color-text-muted)]">{t('revocation.lifetime')}</span>
+          <span className="text-[var(--color-text-muted)]">{t('revocation.lifetime')}</span>
           <select value={life} onChange={(e) => setLife(e.target.value as typeof life)}
-            className="w-full min-w-0 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-surface)] px-3 py-2 font-mono text-sm text-[var(--color-text-base)]">
+            className="w-full min-w-0 border border-[var(--color-border)] bg-[var(--color-bg-surface)] px-3 py-2 text-sm text-[var(--color-text-base)]">
             {LIFETIMES.map((l) => <option key={l.key} value={l.key}>{t(`revocation.life.${l.key}`)}</option>)}
           </select>
         </label>
         <label className="flex min-w-0 flex-col gap-1.5 text-xs">
-          <span className="font-mono text-[var(--color-text-muted)]">{t('revocation.compromise', { when: fmtDays(compromise), pct: pos })}</span>
+          <span className="text-[var(--color-text-muted)]">{t('revocation.compromise', { when: fmtDays(compromise), pct: pos })}</span>
           <input type="range" min={0} max={95} step={5} value={pos} onChange={(e) => setPos(Number(e.target.value))} className="accent-[var(--color-primary)]" />
         </label>
       </div>

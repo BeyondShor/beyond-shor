@@ -4,6 +4,7 @@
 export interface StrapiMedia {
   id: number;
   documentId: string;
+  name?: string;
   url: string;
   alternativeText: string | null;
   width: number | null;

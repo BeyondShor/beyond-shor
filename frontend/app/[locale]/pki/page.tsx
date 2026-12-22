@@ -4,6 +4,7 @@ import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import PkiLab, { type ArticleRef } from '@/components/pki/PkiLab';
 import { getArticleBySlug } from '@/lib/strapi';
+import PageHeader from '@/components/design/PageHeader';
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -51,92 +52,78 @@ export default async function PkiPage({ params }: PageProps) {
   const articles = await publishedArticles(locale);
 
   return (
-    <div className="bg-[var(--color-bg-surface)] min-h-screen">
-      <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-24">
-        <Link href={{ pathname: '/playground', hash: 'pki' }}
-          className="inline-block mb-8 font-mono text-xs text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors">
-          {t('back')}
-        </Link>
+    <div className="wrap pb-20 pt-11">
+      <PageHeader title={t('pageTitle')}>
+        <p>{t('intro')}</p>
+        <p><Link href={{ pathname: '/playground', hash: 'pki' }} className="link inline-flex min-h-11 items-center">{t('back')}</Link></p>
+      </PageHeader>
 
-        <header className="mb-12">
-          <p className="mono-label text-[var(--color-primary)] mb-2">{t('label')}</p>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[var(--color-text-base)]">{t('pageTitle')}</h1>
-          <p className="mt-4 text-[var(--color-text-muted)] leading-relaxed">{t('intro')}</p>
-        </header>
-
-        <div className="space-y-16">
-          {/* What a PKI does */}
-          <section aria-labelledby="basics-title" className="flex flex-col gap-4">
-            <h2 id="basics-title" className="text-xl font-semibold text-[var(--color-text-base)]">{t('basics.title')}</h2>
-            <p className="text-[var(--color-text-muted)] leading-relaxed">{t('basics.text')}</p>
-            <ul className="grid gap-3 sm:grid-cols-2 list-none m-0 p-0">
-              {ROLES.map((r) => (
-                <li key={r} className="glass-panel rounded-xl p-4">
-                  <span className="block font-mono text-sm text-[var(--color-primary)]">{t(`basics.${r}.name`)}</span>
-                  <span className="mt-1 block text-sm text-[var(--color-text-muted)] leading-relaxed">{t(`basics.${r}.desc`)}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">{t('basics.quantum')}</p>
-          </section>
-
-          {/* Internal vs. public */}
-          <section aria-labelledby="compare-title" className="flex flex-col gap-4">
-            <h2 id="compare-title" className="text-xl font-semibold text-[var(--color-text-base)]">{t('compare.title')}</h2>
-            <p className="text-[var(--color-text-muted)] leading-relaxed">{t('compare.text')}</p>
-            <div className="rounded-xl border border-[var(--color-border)] overflow-x-auto">
-              <table className="w-full min-w-[560px] text-sm">
-                <thead>
-                  <tr className="border-b border-[var(--color-border)] bg-[var(--color-bg-base)]">
-                    <th className="px-4 py-3 text-left mono-label text-[var(--color-text-muted)] w-[22%]" />
-                    <th className="px-4 py-3 text-left mono-label text-violet-300">{t('scope.private')}</th>
-                    <th className="px-4 py-3 text-left mono-label text-[var(--color-primary)]">{t('scope.web')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {COMPARE.map((k, i) => (
-                    <tr key={k} className={i % 2 ? 'bg-[var(--color-bg-base)]' : ''}>
-                      <td className="px-4 py-3 font-mono text-xs text-[var(--color-text-base)] align-top">{t(`compare.${k}.label`)}</td>
-                      <td className="px-4 py-3 text-[var(--color-text-muted)] leading-relaxed align-top">{t(`compare.${k}.private`)}</td>
-                      <td className="px-4 py-3 text-[var(--color-text-muted)] leading-relaxed align-top">{t(`compare.${k}.web`)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+      {/* What a PKI does */}
+      <section aria-labelledby="basics-title" className="border-t-2 border-ink py-9">
+        <h2 id="basics-title" className="text-[2.1rem]">{t('basics.title')}</h2>
+        <p className="mt-3 max-w-[72ch]">{t('basics.text')}</p>
+        <dl className="mb-6 mt-6 grid gap-x-14 sm:grid-cols-2">
+          {ROLES.map((r) => (
+            <div key={r} className="border-t border-ln py-4">
+              <dt className="font-bold">{t(`basics.${r}.name`)}</dt>
+              <dd className="m-0 mt-1">{t(`basics.${r}.desc`)}</dd>
             </div>
-          </section>
+          ))}
+        </dl>
+        <p className="max-w-[72ch]">{t('basics.quantum')}</p>
+      </section>
 
-          {/* The lab */}
-          <section aria-labelledby="lab-title" className="flex flex-col gap-4">
-            <h2 id="lab-title" className="text-xl font-semibold text-[var(--color-text-base)]">{t('labTitle')}</h2>
-            <p className="text-[var(--color-text-muted)] leading-relaxed">{t('labIntro')}</p>
-            <PkiLab articles={articles} />
-          </section>
+      {/* Internal vs. public */}
+      <section aria-labelledby="compare-title" className="border-t-2 border-ink py-9">
+        <h2 id="compare-title" className="text-[2.1rem]">{t('compare.title')}</h2>
+        <p className="mb-6 mt-3 max-w-[72ch]">{t('compare.text')}</p>
+        <table className="tbl stack-table">
+          <thead>
+            <tr>
+              <td className="w-[22%]" />
+              <th scope="col" className="w-[39%]">{t('scope.private')}</th>
+              <th scope="col">{t('scope.web')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {COMPARE.map((k) => (
+              <tr key={k}>
+                <th scope="row">{t(`compare.${k}.label`)}</th>
+                <td data-label={t('scope.private')}>{t(`compare.${k}.private`)}</td>
+                <td data-label={t('scope.web')}>{t(`compare.${k}.web`)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
 
-          {/* How it is built */}
-          <section aria-labelledby="impl-title" className="flex flex-col gap-4">
-            <h2 id="impl-title" className="text-xl font-semibold text-[var(--color-text-base)]">{t('impl.title')}</h2>
-            <ul className="space-y-3 list-disc pl-5 text-sm text-[var(--color-text-muted)] leading-relaxed marker:text-[var(--color-primary)]">
-              {NOTES.map((k) => <li key={k}>{t(`impl.${k}`)}</li>)}
-            </ul>
-          </section>
+      {/* The lab */}
+      <section aria-labelledby="lab-title" className="border-t-2 border-ink py-9">
+        <h2 id="lab-title" className="text-[2.1rem]">{t('labTitle')}</h2>
+        <p className="mb-6 mt-3 max-w-[72ch]">{t('labIntro')}</p>
+        <PkiLab articles={articles} />
+      </section>
 
-          {articles.length > 0 && (
-            <section aria-labelledby="series-title" className="flex flex-col gap-3">
-              <h2 id="series-title" className="text-xl font-semibold text-[var(--color-text-base)]">{t('series.title')}</h2>
-              <ul className="flex flex-col gap-2">
-                {articles.map((a) => (
-                  <li key={a.slug}>
-                    <Link href={{ pathname: '/blog/[slug]', params: { slug: a.slug } }} className="text-[var(--color-primary)] hover:underline">
-                      {a.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
-      </div>
+      {/* How it is built */}
+      <section aria-labelledby="impl-title" className="border-t-2 border-ink py-9">
+        <h2 id="impl-title" className="text-[2.1rem]">{t('impl.title')}</h2>
+        <ul className="mt-4 max-w-[72ch] list-disc space-y-3 pl-5">
+          {NOTES.map((k) => <li key={k}>{t(`impl.${k}`)}</li>)}
+        </ul>
+      </section>
+
+      {articles.length > 0 && (
+        <section aria-labelledby="series-title" className="border-t-2 border-ink py-9">
+          <h2 id="series-title" className="text-[2.1rem]">{t('series.title')}</h2>
+          <ul className="m-0 mt-4 list-none p-0">
+            {articles.map((a) => (
+              <li key={a.slug} className="border-b border-ln py-3">
+                <Link href={{ pathname: '/blog/[slug]', params: { slug: a.slug } }} className="quiet text-[1.2rem] font-medium">{a.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

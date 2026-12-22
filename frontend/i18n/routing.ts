@@ -13,6 +13,7 @@ export const routing = defineRouting({
     '/playground':    '/playground',
     '/rss':           '/rss',
     '/verify':        '/verify',
+    '/timeline':      '/timeline',
     '/rbe':          '/rbe',
     '/pki':          '/pki',
     '/pqc-lagebild':          { de: '/pqc-lagebild',          en: '/pqc-monitor'             },

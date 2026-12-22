@@ -38,14 +38,14 @@ export default function RiskTab() {
 
       {/* ── buckets ───────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <RiskCard value={buckets.acute}   label={t('riskCardAcute')}   tone={buckets.acute ? 'text-red-400' : undefined}
+        <RiskCard value={buckets.acute}   label={t('riskCardAcute')}   tone={buckets.acute ? 'text-vult' : undefined}
           info={t.rich('riskInfoAcute', { b: c => <b>{c}</b>, br: () => <br /> })} />
-        <RiskCard value={buckets.quantum} label={t('riskCardQuantum')} tone={buckets.quantum ? 'text-amber-400' : undefined}
+        <RiskCard value={buckets.quantum} label={t('riskCardQuantum')} tone={buckets.quantum ? 'text-warn' : undefined}
           info={t.rich('riskInfoQuantum', {
             b: c => <b>{c}</b>, br: () => <br />,
             crqc: String(params.crqcYear), sig: String(params.crqcYearSignatures),
           })} />
-        <RiskCard value={buckets.none}    label={t('riskCardNone')}    tone="text-emerald-400"
+        <RiskCard value={buckets.none}    label={t('riskCardNone')}    tone="text-safe"
           info={t.rich('riskInfoNone', { b: c => <b>{c}</b>, br: () => <br /> })} />
         <RiskCard
           value={`${params.yearsUntilCrqc}${t('yearSuffix')}`}
@@ -113,17 +113,17 @@ export default function RiskTab() {
                 {tuples.map(tp => (
                   <tr key={`${tp.regime}-${tp.asset}-${tp.component}`} className="border-b border-[var(--color-border-dim)] last:border-0">
                     <Td>
-                      <span className="font-mono text-xs font-semibold text-[var(--color-text-base)]">{tp.component}</span>
-                      <span className="mt-0.5 block font-mono text-xs text-[var(--color-text-muted)]">{tp.asset}</span>
+                      <span className="text-xs font-semibold text-[var(--color-text-base)]">{tp.component}</span>
+                      <span className="mt-0.5 block text-xs text-[var(--color-text-muted)]">{tp.asset}</span>
                     </Td>
                     <Td><Badge tone={tp.regime === 'acute' ? 'unsafe' : 'weak'}>{t(`regime_${tp.regime}`)}</Badge></Td>
                     <Td>
-                      <span className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-xs leading-4 ${RANK_STYLE[tp.categoryRank]}`}>
+                      <span className={`inline-flex items-center border px-2 py-0.5 text-xs leading-4 ${RANK_STYLE[tp.categoryRank]}`}>
                         {t(`category_${tp.categoryRank}`)}
                       </span>
                     </Td>
                     <Td>
-                      <span className="font-mono text-xs tabular-nums text-[var(--color-text-base)]">{tp.impactLevel}</span>
+                      <span className="text-xs tabular-nums text-[var(--color-text-base)]">{tp.impactLevel}</span>
                       {tp.impactState === 'provisional' && (
                         <span title={t('provisionalTitle')} className="text-[var(--color-text-muted)]"> ~</span>
                       )}
@@ -131,14 +131,14 @@ export default function RiskTab() {
                     <Td>
                       {tp.treatment
                         ? <Pill>{t(`treatment_${tp.treatment}`)}</Pill>
-                        : <span className="font-mono text-xs text-[var(--color-text-muted)]">—</span>}
+                        : <span className="text-xs text-[var(--color-text-muted)]">—</span>}
                     </Td>
                     <Td className="max-w-xs">
                       <span className="text-xs leading-relaxed text-[var(--color-text-muted)]">
                         <TreatmentNote tuple={tp} />
                       </span>
                     </Td>
-                    <Td><span className="font-mono text-xs text-[var(--color-text-muted)]">{tp.decidedBy || '—'}</span></Td>
+                    <Td><span className="text-xs text-[var(--color-text-muted)]">{tp.decidedBy || '—'}</span></Td>
                     <Td>
                       <MigrationBadge status={tp.migrationStatus} />
                       {tp.vendorDependency && <span title={t('vendorDepTitle')} aria-label={t('vendorDepTitle')} role="img"> <VisibilityIcon isPrivate className="align-[-2px]" /></span>}
@@ -177,15 +177,15 @@ export default function RiskTab() {
               {findings.map(i => <FindingRow key={i.component} item={i} />)}
               {unknowns.map(u => (
                 <tr key={u.label} className="border-b border-[var(--color-border-dim)] last:border-0">
-                  <Td><span className="font-mono text-xs font-semibold text-[var(--color-text-base)]">{u.label}</span></Td>
+                  <Td><span className="text-xs font-semibold text-[var(--color-text-base)]">{u.label}</span></Td>
                   <Td><Badge tone="weak">{t('riskLabelQuantum')}</Badge></Td>
                   <Td><span className="text-xs text-[var(--color-text-muted)]">{u.info ?? u.summary}</span></Td>
-                  <Td><span className="font-mono text-xs text-[var(--color-text-muted)]">—</span></Td>
-                  <Td><span className="font-mono text-xs text-[var(--color-text-muted)]">{u.asset}</span></Td>
+                  <Td><span className="text-xs text-[var(--color-text-muted)]">—</span></Td>
+                  <Td><span className="text-xs text-[var(--color-text-muted)]">{u.asset}</span></Td>
                 </tr>
               ))}
               {findings.length === 0 && unknowns.length === 0 && (
-                <tr><td colSpan={5} className="px-4 py-8 text-center font-mono text-xs text-[var(--color-text-muted)]">{t('findingsNone')}</td></tr>
+                <tr><td colSpan={5} className="px-4 py-8 text-center text-xs text-[var(--color-text-muted)]">{t('findingsNone')}</td></tr>
               )}
             </tbody>
           </table>
@@ -217,8 +217,8 @@ export default function RiskTab() {
               {assets.map(a => (
                 <tr key={a.asset} className="border-b border-[var(--color-border-dim)] last:border-0">
                   <Td>
-                    <span className="font-mono text-xs font-semibold text-[var(--color-text-base)]">{a.asset}</span>
-                    <span className="ml-1.5 font-mono text-xs text-[var(--color-text-muted)]">{a.kind}</span>
+                    <span className="text-xs font-semibold text-[var(--color-text-base)]">{a.asset}</span>
+                    <span className="ml-1.5 text-xs text-[var(--color-text-muted)]">{a.kind}</span>
                   </Td>
                   <Td><Mono>{a.owner || '—'}</Mono></Td>
                   <Td><Mono>{a.riskOwner || '—'}</Mono></Td>
@@ -250,9 +250,9 @@ function RiskCard({ value, label, tone, info }: {
   value: number | string; label: string; tone?: string; info: ReactNode;
 }) {
   return (
-    <div className="glass-panel rounded-xl px-4 py-3.5">
+    <div className="glass-panel px-4 py-3.5">
       <p className={`text-2xl font-bold tabular-nums sm:text-3xl ${tone ?? 'text-[var(--color-text-base)]'}`}>{value}</p>
-      <p className="mt-1 font-mono text-xs uppercase leading-tight tracking-wider text-[var(--color-text-muted)]">
+      <p className="mt-1 text-xs leading-tight text-[var(--color-text-muted)]">
         {label}
         <InfoTip label={label}>{info}</InfoTip>
       </p>
@@ -287,11 +287,11 @@ function Matrix({ regime, onOpen }: { regime: Regime; onOpen: (cell: RiskCell) =
       </p>
 
       <div className="grid grid-cols-[auto_repeat(4,minmax(0,1fr))] gap-1 text-center">
-        <div className="flex flex-col justify-end p-1 text-left font-mono text-xs leading-tight text-[var(--color-text-muted)]">
+        <div className="flex flex-col justify-end p-1 text-left text-xs leading-tight text-[var(--color-text-muted)]">
           {t('matrixCorner')}
         </div>
         {[1, 2, 3, 4].map(u => (
-          <div key={u} className="p-1 font-mono text-xs leading-tight text-[var(--color-text-muted)]">
+          <div key={u} className="p-1 text-xs leading-tight text-[var(--color-text-muted)]">
             <b className="block text-[var(--color-text-base)]">{u}</b>
             {urgencyLabels?.[u - 1] ? t(`urgency_${regime}_${u}`) : u}
           </div>
@@ -304,8 +304,8 @@ function Matrix({ regime, onOpen }: { regime: Regime; onOpen: (cell: RiskCell) =
 
       <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1">
         {[1, 2, 3, 4].map(rank => (
-          <li key={rank} className="flex items-center gap-1.5 font-mono text-xs text-[var(--color-text-muted)]">
-            <span className="h-2.5 w-2.5 rounded-sm border border-[var(--color-border)]" style={{ background: RANK_FILL[rank] }} />
+          <li key={rank} className="flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
+            <span className="h-2.5 w-2.5 border border-[var(--color-border)]" style={{ background: RANK_FILL[rank] }} />
             {t(`category_${rank}`)}
           </li>
         ))}
@@ -321,7 +321,7 @@ function Row({ impact, cells, onOpen }: {
   const { axes } = risk.riskMatrix;
   return (
     <>
-      <div className="flex flex-col justify-center p-1 text-left font-mono text-xs leading-tight text-[var(--color-text-muted)]">
+      <div className="flex flex-col justify-center p-1 text-left text-xs leading-tight text-[var(--color-text-muted)]">
         <b className="text-[var(--color-text-base)]">{impact}</b>
         {axes.impact?.[impact - 1] ? t(`impact_${impact}`) : ''}
       </div>
@@ -340,7 +340,7 @@ function Row({ impact, cells, onOpen }: {
         if (!filled) {
           return (
             <div key={urgency} style={style}
-                 className="flex aspect-square min-h-[2.25rem] items-center justify-center rounded border border-[var(--color-border-dim)] font-mono text-xs text-[var(--color-text-dim)]">
+                 className="flex aspect-square min-h-[2.25rem] items-center justify-center border border-[var(--color-border-dim)] text-xs text-[var(--color-text-dim)]">
               ·
             </div>
           );
@@ -353,7 +353,7 @@ function Row({ impact, cells, onOpen }: {
             aria-label={label}
             onClick={() => onOpen(cell!)}
             style={style}
-            className={`flex aspect-square min-h-[2.25rem] items-center justify-center rounded border font-mono text-sm font-bold tabular-nums text-[var(--color-text-base)] transition-all hover:scale-[1.04] hover:border-[var(--color-primary)] ${
+            className={`flex aspect-square min-h-[2.25rem] items-center justify-center border text-sm font-bold tabular-nums text-[var(--color-text-base)] hover:scale-[1.04] hover:border-[var(--color-primary)] ${
               provisional ? 'border-dashed border-[var(--color-text-muted)]' : 'border-[var(--color-border)]'
             }`}
           >
@@ -378,17 +378,17 @@ function CellDrawer({ entry, onClose }: {
       onClose={onClose}
       title={t('cellDrawerTitle', { category: t(`category_${cell.categoryRank}`), count: cell.count })}
       subtitle={
-        <span className="font-mono text-xs text-[var(--color-text-muted)]">
+        <span className="text-xs text-[var(--color-text-muted)]">
           {t(`regime_${regime}`)} · {t('colImpact')} {cell.impact} · {t('colUrgency')} {cell.urgency}
         </span>
       }
     >
       <ul className="space-y-2">
         {cell.tuples.map(tp => (
-          <li key={`${tp.asset}-${tp.component}`} className="rounded-lg border border-[var(--color-border-dim)] px-3 py-2.5">
+          <li key={`${tp.asset}-${tp.component}`} className="border border-[var(--color-border-dim)] px-3 py-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs font-semibold text-[var(--color-text-base)]">{tp.component}</span>
-              <span className="font-mono text-xs text-[var(--color-text-muted)]">{tp.asset}</span>
+              <span className="text-xs font-semibold text-[var(--color-text-base)]">{tp.component}</span>
+              <span className="text-xs text-[var(--color-text-muted)]">{tp.asset}</span>
               {tp.impactState === 'provisional' && <Badge tone="weak">{t('provisional')}</Badge>}
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -416,13 +416,13 @@ function AssetCard({ asset }: { asset: RiskAsset }) {
   const provisional = asset.impactState === 'provisional';
 
   return (
-    <div className="rounded-xl border border-[var(--color-border-dim)] p-4">
+    <div className="border border-[var(--color-border-dim)] p-4">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="font-mono text-xs font-semibold text-[var(--color-text-base)]">{asset.asset}</span>
-        <span className="font-mono text-xs text-[var(--color-text-muted)]">{asset.kind}</span>
+        <span className="text-xs font-semibold text-[var(--color-text-base)]">{asset.asset}</span>
+        <span className="text-xs text-[var(--color-text-muted)]">{asset.kind}</span>
         <span className="ml-auto">
           {provisional
-            ? <Badge tone="weak" title={t('needsInputTitle')}>⚠ {t('needsInput')}</Badge>
+            ? <Badge tone="weak" title={t('needsInputTitle')}>{t('needsInput')}</Badge>
             : <Badge tone="safe">{t('assessed')}</Badge>}
         </span>
       </div>
@@ -486,10 +486,10 @@ function AssetCard({ asset }: { asset: RiskAsset }) {
 function Field({ label, value, info }: { label: string; value: string; info?: ReactNode }) {
   return (
     <div>
-      <dt className="font-mono text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
+      <dt className="text-xs text-[var(--color-text-muted)]">
         {label}{info}
       </dt>
-      <dd className="mt-0.5 font-mono text-xs text-[var(--color-text-base)]">{value || '—'}</dd>
+      <dd className="mt-0.5 text-xs text-[var(--color-text-base)]">{value || '—'}</dd>
     </div>
   );
 }
@@ -527,7 +527,7 @@ function FindingRow({ item }: { item: RiskItem }) {
 
   return (
     <tr className="border-b border-[var(--color-border-dim)] last:border-0">
-      <Td><span className="font-mono text-xs font-semibold text-[var(--color-text-base)]">{item.component}</span></Td>
+      <Td><span className="text-xs font-semibold text-[var(--color-text-base)]">{item.component}</span></Td>
       <Td><Badge tone={tone}>{label}</Badge></Td>
       <Td className="max-w-md">
         <span className="text-xs leading-relaxed text-[var(--color-text-base)]">
@@ -544,7 +544,7 @@ function FindingRow({ item }: { item: RiskItem }) {
         <MigrationBadge status={item.migrationStatus} />
         {item.vendorDependency && <span title={t('vendorDepTitle')} aria-label={t('vendorDepTitle')} role="img"> <VisibilityIcon isPrivate className="align-[-2px]" /></span>}
         {item.deadlineYear && (
-          <span className="mt-0.5 block font-mono text-xs text-[var(--color-text-muted)]">
+          <span className="mt-0.5 block text-xs text-[var(--color-text-muted)]">
             {t('byYear', { year: String(item.deadlineYear) })}
           </span>
         )}
@@ -586,7 +586,7 @@ function MigrationBadge({ status }: { status: string }) {
 
 function Th({ children, info }: { children: ReactNode; info?: ReactNode }) {
   return (
-    <th scope="col" className="whitespace-nowrap px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
+    <th scope="col" className="whitespace-nowrap px-4 py-2.5 text-xs text-[var(--color-text-muted)]">
       {children}{info}
     </th>
   );
@@ -597,5 +597,5 @@ function Td({ children, className = '' }: { children: ReactNode; className?: str
 }
 
 function Mono({ children }: { children: ReactNode }) {
-  return <span className="font-mono text-xs text-[var(--color-text-muted)]">{children}</span>;
+  return <span className="text-xs text-[var(--color-text-muted)]">{children}</span>;
 }

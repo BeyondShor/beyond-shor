@@ -3,6 +3,7 @@ import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { generateMathChallenge } from '@/lib/spam';
 import ContactForm from './ContactForm';
 import SpamInfoPanel from './SpamInfoPanel';
+import PageHeader from '@/components/design/PageHeader';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,26 +29,12 @@ export default async function KontaktPage({ params }: PageProps) {
   const { question, token, issuedAt } = generateMathChallenge();
 
   return (
-    <div className="bg-[var(--color-bg-surface)]">
-    <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-24">
-      <header className="mb-12">
-        <p className="mono-label text-[var(--color-primary)] mb-2">{t('label')}</p>
-        <h1 className="text-3xl font-bold text-[var(--color-text-base)] sm:text-4xl">
-          {t('title')}
-        </h1>
-        <p className="mt-4 text-[var(--color-text-muted)] leading-relaxed">
-          {t('intro')}
-        </p>
-      </header>
-
-      <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] p-6 sm:p-8">
+    <div className="wrap pb-20 pt-11">
+      <PageHeader title={t('title')}><p>{t('intro')}</p></PageHeader>
+      <div className="max-w-[720px] border-t-2 border-ink pt-9">
         <ContactForm captchaQuestion={question} captchaToken={token} loadedAt={issuedAt} locale={locale} />
+        <div className="mt-6"><SpamInfoPanel /></div>
       </div>
-
-      <div className="mt-4">
-        <SpamInfoPanel />
-      </div>
-    </div>
     </div>
   );
 }

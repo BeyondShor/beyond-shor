@@ -24,11 +24,10 @@ export function Section({ id, number, title, intro, children, aside }: {
   id?: string; number: string; title: string; intro?: ReactNode; children: ReactNode; aside?: ReactNode;
 }) {
   return (
-    <section id={id} className="glass-panel rounded-xl p-5 sm:p-6 flex flex-col gap-4 scroll-mt-24" aria-labelledby={id ? `${id}-title` : undefined}>
-      <div className="flex flex-col gap-1.5">
-        <span className="font-mono text-xs text-[var(--color-primary)]">{number}</span>
-        <h2 id={id ? `${id}-title` : undefined} className="text-xl font-semibold text-[var(--color-text-base)] leading-snug">{title}</h2>
-        {intro && <div className="text-sm text-[var(--color-text-muted)] leading-relaxed max-w-3xl">{intro}</div>}
+    <section id={id} className="flex scroll-mt-24 flex-col gap-5 border-t-2 border-ink pt-7" aria-labelledby={id ? `${id}-title` : undefined}>
+      <div>
+        <h2 id={id ? `${id}-title` : undefined} className="text-[1.6rem]"><span className="mr-3 text-mut">{number}</span>{title}</h2>
+        {intro && <div className="mt-2 max-w-[78ch]">{intro}</div>}
       </div>
       {children}
       {aside}
@@ -41,29 +40,29 @@ export function Badge({ children, tone = 'neutral', title }: {
 }) {
   const cls = {
     neutral: 'border-[var(--color-border)] text-[var(--color-text-muted)]',
-    primary: 'border-[var(--color-primary)]/40 text-[var(--color-primary)] bg-[var(--color-primary)]/5',
-    safe: 'border-emerald-500/40 text-emerald-400 bg-emerald-500/5',
-    warn: 'border-amber-500/40 text-amber-400 bg-amber-500/5',
-    danger: 'border-red-500/40 text-red-400 bg-red-500/5',
-    violet: 'border-violet-500/40 text-violet-300 bg-violet-500/5',
+    primary: 'border-[var(--color-primary)]/40 text-[var(--color-primary)] bg-pan',
+    safe: 'border-safe text-safe bg-pan',
+    warn: '!border-warn text-warn bg-pan',
+    danger: '!border-vult text-vult bg-pan',
+    violet: 'border-ink text-ink bg-pan',
   }[tone];
-  return <span title={title} className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-xs leading-tight ${cls}`}>{children}</span>;
+  return <span title={title} className={`inline-flex items-center border px-1.5 py-0.5 text-xs leading-tight ${cls}`}>{children}</span>;
 }
 
 export function StatusIcon({ status }: { status: CheckStatus | 'ok' | 'no' }) {
   const map = {
-    pass: ['✓', 'text-emerald-400'], ok: ['✓', 'text-emerald-400'],
-    fail: ['✗', 'text-red-400'], no: ['✗', 'text-red-400'],
-    warn: ['!', 'text-amber-400'], skip: ['–', 'text-[var(--color-text-muted)]'],
+    pass: ['✓', 'text-safe'], ok: ['✓', 'text-safe'],
+    fail: ['✗', 'text-vult'], no: ['✗', 'text-vult'],
+    warn: ['!', 'text-warn'], skip: ['–', 'text-[var(--color-text-muted)]'],
   } as const;
   const [g, c] = map[status];
-  return <span aria-hidden="true" className={`inline-block w-4 text-center font-mono font-bold ${c}`}>{g}</span>;
+  return <span aria-hidden="true" className={`inline-block w-4 text-center font-bold ${c}`}>{g}</span>;
 }
 
 export function Verdict({ ok, children }: { ok: boolean; children?: ReactNode }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-xs ${ok
-      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' : 'border-red-500/40 bg-red-500/10 text-red-400'}`}>
+    <span className={`inline-flex items-center gap-1.5 border px-2 py-0.5 text-xs ${ok
+      ? 'border-safe bg-pan text-safe' : 'border-vul bg-pan text-vult'}`}>
       {ok ? '✓' : '✗'} {children}
     </span>
   );
@@ -73,13 +72,13 @@ export function Button({ onClick, disabled, children, tone = 'primary', busy }: 
   onClick: () => void; disabled?: boolean; children: ReactNode; tone?: 'primary' | 'ghost' | 'danger'; busy?: boolean;
 }) {
   const cls = {
-    primary: 'bg-[var(--color-primary)] text-[var(--color-bg-base)] hover:opacity-90 border-transparent',
-    ghost: 'border-[var(--color-border)] text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]',
-    danger: 'border-red-500/40 text-red-400 bg-red-500/10 hover:bg-red-500/20',
+    primary: '',
+    ghost: 'btn-outline',
+    danger: 'btn-outline !border-vult !text-vult',
   }[tone];
   return (
     <button type="button" onClick={onClick} disabled={disabled || busy}
-      className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 font-mono text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${cls}`}>
+      className={`btn gap-2 ${cls}`}>
       {busy && <span className="h-3.5 w-3.5 rounded-full border-2 border-current border-t-transparent animate-spin" aria-hidden="true" />}
       {children}
     </button>
@@ -89,11 +88,11 @@ export function Button({ onClick, disabled, children, tone = 'primary', busy }: 
 export function Toggle({ on, onChange, children, tone = 'primary' }: {
   on: boolean; onChange: (v: boolean) => void; children: ReactNode; tone?: 'primary' | 'danger';
 }) {
-  const active = tone === 'danger' ? 'border-red-500/40 text-red-400 bg-red-500/10' : 'border-[var(--color-primary)]/50 text-[var(--color-primary)] bg-[var(--color-primary)]/10';
+  const active = tone === 'danger' ? 'border-vult text-vult bg-pan' : 'border-ink bg-ink text-bg-base';
   return (
     <button type="button" aria-pressed={on} onClick={() => onChange(!on)}
-      className={`font-mono text-xs px-3 py-1.5 rounded-lg border transition-colors ${on ? active
-        : 'border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text-base)]'}`}>
+      className={`min-h-11 border-2 px-3.5 ${on ? active
+        : 'border-ln hover:border-ink'}`}>
       {children}
     </button>
   );
@@ -101,8 +100,8 @@ export function Toggle({ on, onChange, children, tone = 'primary' }: {
 
 export function Collapsible({ summary, children, defaultOpen = false }: { summary: ReactNode; children: ReactNode; defaultOpen?: boolean }) {
   return (
-    <details open={defaultOpen} className="group rounded-lg border border-[var(--color-glass-border)] bg-[var(--color-bg-base)]/40">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2 font-mono text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-base)]">
+    <details open={defaultOpen} className="group border border-[var(--color-glass-border)] ">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 min-h-12 px-4 hover:underline hover:underline-offset-4">
         <span className="min-w-0">{summary}</span>
         <span aria-hidden="true" className="transition-transform group-open:rotate-45">+</span>
       </summary>
@@ -117,7 +116,7 @@ export function ArticleHint({ slug, articles }: { slug: string; articles: { slug
   const a = articles.find((x) => x.slug === slug);
   if (!a) return null;
   return (
-    <p className="font-mono text-xs text-[var(--color-text-muted)]">
+    <p className="text-xs text-[var(--color-text-muted)]">
       {t('moreInArticle')}{' '}
       <Link href={{ pathname: '/blog/[slug]', params: { slug: a.slug } }} className="text-[var(--color-primary)] hover:underline">
         {a.title}
@@ -128,12 +127,12 @@ export function ArticleHint({ slug, articles }: { slug: string; articles: { slug
 
 export function Note({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'warn' | 'danger' | 'safe' }) {
   const cls = {
-    neutral: 'border-[var(--color-glass-border)] bg-[var(--color-bg-base)]/40 text-[var(--color-text-muted)]',
-    warn: 'border-amber-500/25 bg-amber-500/5 text-amber-200/90',
-    danger: 'border-red-500/25 bg-red-500/5 text-red-200/90',
-    safe: 'border-emerald-500/25 bg-emerald-500/5 text-emerald-200/90',
+    neutral: 'border-[var(--color-glass-border)]  text-[var(--color-text-muted)]',
+    warn: 'border-warn bg-pan text-warn',
+    danger: 'border-vul bg-pan text-vult',
+    safe: 'border-safe bg-pan text-safe',
   }[tone];
-  return <div className={`rounded-lg border px-3 py-2.5 text-sm leading-relaxed ${cls}`}>{children}</div>;
+  return <div className={` border px-3 py-2.5 text-sm leading-relaxed ${cls}`}>{children}</div>;
 }
 
 /** Horizontal bar with an optional limit marker. */
@@ -143,13 +142,13 @@ export function BudgetBar({ value, limit, max, label, limitLabel }: { value: num
   const over = limit !== undefined && value > limit;
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex justify-between gap-3 font-mono text-xs">
+      <div className="flex justify-between gap-3 text-xs">
         <span className="text-[var(--color-text-muted)]">{label}</span>
-        <span className={over ? 'text-red-400' : 'text-[var(--color-text-base)]'}>{limitLabel}</span>
+        <span className={over ? 'text-vult' : 'text-[var(--color-text-base)]'}>{limitLabel}</span>
       </div>
-      <div className="relative h-3 rounded bg-[var(--color-bg-base)] border border-[var(--color-border-dim)]" role="presentation">
-        <div className={`absolute inset-y-0 left-0 rounded ${over ? 'bg-red-500/60' : 'bg-[var(--color-primary)]/60'}`} style={{ width: `${pct}%` }} />
-        {lim !== undefined && <div className="absolute inset-y-[-3px] w-0.5 bg-amber-400" style={{ left: `${lim}%` }} />}
+      <div className="relative h-3 bg-[var(--color-bg-base)] border border-[var(--color-border-dim)]" role="presentation">
+        <div className={`absolute inset-y-0 left-0 ${over ? 'bg-vul' : 'bg-[var(--color-primary)]/60'}`} style={{ width: `${pct}%` }} />
+        {lim !== undefined && <div className="absolute inset-y-[-3px] w-0.5 bg-warn" style={{ left: `${lim}%` }} />}
       </div>
     </div>
   );

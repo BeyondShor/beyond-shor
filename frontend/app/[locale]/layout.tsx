@@ -47,7 +47,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       <JsonLd data={websiteJsonLd(locale)} />
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-[var(--color-primary)] focus:px-4 focus:py-3 focus:font-semibold focus:text-[var(--color-bg-base)]"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus: focus:bg-[var(--color-primary)] focus:px-4 focus:py-3 focus:font-semibold focus:text-[var(--color-bg-base)]"
       >
         {t('skip')}
       </a>

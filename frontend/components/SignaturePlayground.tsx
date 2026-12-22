@@ -44,7 +44,7 @@ function isValidHex(s: string): boolean {
   return s.length > 0 && /^[0-9a-fA-F]+$/.test(s) && s.length % 2 === 0;
 }
 
-function truncateHex(hex: string, head = 32, tail = 16): string {
+function truncateHex(hex: string, head = 16, tail = 10): string {
   if (hex.length <= head + tail + 3) return hex;
   return `${hex.slice(0, head)}…${hex.slice(-tail)}`;
 }
@@ -93,30 +93,30 @@ const DSA_STEP2_DESC_KEYS: Record<DsaAlgorithm, string> = {
 };
 
 const DSA_CLR: Record<DsaAlgorithm, string> = {
-  ecdsa:      '#06b6d4',
-  mldsa65:    '#a78bfa',
-  slhdsa128s: '#34d399',
-  slhdsa128f: '#fbbf24',
+  ecdsa:      'var(--vul)',
+  mldsa65:    'var(--safe)',
+  slhdsa128s: 'var(--safe)',
+  slhdsa128f: 'var(--safe)',
 };
 
 function getDsaTextColor(dsa: DsaAlgorithm): string {
-  if (dsa === 'mldsa65')    return 'text-violet-400';
-  if (dsa === 'slhdsa128s') return 'text-emerald-400';
-  if (dsa === 'slhdsa128f') return 'text-amber-400';
+  if (dsa === 'mldsa65')    return 'text-ink';
+  if (dsa === 'slhdsa128s') return 'text-safe';
+  if (dsa === 'slhdsa128f') return 'text-warn';
   return 'text-[var(--color-primary)]';
 }
 
 function getDsaBorderColor(dsa: DsaAlgorithm): string {
-  if (dsa === 'mldsa65')    return 'border-violet-500/20';
-  if (dsa === 'slhdsa128s') return 'border-emerald-500/20';
-  if (dsa === 'slhdsa128f') return 'border-amber-500/20';
+  if (dsa === 'mldsa65')    return 'border-ink';
+  if (dsa === 'slhdsa128s') return 'border-safe';
+  if (dsa === 'slhdsa128f') return 'border-warn';
   return 'border-[var(--color-primary)]/20';
 }
 
 function getDsaSpinnerColor(dsa: DsaAlgorithm): string {
-  if (dsa === 'mldsa65')    return 'text-violet-400';
-  if (dsa === 'slhdsa128s') return 'text-emerald-400';
-  if (dsa === 'slhdsa128f') return 'text-amber-400';
+  if (dsa === 'mldsa65')    return 'text-ink';
+  if (dsa === 'slhdsa128s') return 'text-safe';
+  if (dsa === 'slhdsa128f') return 'text-warn';
   return 'text-[var(--color-primary)]';
 }
 
@@ -128,7 +128,7 @@ const BENCH_DSAS: DsaAlgorithm[] = ['ecdsa', 'mldsa65', 'slhdsa128f', 'slhdsa128
 
 // ── Chart helpers ─────────────────────────────────────────────────────────────
 
-const OUTLIER_CLR = '#f87171';
+const OUTLIER_CLR = 'var(--vul)';
 
 // 20 deterministic horizontal jitter offsets (px from group centre)
 const JITTER20 = [
@@ -156,7 +156,7 @@ function Spinner({ className }: { className?: string }) {
 function BreachedBadge({ label }: { label: string }) {
   return (
     <div className="flex justify-center">
-      <span className="inline-flex items-center justify-center gap-1 rounded-full border border-red-500/40 bg-red-500/10 px-2.5 py-0.5 font-mono text-xs text-red-400 whitespace-pre-line text-center leading-tight">
+      <span className="inline-flex items-center justify-center gap-1 border border-vul bg-pan px-2.5 py-0.5 text-xs text-vult whitespace-pre-line text-center leading-tight">
         {label}
       </span>
     </div>
@@ -166,7 +166,7 @@ function BreachedBadge({ label }: { label: string }) {
 function SafeBadge({ label }: { label: string }) {
   return (
     <div className="flex justify-center">
-      <span className="inline-flex items-center justify-center gap-1 rounded-full border border-emerald-400/60 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-xs text-emerald-300 whitespace-pre-line text-center leading-tight">
+      <span className="inline-flex items-center justify-center gap-1 border border-safe bg-pan px-2.5 py-0.5 text-xs text-safe whitespace-pre-line text-center leading-tight">
         {label}
       </span>
     </div>
@@ -192,26 +192,26 @@ function ImplInfoPanel({
 }: ImplInfoPanelProps) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="glass-panel rounded-lg overflow-hidden">
+    <div className="glass-panel overflow-hidden">
       <button onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center justify-between px-4 py-2.5 font-mono text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-base)] transition-colors text-left">
+        className="w-full flex items-center justify-between px-4 py-2.5 text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-base)] text-left">
         <span>{toggleLabel}</span>
         <span aria-hidden="true">{open ? '−' : '+'}</span>
       </button>
       {open && (
         <div className="border-t border-[var(--color-glass-border)] px-4 py-4 flex flex-col gap-4">
-          <div className="flex items-baseline gap-2 font-mono text-xs">
+          <div className="flex items-baseline gap-2 text-xs">
             <span className="text-[var(--color-text-muted)] shrink-0">{packageLabel}:</span>
             <a href={packageUrl} target="_blank" rel="noopener noreferrer"
               className="text-[var(--color-primary)] hover:underline">{packageName}</a>
           </div>
           <div className="flex flex-col gap-1.5">
-            <span className="font-mono text-xs text-[var(--color-text-muted)]">{snippetLabel}:</span>
-            <div className="text-xs overflow-x-auto rounded-lg border border-[var(--color-glass-border)] [&_pre]:p-4 [&_pre]:rounded-lg [&_pre]:overflow-x-auto"
+            <span className="text-xs text-[var(--color-text-muted)]">{snippetLabel}:</span>
+            <div className="text-xs overflow-x-auto border border-[var(--color-glass-border)] [&_pre]:p-4 [&_pre]: [&_pre]:overflow-x-auto"
               dangerouslySetInnerHTML={{ __html: snippetHtml }} />
           </div>
-          <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">{prose}</p>
-          <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">
+          <p className="text-sm leading-relaxed">{prose}</p>
+          <p className="text-sm leading-relaxed">
             <span className="text-[var(--color-text-muted)]">{articleComingSoon}</span>
           </p>
         </div>
@@ -272,7 +272,7 @@ function SigHexField({
   const currentHex = editHex ?? hex;
 
   return (
-    <div className={`flex flex-col gap-1.5 transition-all ${attackerMode && isPrivate ? 'opacity-20 blur-[1px]' : ''}`}>
+    <div className={`flex flex-col gap-1.5 ${attackerMode && isPrivate ? 'opacity-20 blur-[1px]' : ''}`}>
       <div className="flex items-center gap-2 flex-wrap">
         <span
           aria-label={isPrivate ? t('hexPrivateLabel') : t('hexPublicLabel')}
@@ -284,35 +284,35 @@ function SigHexField({
           className="text-sm leading-none">
           <VisibilityIcon isPrivate={isPrivate} className={isPrivate ? 'text-[var(--color-text-muted)]' : 'text-[var(--color-primary)]'} />
         </span>
-        <span className="font-mono text-xs text-[var(--color-text-muted)]">{label}</span>
-        <span className="font-mono text-xs text-[var(--color-text-base)] tabular-nums">{formatBytes(bytes.length)}</span>
+        <span className="text-xs text-[var(--color-text-muted)]">{label}</span>
+        <span className="text-xs text-[var(--color-text-base)] tabular-nums">{formatBytes(bytes.length)}</span>
         <div className="ml-auto flex items-center gap-1">
           {tamperActive && tamperField && editHex === null && (
             <button onClick={() => { setEditHex(hex); setExpanded(true); }}
-              className="font-mono text-xs text-amber-400/80 hover:text-amber-300 transition-colors px-1.5 py-0.5 rounded border border-amber-500/30 hover:border-amber-400">
-              edit
+              className="link min-h-8 px-1 text-sm">
+              {t('edit')}
             </button>
           )}
           {tamperActive && tamperField && editHex !== null && (
             <button onClick={() => { setEditHex(null); setHexError(false); onReset?.(); }}
-              className="font-mono text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-base)] transition-colors px-1.5 py-0.5 rounded border border-[var(--color-glass-border)]">
-              reset
+              className="link min-h-8 px-1 text-sm">
+              {t('reset')}
             </button>
           )}
           {needsTruncate && (
             <button onClick={() => setExpanded(v => !v)}
-              className="font-mono text-xs text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors px-1.5 py-0.5 rounded border border-[var(--color-glass-border)] hover:border-[var(--color-primary)]">
-              {expanded ? '↑' : '↓'}
+              className="link min-h-8 px-1 text-sm">
+              {expanded ? t('collapse') : t('expand')}
             </button>
           )}
           <button onClick={handleCopy}
-            className="font-mono text-xs text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors px-1.5 py-0.5 rounded border border-[var(--color-glass-border)] hover:border-[var(--color-primary)]">
-            {copied ? '✓' : 'copy'}
+            className="link min-h-8 px-1 text-sm">
+            {copied ? t('copied') : t('copy')}
           </button>
         </div>
       </div>
 
-      {hint && <span className="font-mono text-xs text-[var(--color-text-muted)] leading-relaxed">{hint}</span>}
+      {hint && <span className="text-xs text-[var(--color-text-muted)] leading-relaxed">{hint}</span>}
 
       {isEditing ? (
         <div className="flex flex-col gap-1">
@@ -320,31 +320,31 @@ function SigHexField({
             value={editHex ?? ''}
             onChange={e => handleEdit(e.target.value)}
             rows={3}
-            className={`font-mono text-xs break-all leading-relaxed px-3 py-2 rounded-lg border w-full bg-[var(--color-bg-base)] text-amber-300 focus:outline-none resize-none ${
-              hexError ? 'border-red-500/60' : 'border-amber-500/40'
+            className={`font-mono text-xs break-all leading-relaxed px-3 py-2 border w-full bg-[var(--color-bg-base)] text-warn focus:outline-none resize-none ${
+              hexError ? 'border-vul' : 'border-warn'
             }`}
             spellCheck={false}
           />
           <div className="flex items-center gap-2">
             <button onClick={handleSubmit} disabled={hexError}
-              className="font-mono text-xs px-3 py-1 rounded border border-amber-500/40 text-amber-400 hover:border-amber-400 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              className="text-sm px-3 py-1 border border-warn text-warn hover:border-warn disabled:opacity-40 disabled:cursor-not-allowed">
               {t('tamperButton')}
             </button>
-            {hexError && <span className="font-mono text-xs text-red-400/70">{t('invalidHexInput')}</span>}
+            {hexError && <span className="text-xs text-vult">{t('invalidHexInput')}</span>}
           </div>
         </div>
       ) : (
         <div
-          className={`font-mono text-xs break-all leading-relaxed px-3 py-2 rounded-lg border ${
+          className={`font-mono text-xs break-all leading-relaxed px-3 py-2 border ${
             variant === 'wrong'
-              ? 'text-red-300/90 border-red-500/40 bg-red-500/8'
+              ? 'text-vult border-vul bg-pan'
               : isPrivate
-                ? 'text-[var(--color-text-dim)] border-[var(--color-glass-border)] bg-[var(--color-bg-base)]'
+                ? 'border-dashed border-mut bg-bg-base text-mut'
                 : attackerMode
-                  ? 'text-[var(--color-primary)] border-red-500/40 bg-red-500/5'
+                  ? 'text-[var(--color-primary)] border-vul bg-pan'
                   : tamperActive && tamperField && editHex === null
-                    ? 'text-amber-300/80 border-amber-500/30 bg-amber-500/5 cursor-pointer'
-                    : 'text-[var(--color-primary)] border-[var(--color-primary)]/20 bg-[var(--color-primary)]/5'
+                    ? 'text-warn border-warn bg-pan cursor-pointer'
+                    : 'border-ln bg-bg-base text-ink'
           }`}
           onClick={tamperActive && tamperField ? () => { setEditHex(hex); setExpanded(true); } : undefined}
         >
@@ -392,7 +392,7 @@ function SigTextField({
   const isEditing = !!(tamperActive && tamperField && editText !== null);
 
   return (
-    <div className={`flex flex-col gap-1.5 transition-all ${attackerMode && isPrivate ? 'opacity-20 blur-[1px]' : ''}`}>
+    <div className={`flex flex-col gap-1.5 ${attackerMode && isPrivate ? 'opacity-20 blur-[1px]' : ''}`}>
       <div className="flex items-center gap-2 flex-wrap">
         <span
           title={
@@ -403,24 +403,24 @@ function SigTextField({
           className="text-sm leading-none">
           <VisibilityIcon isPrivate={isPrivate} className={isPrivate ? 'text-[var(--color-text-muted)]' : 'text-[var(--color-primary)]'} />
         </span>
-        <span className="font-mono text-xs text-[var(--color-text-muted)]">{label}</span>
-        <span className="font-mono text-xs text-[var(--color-text-base)] tabular-nums">{formatBytes(bytes.length)}</span>
+        <span className="text-xs text-[var(--color-text-muted)]">{label}</span>
+        <span className="text-xs text-[var(--color-text-base)] tabular-nums">{formatBytes(bytes.length)}</span>
         <div className="ml-auto flex items-center gap-1">
           {tamperActive && tamperField && editText === null && (
             <button onClick={() => setEditText(text)}
-              className="font-mono text-xs text-amber-400/80 hover:text-amber-300 transition-colors px-1.5 py-0.5 rounded border border-amber-500/30 hover:border-amber-400">
-              edit
+              className="link min-h-8 px-1 text-sm">
+              {t('edit')}
             </button>
           )}
           {tamperActive && tamperField && editText !== null && (
             <button onClick={() => { setEditText(null); onReset?.(); }}
-              className="font-mono text-xs text-[var(--color-text-muted)] hover:text-[var(--color-text-base)] transition-colors px-1.5 py-0.5 rounded border border-[var(--color-glass-border)]">
-              reset
+              className="link min-h-8 px-1 text-sm">
+              {t('reset')}
             </button>
           )}
           <button onClick={handleCopy}
-            className="font-mono text-xs text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors px-1.5 py-0.5 rounded border border-[var(--color-glass-border)] hover:border-[var(--color-primary)]">
-            {copied ? '✓' : 'copy'}
+            className="link min-h-8 px-1 text-sm">
+            {copied ? t('copied') : t('copy')}
           </button>
         </div>
       </div>
@@ -431,25 +431,25 @@ function SigTextField({
             value={editText ?? ''}
             onChange={e => setEditText(e.target.value)}
             rows={2}
-            className="font-mono text-xs break-all leading-relaxed px-3 py-2 rounded-lg border w-full bg-[var(--color-bg-base)] text-amber-300 border-amber-500/40 focus:outline-none resize-none"
+            className="font-mono text-xs break-all leading-relaxed px-3 py-2 border w-full bg-[var(--color-bg-base)] text-warn border-warn focus:outline-none resize-none"
           />
           <div className="flex items-center gap-2">
             <button onClick={handleSubmit}
-              className="font-mono text-xs px-3 py-1 rounded border border-amber-500/40 text-amber-400 hover:border-amber-400 transition-colors">
+              className="text-sm px-3 py-1 border border-warn text-warn hover:border-warn">
               {t('tamperButton')}
             </button>
           </div>
         </div>
       ) : (
         <div
-          className={`font-mono text-xs break-all leading-relaxed px-3 py-2 rounded-lg border ${
+          className={`font-mono text-xs break-all leading-relaxed px-3 py-2 border ${
             isPrivate
-              ? 'text-[var(--color-text-dim)] border-[var(--color-glass-border)] bg-[var(--color-bg-base)]'
+              ? 'border-dashed border-mut bg-bg-base text-mut'
               : attackerMode
-                ? 'text-[var(--color-primary)] border-red-500/40 bg-red-500/5'
+                ? 'text-[var(--color-primary)] border-vul bg-pan'
                 : tamperActive && tamperField && editText === null
-                  ? 'text-amber-300/80 border-amber-500/30 bg-amber-500/5 cursor-pointer'
-                  : 'text-[var(--color-primary)] border-[var(--color-primary)]/20 bg-[var(--color-primary)]/5'
+                  ? 'text-warn border-warn bg-pan cursor-pointer'
+                  : 'border-ln bg-bg-base text-ink'
           }`}
           onClick={tamperActive && tamperField ? () => setEditText(text) : undefined}
         >
@@ -470,28 +470,27 @@ function SplitStepCard({ number, title, desc, left, right, leftLabel, rightLabel
   badge?: React.ReactNode;
 }) {
   return (
-    <div className="glass-panel rounded-xl border border-[var(--color-glass-border)] p-5 flex flex-col gap-4 animate-fade-up">
-      <div className="flex flex-col gap-1">
-        <span className="font-mono text-xs text-[var(--color-primary)]">{number}</span>
-        <h2 className="text-[var(--color-text-base)] font-semibold text-lg">{title}</h2>
-        <p className="text-[var(--color-text-muted)] text-sm leading-relaxed">{desc}</p>
+    <div className="flex flex-col gap-5 border-t-2 border-ink pt-7">
+      <div>
+        <h2 className="text-[1.6rem]"><span className="mr-3 text-mut">{number}</span>{title}</h2>
+        <p className="mt-2 max-w-[78ch]">{desc}</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-[1fr_112px_1fr] gap-3">
-        <div className="glass-panel rounded-lg p-3 flex flex-col gap-3">
-          <span className="mono-label text-[var(--color-text-dim)] border-b border-[var(--color-glass-border)] pb-1.5">{leftLabel}</span>
+        <div className="flex min-w-0 flex-col gap-3 bg-pan p-4">
+          <span className="font-bold">{leftLabel}</span>
           {left}
         </div>
         <div className="flex sm:flex-col items-center justify-center gap-3 py-1">
           {exchange?.map((item, i) => (
             <div key={i} className="flex flex-col items-center gap-1 text-center">
-              <span className="font-mono text-base text-[var(--color-primary)]/80" aria-hidden="true">{item.direction}</span>
-              <span className="font-mono text-xs leading-tight text-[var(--color-text-muted)] whitespace-nowrap">{item.label}</span>
+              <span className="text-base text-[var(--color-primary)]/80" aria-hidden="true">{item.direction}</span>
+              <span className="text-xs leading-tight text-[var(--color-text-muted)] whitespace-nowrap">{item.label}</span>
             </div>
           ))}
           {badge}
         </div>
-        <div className="glass-panel rounded-lg p-3 flex flex-col gap-3">
-          <span className="mono-label text-[var(--color-text-dim)] border-b border-[var(--color-glass-border)] pb-1.5">{rightLabel}</span>
+        <div className="flex min-w-0 flex-col gap-3 bg-pan p-4">
+          <span className="font-bold">{rightLabel}</span>
           {right}
         </div>
       </div>
@@ -505,11 +504,10 @@ function StepCard({ number, title, desc, children }: {
   number: string; title: string; desc: string; children: React.ReactNode;
 }) {
   return (
-    <div className="glass-panel rounded-xl border border-[var(--color-glass-border)] p-5 flex flex-col gap-4 animate-fade-up">
-      <div className="flex flex-col gap-1">
-        <span className="font-mono text-xs text-[var(--color-primary)]">{number}</span>
-        <h2 className="text-[var(--color-text-base)] font-semibold text-lg">{title}</h2>
-        <p className="text-[var(--color-text-muted)] text-sm leading-relaxed">{desc}</p>
+    <div className="flex flex-col gap-5 border-t-2 border-ink pt-7">
+      <div>
+        <h2 className="text-[1.6rem]"><span className="mr-3 text-mut">{number}</span>{title}</h2>
+        <p className="mt-2 max-w-[78ch]">{desc}</p>
       </div>
       <div className="flex flex-col gap-3">{children}</div>
     </div>
@@ -526,46 +524,46 @@ function SigRaceCard({ dsa, entry }: { dsa: DsaAlgorithm; entry: SigRaceEntry })
   const isWaiting = entry.phase === 'waiting';
 
   return (
-    <div className={`glass-panel rounded-lg border p-3 flex flex-col gap-2 ${
-      isDone    ? 'border-emerald-500/20'
+    <div className={`glass-panel border p-3 flex flex-col gap-2 ${
+      isDone    ? 'border-safe'
       : isRunning ? getDsaBorderColor(dsa).replace('border-', 'border-').replace('/20', '/30')
       : 'border-[var(--color-glass-border)]'
     }`}>
       <div className="flex items-center justify-between gap-2">
-        <span className={`font-mono text-xs ${isDone ? 'text-emerald-400' : getDsaTextColor(dsa)}`}>
+        <span className={` text-xs ${isDone ? 'text-safe' : getDsaTextColor(dsa)}`}>
           {DSA_DISPLAY_NAMES[dsa]}
         </span>
         {isRunning && <Spinner className={getDsaSpinnerColor(dsa)} />}
-        {isDone    && <span className="font-mono text-xs text-emerald-400">{t('sigRaceDone')}</span>}
-        {isWaiting && <span className="font-mono text-xs text-[var(--color-text-dim)]">{t('sigRaceWaiting')}</span>}
-        {entry.phase === 'error' && <span className="font-mono text-xs text-red-400">{t('sigRaceError')}</span>}
+        {isDone    && <span className="text-xs text-safe">{t('sigRaceDone')}</span>}
+        {isWaiting && <span className="text-xs text-[var(--color-text-dim)]">{t('sigRaceWaiting')}</span>}
+        {entry.phase === 'error' && <span className="text-xs text-vult">{t('sigRaceError')}</span>}
       </div>
       {(isDone || entry.keygenMs !== undefined) && (
         <div className="flex flex-col gap-0.5">
           {entry.keygenMs !== undefined && (
-            <span className="font-mono text-xs text-[var(--color-text-muted)]">
+            <span className="text-xs text-[var(--color-text-muted)]">
               {t('sigRaceKeygen', { t: fmtMs(entry.keygenMs) })}
             </span>
           )}
           {entry.signMs !== undefined && (
-            <span className="font-mono text-xs text-[var(--color-text-muted)]">
+            <span className="text-xs text-[var(--color-text-muted)]">
               {t('sigRaceSign', { t: fmtMs(entry.signMs) })}
             </span>
           )}
           {entry.verifyMs !== undefined && (
-            <span className="font-mono text-xs text-[var(--color-text-muted)]">
+            <span className="text-xs text-[var(--color-text-muted)]">
               {t('sigRaceVerify', { t: fmtMs(entry.verifyMs) })}
             </span>
           )}
           {entry.totalMs !== undefined && (
-            <span className={`font-mono text-xs font-semibold mt-0.5 ${
-              entry.totalMs > 5000 ? 'text-amber-400' : 'text-emerald-400'
+            <span className={` text-xs font-semibold mt-0.5 ${
+              entry.totalMs > 5000 ? 'text-warn' : 'text-safe'
             }`}>
               {t('sigRaceTotal', { t: fmtMs(entry.totalMs) })}
             </span>
           )}
           {entry.pubKeyBytes !== undefined && (
-            <span className="flex flex-col font-mono text-xs text-[var(--color-text-muted)] mt-0.5">
+            <span className="flex flex-col text-xs text-[var(--color-text-muted)] mt-0.5">
               <span>{t('sigRacePubKey', { size: formatBytes(entry.pubKeyBytes) })}</span>
               {entry.sigBytes !== undefined && <span>{t('sigRaceSigSize', { size: formatBytes(entry.sigBytes) })}</span>}
             </span>
@@ -573,7 +571,7 @@ function SigRaceCard({ dsa, entry }: { dsa: DsaAlgorithm; entry: SigRaceEntry })
         </div>
       )}
       {isRunning && entry.keygenMs === undefined && (
-        <span className="font-mono text-xs text-[var(--color-text-dim)]">{t('sigRaceRunning')}</span>
+        <span className="text-xs text-[var(--color-text-dim)]">{t('sigRaceRunning')}</span>
       )}
     </div>
   );
@@ -596,9 +594,9 @@ function StatTooltip({ label, tip }: { label: string; tip: string }) {
     return createPortal(
       <div
         style={{ position: 'fixed', left, top, transform: above ? 'translateY(-100%)' : 'none', zIndex: 9999 }}
-        className="w-72 rounded-lg border border-[var(--color-glass-border)] bg-[var(--color-bg-surface)] shadow-2xl px-4 py-3 pointer-events-none"
+        className="w-72 border border-[var(--color-glass-border)] bg-[var(--color-bg-surface)] px-4 py-3 pointer-events-none"
       >
-        <div className="font-mono text-xs font-semibold text-[var(--color-text-base)] mb-1.5">{label}</div>
+        <div className="text-xs font-semibold text-[var(--color-text-base)] mb-1.5">{label}</div>
         <div className="font-sans text-xs text-[var(--color-text-muted)] leading-relaxed">{tip}</div>
       </div>,
       document.body,
@@ -625,7 +623,7 @@ function AbbrevTooltip({ abbrev, full }: { abbrev: string; full: string }) {
   const tooltipEl = rect ? createPortal(
     <div
       style={{ position: 'fixed', left: rect.left + rect.width / 2, top: rect.top - 6, transform: 'translate(-50%, -100%)', zIndex: 9999 }}
-      className="rounded border border-[var(--color-glass-border)] bg-[var(--color-bg-surface)] shadow-xl px-2 py-1 pointer-events-none font-mono text-xs text-[var(--color-text-base)] whitespace-nowrap"
+      className="border border-[var(--color-glass-border)] bg-[var(--color-bg-surface)] px-2 py-1 pointer-events-none text-xs text-[var(--color-text-base)] whitespace-nowrap"
     >
       {full}
     </div>,
@@ -709,38 +707,38 @@ function SigBenchmarkChart({ title, datasets }: {
 
   return (
     <svg viewBox={`0 0 ${VW} ${VH}`} className="w-full" style={{ height: 'auto', maxHeight: 260 }} aria-label={title}>
-      <rect x={ML} y={MT} width={CW} height={CH} fill="rgba(15,23,42,0.55)" rx="3" />
+      <rect x={ML} y={MT} width={CW} height={CH} fill="var(--pan)" rx="3" />
 
       {uniqueTicks.map(v => {
         const y = toY(v);
         if (y < MT - 2 || y > MT + CH + 2) return null;
         return (
           <g key={v}>
-            <line x1={ML} y1={y} x2={ML + CW} y2={y} stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
-            <text x={ML - 5} y={y + 3.5} textAnchor="end" fill="#94a3b8"
-              fontSize="9" fontFamily="'JetBrains Mono',monospace">
+            <line x1={ML} y1={y} x2={ML + CW} y2={y} stroke="var(--ln)" strokeWidth="1" />
+            <text x={ML - 5} y={y + 3.5} textAnchor="end" fill="var(--mut)"
+              fontSize="9" fontFamily="inherit">
               {fmtTick(v)}
             </text>
           </g>
         );
       })}
 
-      <line x1={ML} y1={MT} x2={ML} y2={MT + CH} stroke="#334155" strokeWidth="1.2" />
+      <line x1={ML} y1={MT} x2={ML} y2={MT + CH} stroke="var(--ink)" strokeWidth="1.2" />
 
-      <text x={11} y={MT + CH / 2} textAnchor="middle" fill="#64748b"
-        fontSize="9" fontFamily="'JetBrains Mono',monospace"
+      <text x={11} y={MT + CH / 2} textAnchor="middle" fill="var(--mut)"
+        fontSize="9" fontFamily="inherit"
         transform={`rotate(-90 11 ${MT + CH / 2})`}>
         ms (log₁₀)
       </text>
 
-      <text x={ML + CW / 2} y={MT - 10} textAnchor="middle" fill="#cbd5e1"
-        fontSize="11" fontFamily="'JetBrains Mono',monospace" fontWeight="bold">
+      <text x={ML + CW / 2} y={MT - 10} textAnchor="middle" fill="var(--ink)"
+        fontSize="11" fontFamily="inherit" fontWeight="bold">
         {title}
       </text>
 
       {datasets.map((_, i) => i > 0 && (
         <line key={i} x1={ML + GW * i} y1={MT} x2={ML + GW * i} y2={MT + CH}
-          stroke="rgba(255,255,255,0.04)" strokeWidth="1" strokeDasharray="3,3" />
+          stroke="var(--ln)" strokeWidth="1" strokeDasharray="3,3" />
       ))}
 
       {datasets.map(({ dsa, values, stats: s }, gi) => {
@@ -778,11 +776,11 @@ function SigBenchmarkChart({ title, datasets }: {
               fill={clr} fillOpacity="0.55" />
             <g opacity="0.72">
               <line x1={cx + CI_OFF} y1={yCiLo} x2={cx + CI_OFF} y2={yCiHi}
-                stroke="#e2e8f0" strokeWidth="1.5" strokeDasharray="2,1.5" />
+                stroke="var(--ink)" strokeWidth="1.5" strokeDasharray="2,1.5" />
               <line x1={cx + CI_OFF - 4} y1={yCiLo} x2={cx + CI_OFF + 4} y2={yCiLo}
-                stroke="#e2e8f0" strokeWidth="1.5" />
+                stroke="var(--ink)" strokeWidth="1.5" />
               <line x1={cx + CI_OFF - 4} y1={yCiHi} x2={cx + CI_OFF + 4} y2={yCiHi}
-                stroke="#e2e8f0" strokeWidth="1.5" />
+                stroke="var(--ink)" strokeWidth="1.5" />
             </g>
             {values.map((v, i) => {
               const y    = toY(v);
@@ -794,32 +792,32 @@ function SigBenchmarkChart({ title, datasets }: {
                   opacity={isOut ? 0.9 : 0.4} />
               );
             })}
-            <text x={cx} y={MT + CH + 14} textAnchor="middle" fill="#94a3b8"
-              fontSize="9.5" fontFamily="'JetBrains Mono',monospace">
+            <text x={cx} y={MT + CH + 14} textAnchor="middle" fill="var(--mut)"
+              fontSize="9.5" fontFamily="inherit">
               {DSA_DISPLAY_NAMES[dsa].split(' ').slice(0, 2).join('\u00A0')}
             </text>
-            <text x={cx} y={MT + CH + 26} textAnchor="middle" fill="#64748b"
-              fontSize="8.5" fontFamily="'JetBrains Mono',monospace">
+            <text x={cx} y={MT + CH + 26} textAnchor="middle" fill="var(--mut)"
+              fontSize="8.5" fontFamily="inherit">
               {DSA_DISPLAY_NAMES[dsa].split(' ').slice(2).join('\u00A0')}
             </text>
           </g>
         );
       })}
 
-      <g fontSize="8" fontFamily="'JetBrains Mono',monospace" fill="#64748b">
-        <circle cx={LX + 4}   cy={LY} r={2.5} fill="#94a3b8" opacity="0.4" />
+      <g fontSize="8" fontFamily="inherit" fill="var(--mut)">
+        <circle cx={LX + 4}   cy={LY} r={2.5} fill="var(--mut)" opacity="0.4" />
         <text   x={LX + 10}  y={LY + 3}>{t('chartLegendMeasurement')}</text>
         <rect   x={LX + 57}  y={LY - 4} width={9} height={8}
-          fill="#94a3b8" fillOpacity="0.13" stroke="#94a3b8" strokeOpacity="0.5" strokeWidth="1" rx="1" />
+          fill="var(--mut)" fillOpacity="0.13" stroke="var(--mut)" strokeOpacity="0.5" strokeWidth="1" rx="1" />
         <text   x={LX + 68}  y={LY + 3}>{t('chartLegendIQR')}</text>
-        <line   x1={LX + 90} y1={LY} x2={LX + 102} y2={LY} stroke="#94a3b8" strokeWidth="2.5" opacity="0.9" />
+        <line   x1={LX + 90} y1={LY} x2={LX + 102} y2={LY} stroke="var(--mut)" strokeWidth="2.5" opacity="0.9" />
         <text   x={LX + 105} y={LY + 3}>{t('chartLegendMedian')}</text>
         <polygon
           points={`${LX + 148},${LY - 3.5} ${LX + 153},${LY} ${LX + 148},${LY + 3.5} ${LX + 143},${LY}`}
-          fill="#94a3b8" fillOpacity="0.55" />
+          fill="var(--mut)" fillOpacity="0.55" />
         <text   x={LX + 156} y={LY + 3}>{t('chartLegendMean')}</text>
         <line   x1={LX + 191} y1={LY - 4} x2={LX + 191} y2={LY + 4}
-          stroke="#e2e8f0" strokeWidth="1.5" opacity="0.72" />
+          stroke="var(--ink)" strokeWidth="1.5" opacity="0.72" />
         <text   x={LX + 196} y={LY + 3}>{t('chartLegendCI95')}</text>
         <circle cx={LX + 240} cy={LY} r={3} fill={OUTLIER_CLR} opacity="0.9" />
         <text   x={LX + 246} y={LY + 3}>{t('chartLegendOutliers')}</text>
@@ -841,11 +839,11 @@ function SigStatsTable({ dsa, kg, sg, vr, pubKeyBytes, secKeyBytes, sigBytes }: 
   const border = getDsaBorderColor(dsa);
 
   return (
-    <div className={`rounded-lg border overflow-hidden ${border}`}>
+    <div className={` border overflow-hidden ${border}`}>
       <button onClick={() => setOpen(v => !v)}
-        className="w-full flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5 text-left hover:bg-white/2 transition-colors">
-        <span className={`font-mono text-xs font-semibold ${clr}`}>{DSA_DISPLAY_NAMES[dsa]}</span>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[var(--color-text-muted)]">
+        className="w-full flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5 text-left hover:bg-[var(--color-text-base)]/2">
+        <span className={` text-xs font-semibold ${clr}`}>{DSA_DISPLAY_NAMES[dsa]}</span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-text-muted)]">
           <span className="tabular-nums">
             <AbbrevTooltip abbrev="pk" full="Public Key" /> {formatBytes(pubKeyBytes)} · <AbbrevTooltip abbrev="sk" full="Secret Key" /> {formatBytes(secKeyBytes)} · <AbbrevTooltip abbrev="sig" full="Signature" /> {formatBytes(sigBytes)}
           </span>
@@ -855,7 +853,7 @@ function SigStatsTable({ dsa, kg, sg, vr, pubKeyBytes, secKeyBytes, sigBytes }: 
       </button>
       {open && (
         <div className="border-t border-[var(--color-glass-border)] overflow-x-auto">
-          <table className="w-full font-mono text-xs">
+          <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-[var(--color-glass-border)]">
                 <th className="text-left px-4 py-1.5 text-[var(--color-text-muted)] font-normal whitespace-nowrap">{t('statMetric')}</th>
@@ -926,27 +924,27 @@ function SigBenchmarkPanel({ benchmark, active, onStop, onClose, onShare, shareC
   });
 
   return (
-    <div className="glass-panel rounded-xl border border-[var(--color-glass-border)] p-5 flex flex-col gap-5 animate-fade-up">
+    <div className="bg-pan p-5 sm:p-6 flex flex-col gap-5">
 
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
-        <span className="font-mono text-xs text-[var(--color-primary)]">{t('sigBenchmarkTitle')}</span>
+        <span className="text-xs text-[var(--color-primary)]">{t('sigBenchmarkTitle')}</span>
         <div className="flex items-center gap-2">
           {active && (
             <button onClick={onStop}
-              className="font-mono text-xs px-2.5 py-1 rounded border border-red-500/30 text-red-400/70 hover:border-red-400 hover:text-red-400 transition-colors">
+              className="text-sm px-2.5 py-1 border border-vul text-vult hover:border-vul hover:text-vult">
               {t('sigBenchmarkStop')}
             </button>
           )}
           {!active && onShare && allDone && (
             <button onClick={onShare}
-              className="font-mono text-xs px-2.5 py-1 rounded border border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors">
+              className="chip">
               {shareCopied ? t('shareCopied') : t('shareButton')}
             </button>
           )}
           {!active && (
             <button onClick={onClose}
-              className="font-mono text-xs px-2.5 py-1 rounded border border-[var(--color-glass-border)] text-[var(--color-text-dim)] hover:border-[var(--color-text-muted)] hover:text-[var(--color-text-muted)] transition-colors">
+              className="chip">
               {t('sigBenchmarkClose')}
             </button>
           )}
@@ -964,17 +962,17 @@ function SigBenchmarkPanel({ benchmark, active, onStop, onClose, onShare, shareC
             const isRunning = state.status === 'running';
             const isWaiting = state.status === 'waiting';
             return (
-              <div key={d} className={`rounded-lg border p-3 flex flex-col gap-1 ${
-                isDone    ? 'border-emerald-500/20'
+              <div key={d} className={` border p-3 flex flex-col gap-1 ${
+                isDone    ? 'border-safe'
                 : isRunning ? getDsaBorderColor(d).replace('/20', '/30')
                 : 'border-[var(--color-glass-border)]'
               }`}>
                 <div className="flex items-center justify-between gap-2">
-                  <span className={`font-mono text-xs font-semibold ${clr}`}>{DSA_DISPLAY_NAMES[d]}</span>
+                  <span className={` text-xs font-semibold ${clr}`}>{DSA_DISPLAY_NAMES[d]}</span>
                   {isRunning && <Spinner className={getDsaSpinnerColor(d)} />}
                 </div>
-                <span className={`font-mono text-xs tabular-nums ${
-                  isDone ? 'text-emerald-400' : isWaiting ? 'text-[var(--color-text-muted)]' : 'text-[var(--color-text-base)]'
+                <span className={` text-xs tabular-nums ${
+                  isDone ? 'text-safe' : isWaiting ? 'text-[var(--color-text-muted)]' : 'text-[var(--color-text-base)]'
                 }`}>
                   {isWaiting ? t('sigBenchmarkWaiting')
                   : state.status === 'error' ? t('sigBenchmarkError')
@@ -997,7 +995,7 @@ function SigBenchmarkPanel({ benchmark, active, onStop, onClose, onShare, shareC
             const ds = chartDatasets(op);
             if (ds.length === 0) return null;
             return (
-              <div key={op} className="rounded-lg border border-[var(--color-glass-border)] overflow-hidden p-1">
+              <div key={op} className="border border-[var(--color-glass-border)] overflow-hidden p-1">
                 <SigBenchmarkChart title={`// ${label}`} datasets={ds} />
               </div>
             );
@@ -1008,7 +1006,7 @@ function SigBenchmarkPanel({ benchmark, active, onStop, onClose, onShare, shareC
       {/* Numeric stats tables (collapsible per DSA) */}
       {allDone && (
         <div className="flex flex-col gap-2">
-          <span className="font-mono text-xs text-[var(--color-text-muted)]">{t('benchmarkStatsTitle')}</span>
+          <span className="text-xs text-[var(--color-text-muted)]">{t('benchmarkStatsTitle')}</span>
           {BENCH_DSAS.map(d => {
             const s = getStats(d);
             if (!s) return null;
@@ -1018,7 +1016,7 @@ function SigBenchmarkPanel({ benchmark, active, onStop, onClose, onShare, shareC
         </div>
       )}
 
-      <span className="font-mono text-xs text-[var(--color-text-muted)] leading-relaxed">
+      <span className="text-xs text-[var(--color-text-muted)] leading-relaxed">
         {t('sigBenchmarkNote')}
       </span>
     </div>
@@ -1058,10 +1056,10 @@ function SigRealWorldCard({ items }: { items: SigRealWorldItem[] }) {
   const t = useTranslations('playground');
   const entries = items;
   return (
-    <div className="glass-panel rounded-xl border border-[var(--color-glass-border)] p-5 flex flex-col gap-4 animate-fade-up">
+    <div className="bg-pan p-5 sm:p-6 flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <span className="font-mono text-xs text-[var(--color-primary)]">{t('sigRealWorldTitle')}</span>
-        <p className="font-mono text-xs text-[var(--color-text-muted)]">{t('sigRealWorldIntro')}</p>
+        <span className="text-xs text-[var(--color-primary)]">{t('sigRealWorldTitle')}</span>
+        <p className="text-xs text-[var(--color-text-muted)]">{t('sigRealWorldIntro')}</p>
       </div>
       <table className="w-full border-collapse">
         <tbody>
@@ -1070,14 +1068,14 @@ function SigRealWorldCard({ items }: { items: SigRealWorldItem[] }) {
               <td className="py-2 pr-5 shrink-0 w-px whitespace-nowrap">
                 {link ? (
                   <a href={link} target="_blank" rel="noopener noreferrer"
-                    className="font-mono text-xs text-[var(--color-primary)] hover:underline">
+                    className="text-xs text-[var(--color-primary)] hover:underline">
                     {name}
                   </a>
                 ) : (
-                  <span className="font-mono text-xs text-[var(--color-primary)]">{name}</span>
+                  <span className="text-xs text-[var(--color-primary)]">{name}</span>
                 )}
               </td>
-              <td className="py-2 font-mono text-xs text-[var(--color-text-muted)] leading-relaxed">
+              <td className="py-2 text-xs text-[var(--color-text-muted)] leading-relaxed">
                 {description}
               </td>
             </tr>
@@ -1372,16 +1370,15 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
       <div>
         {/* ── Header ── */}
         <header className="mb-8">
-          <p className="mono-label text-[var(--color-primary)] mb-2">{t('sigLabel')}</p>
-          <h1 className="text-3xl sm:text-4xl font-bold text-[var(--color-text-base)]">{t('sigTitle')}</h1>
-          <p className="mt-4 text-[var(--color-text-muted)] leading-relaxed">{t('sigIntro')}</p>
-          <p className="mt-2 font-mono text-xs text-[var(--color-text-muted)] leading-relaxed">{t('sigXmssLmsNote')}</p>
+          <h1 className="text-[clamp(2.4rem,5vw,3.75rem)] leading-[1.02] tracking-[-0.03em] text-[var(--color-text-base)]">{t('sigTitle')}</h1>
+          <p className="mt-4 leading-relaxed">{t('sigIntro')}</p>
+          <p className="mt-2 text-xs text-[var(--color-text-muted)] leading-relaxed">{t('sigXmssLmsNote')}</p>
         </header>
 
         <div className="flex flex-col gap-8">
 
           {/* ── Config panel ── */}
-          <div className="glass-panel rounded-xl border border-[var(--color-glass-border)] p-5 flex flex-col gap-5">
+          <div className="bg-pan p-5 sm:p-6 flex flex-col gap-5">
 
             {/* DSA selector */}
             <div className="flex flex-col gap-2">
@@ -1391,10 +1388,10 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
                   <button key={d}
                     onClick={() => { setDsa(d); setStep1(null); setStep2(null); setStep3(null); setPhase('idle'); setTamperMode(false); setTamperResult(null); }}
                     disabled={phase === 'running'}
-                    className={`font-mono text-xs px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-50 ${
+                    className={`chip disabled:opacity-50 ${
                       dsa === d
-                        ? 'border-[var(--color-primary)] text-[var(--color-primary)] bg-[var(--color-primary)]/10'
-                        : 'border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
+                        ? '!border-ink bg-ink text-bg-base'
+                        : ''
                     }`}>
                     {t(DSA_LABEL_KEYS[d] as Parameters<typeof t>[0])}
                   </button>
@@ -1426,7 +1423,7 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
                 onChange={e => setMessage(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter' && phase !== 'running') handleGenerate(); }}
                 placeholder={t('sigInputPlaceholder')}
-                className="w-full rounded-lg border border-[var(--color-glass-border)] bg-[var(--color-bg-base)] px-4 py-3 font-mono text-sm text-[var(--color-text-base)] placeholder:text-[var(--color-text-dim)] focus:outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
+                className="min-h-12 w-full border-2 border-ink bg-bg-base px-3.5 py-2.5 text-ink placeholder:text-mut"
               />
             </div>
 
@@ -1435,19 +1432,19 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
               <button
                 onClick={handleGenerate}
                 disabled={phase === 'running' || !message.trim()}
-                className="rounded-lg bg-[var(--color-primary)] px-5 py-2.5 font-mono text-sm font-semibold text-[var(--color-bg-base)] hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed">
+                className="btn">
                 {phase === 'running' ? t('sigGenerating') : t('sigGenerateButton')}
               </button>
               <button
                 onClick={handleRace}
                 disabled={phase === 'running'}
-                className="rounded-lg border border-[var(--color-glass-border)] px-4 py-2.5 font-mono text-sm text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                className="btn btn-outline">
                 {t('sigRaceButton')}
               </button>
               <button
                 onClick={() => void handleBenchmark()}
                 disabled={phase === 'running' || benchmarkActive}
-                className="rounded-lg border border-[var(--color-glass-border)] px-4 py-2.5 font-mono text-sm text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                className="btn btn-outline">
                 {t('sigBenchmarkButton')}
               </button>
               <div className="flex gap-4 text-xs text-[var(--color-text-muted)] ml-auto">
@@ -1461,12 +1458,12 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
 
           {/* ── DSA Race Panel ── */}
           {raceActive && Object.keys(race).length > 0 && (
-            <div className="glass-panel rounded-xl border border-[var(--color-glass-border)] p-5 flex flex-col gap-4 animate-fade-up">
+            <div className="bg-pan p-5 sm:p-6 flex flex-col gap-4">
               <div className="flex items-center justify-between gap-3">
-                <span className="font-mono text-xs text-[var(--color-primary)]">{t('sigRaceTitle')}</span>
+                <span className="text-xs text-[var(--color-primary)]">{t('sigRaceTitle')}</span>
                 <button
                   onClick={() => { setRace({}); setRaceActive(false); }}
-                  className="font-mono text-xs px-2.5 py-1 rounded border border-[var(--color-glass-border)] text-[var(--color-text-dim)] hover:border-[var(--color-text-muted)] hover:text-[var(--color-text-muted)] transition-colors">
+                  className="chip">
                   {t('sigBenchmarkClose')}
                 </button>
               </div>
@@ -1475,7 +1472,7 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
                   <SigRaceCard key={d} dsa={d} entry={race[d] ?? { phase: 'waiting' }} />
                 ))}
               </div>
-              <p className="font-mono text-xs text-[var(--color-text-muted)] leading-relaxed">{t('sigRaceNote')}</p>
+              <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">{t('sigRaceNote')}</p>
             </div>
           )}
 
@@ -1496,19 +1493,19 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={() => setAttackerMode(v => !v)}
-                className={`font-mono text-xs px-3 py-1.5 rounded-lg border transition-colors ${
+                className={`chip ${
                   attackerMode
-                    ? 'border-red-500/40 text-red-400 bg-red-500/10'
-                    : 'border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:border-red-500/40 hover:text-red-400'
+                    ? '!border-vult text-vult bg-pan'
+                    : ''
                 }`}>
                 {t(attackerMode ? 'attackerModeOff' : 'attackerModeOn')}
               </button>
               <button
                 onClick={() => setQuantumMode(v => !v)}
-                className={`font-mono text-xs px-3 py-1.5 rounded-lg border transition-colors ${
+                className={`chip ${
                   quantumMode
-                    ? 'border-red-500/40 text-red-400 bg-red-500/10'
-                    : 'border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:border-red-500/40 hover:text-red-400'
+                    ? '!border-vult text-vult bg-pan'
+                    : ''
                 }`}>
                 {t(quantumMode ? 'quantumModeOff' : 'quantumModeOn')}
               </button>
@@ -1516,21 +1513,21 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
                 <>
                   <button
                     onClick={() => { setTamperMode(v => !v); setTamperResult(null); }}
-                    className={`font-mono text-xs px-3 py-1.5 rounded-lg border transition-colors ${
+                    className={`chip ${
                       tamperMode
-                        ? 'border-amber-500/40 text-amber-400 bg-amber-500/10'
-                        : 'border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:border-amber-500/40 hover:text-amber-400'
+                        ? '!border-warn text-warn bg-pan'
+                        : ''
                     }`}>
                     {t(tamperMode ? 'sigTamperToggleActive' : 'sigTamperToggle')}
                   </button>
                   <div className="ml-auto flex gap-2">
                     <button onClick={handleShare}
-                      className="font-mono text-xs px-3 py-1.5 rounded-lg border border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors">
+                      className="chip">
                       {shareCopied ? t('shareCopied') : t('shareButton')}
                     </button>
                     <button
                       onClick={() => { setStep1(null); setStep2(null); setStep3(null); setPhase('idle'); setTamperMode(false); setTamperResult(null); }}
-                      className="font-mono text-xs px-3 py-1.5 rounded-lg border border-[var(--color-glass-border)] text-[var(--color-text-muted)] hover:border-[var(--color-glass-border)] hover:text-[var(--color-text-base)] transition-colors">
+                      className="chip">
                       {t('benchmarkClose')}
                     </button>
                   </div>
@@ -1541,7 +1538,7 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
 
           {/* ── Tamper hint ── */}
           {tamperActive && (
-            <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 px-4 py-3 font-mono text-xs text-amber-400/80">
+            <div className="max-w-[84ch] border-l-4 border-warn bg-pan px-5 py-4">
               {t('sigTamperHint')}
             </div>
           )}
@@ -1552,7 +1549,7 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
             {/* Step 1 — Key Generation */}
             {step1 && (
               <SplitStepCard
-                number="// step 01"
+                number="1"
                 title={t('sigStep1Title')}
                 desc={t('sigStep1Desc')}
                 leftLabel={t('sigSignerLabel')}
@@ -1571,7 +1568,7 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
                       hint={step1.dsa === 'mldsa65' ? t('hintMlDsaSk') : step1.dsa === 'ecdsa' ? undefined : t('hintSlhDsaSk')} />
                     <SigHexField label={t('sigPublicKey')} bytes={step1.publicKey} isPrivate={false}
                       hint={step1.dsa === 'ecdsa' ? t('hintEcdsaPk') : undefined} />
-                    <span className="font-mono text-xs text-[var(--color-text-muted)]">
+                    <span className="text-xs text-[var(--color-text-muted)]">
                       {`keygen: ${fmtMs(step1.keygenMs)}`}
                     </span>
                   </div>
@@ -1579,7 +1576,7 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
                 right={
                   <div className="flex flex-col gap-3">
                     <SigHexField label={t('sigPublicKey')} bytes={step1.publicKey} isPrivate={false} />
-                    <span className="font-mono text-xs text-[var(--color-text-muted)]">{t('sigVerifierReceivedPubKey')}</span>
+                    <span className="text-xs text-[var(--color-text-muted)]">{t('sigVerifierReceivedPubKey')}</span>
                   </div>
                 }
               />
@@ -1588,7 +1585,7 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
             {/* Step 2 — Message + Sign */}
             {step2 && (
               <SplitStepCard
-                number="// step 02"
+                number="2"
                 title={t('sigStep2Title')}
                 desc={t(DSA_STEP2_DESC_KEYS[dsa] as Parameters<typeof t>[0])}
                 leftLabel={t('sigSignerLabel')}
@@ -1627,7 +1624,7 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
                       tamperActive={tamperActive}
                       onReset={() => setTamperResult(null)}
                     />
-                    <span className="font-mono text-xs text-[var(--color-text-muted)]">
+                    <span className="text-xs text-[var(--color-text-muted)]">
                       {`sign: ${fmtMs(step2.signMs)}`}
                     </span>
                   </div>
@@ -1637,7 +1634,7 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
                     <SigTextField label={t('sigMessage')}   bytes={step2.message}    isPrivate={false} />
                     {/* Verifier side: note that they must also recompute the hash for ECDSA */}
                     {step2.messageHash && (
-                      <span className="font-mono text-xs text-[var(--color-text-muted)] italic">
+                      <span className="text-xs text-[var(--color-text-muted)] italic">
                         {t('sigMessageHashVerifierNote')}
                       </span>
                     )}
@@ -1650,23 +1647,23 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
             {/* Step 3 — Verification */}
             {step3 && displayResult && (
               <StepCard
-                number="// step 03"
+                number="3"
                 title={t('sigStep3Title')}
                 desc={dsa === 'ecdsa' ? t('sigStep3DescEcdsa') : t('sigStep3Desc')}
               >
                 {quantumMode && dsa === 'ecdsa' && (
-                  <div className="rounded-lg border border-red-500/30 bg-red-500/5 px-4 py-3 font-mono text-xs text-red-400/90">
+                  <div className="max-w-[84ch] border-l-4 border-vul bg-pan px-5 py-4 text-vult">
                     {t('sigStep3QuantumWarningEcdsa')}
                   </div>
                 )}
-                <div className={`rounded-lg border px-4 py-3 font-mono text-sm ${
+                <div className={` border px-4 py-3 text-sm ${
                   displayResult.valid
-                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                    : 'border-red-500/40 bg-red-500/10 text-red-400'
+                    ? 'border-safe bg-pan text-safe'
+                    : 'border-vul bg-pan text-vult'
                 }`}>
                   {displayResult.valid ? t('sigResultValid') : t('sigResultInvalid')}
                 </div>
-                <span className="font-mono text-xs text-[var(--color-text-muted)]">
+                <span className="text-xs text-[var(--color-text-muted)]">
                   {`verify: ${fmtMs(displayResult.verifyMs)}`}
                 </span>
               </StepCard>
@@ -1705,7 +1702,7 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
 
           {/* ── Error ── */}
           {phase === 'error' && errorMsg && (
-            <div className="font-mono text-xs text-red-400 border border-red-500/40 rounded-lg px-4 py-3 bg-red-500/5">
+            <div className="text-xs text-vult border border-vul px-4 py-3 bg-pan">
               {errorMsg}
             </div>
           )}

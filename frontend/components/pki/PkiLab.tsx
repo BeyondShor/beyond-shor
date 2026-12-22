@@ -121,32 +121,32 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
         <div role="tablist" aria-label={t('scope.label')} className="grid gap-3 sm:grid-cols-2">
           {(['private', 'web'] as Scope[]).map((s) => (
             <button key={s} role="tab" type="button" aria-selected={scope === s} onClick={() => switchScope(s)}
-              className={`rounded-xl border p-4 text-left transition-all ${scope === s
-                ? 'bg-[var(--color-primary)]/10 border-[var(--color-primary)]/50'
+              className={` border p-4 text-left ${scope === s
+                ? 'bg-pan border-[var(--color-primary)]/50'
                 : 'bg-[var(--color-bg-base)] border-[var(--color-glass-border)] hover:border-[var(--color-primary)]/30'}`}>
-              <span className={`block font-mono text-sm ${scope === s ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-base)]'}`}>{t(`scope.${s}`)}</span>
+              <span className={`block text-sm ${scope === s ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-base)]'}`}>{t(`scope.${s}`)}</span>
               <span className="mt-1 block text-xs text-[var(--color-text-muted)] leading-relaxed">{t(`scope.${s}Desc`)}</span>
             </button>
           ))}
         </div>
 
         <fieldset>
-          <legend className="font-mono text-xs text-[var(--color-text-muted)] mb-2">{t('profiles.label')}</legend>
+          <legend className="text-xs text-[var(--color-text-muted)] mb-2">{t('profiles.label')}</legend>
           <div className="grid gap-3 sm:grid-cols-2">
             {profiles.map((id) => {
               const pr = PROFILES[id];
               const on = profile === id;
               return (
-                <label key={id} className={`cursor-pointer rounded-xl border p-4 flex flex-col gap-2 transition-colors ${on
-                  ? 'border-[var(--color-primary)]/60 bg-[var(--color-primary)]/5' : 'border-[var(--color-glass-border)] hover:border-[var(--color-primary)]/30'}`}>
+                <label key={id} className={`cursor-pointer border p-4 flex flex-col gap-2 ${on
+                  ? 'border-[var(--color-primary)]/60 bg-pan' : 'border-[var(--color-glass-border)] hover:border-[var(--color-primary)]/30'}`}>
                   <span className="flex items-center gap-2">
                     <input type="radio" name="pki-profile" checked={on} onChange={() => choose(id)} className="accent-[var(--color-primary)]" />
-                    <span className="font-mono text-sm text-[var(--color-text-base)]">{t(`profiles.${id}.name`)}</span>
+                    <span className="text-sm text-[var(--color-text-base)]">{t(`profiles.${id}.name`)}</span>
                   </span>
                   <span className="flex flex-wrap gap-1.5">
                     {PROFILE_BADGES[id].map((b) => <Badge key={b.key} tone={b.tone}>{t(`badges.${b.key}`)}</Badge>)}
                   </span>
-                  <span className="font-mono text-xs text-[var(--color-text-muted)]">
+                  <span className="text-xs text-[var(--color-text-muted)]">
                     {pr.mtc ? t('profiles.mtcRoles') : t('profiles.roles', { root: ALGS[pr.root].name, intermediate: ALGS[pr.intermediate].name, leaf: ALGS[pr.leaf].name })}
                   </span>
                   <span className="text-xs text-[var(--color-text-muted)] leading-relaxed">{t(`profiles.${id}.desc`)}</span>
@@ -164,10 +164,10 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
       {error && <Note tone="danger">{t('error', { message: error })}</Note>}
 
       {/* ── 01 Key ceremony ── */}
-      <Section id="ceremony" number="// step 01" title={t('step1.title')} intro={t(p.mtc ? 'step1.introMtc' : 'step1.intro')}>
+      <Section id="ceremony" number="1" title={t('step1.title')} intro={t(p.mtc ? 'step1.introMtc' : 'step1.intro')}>
         <div className="flex flex-wrap items-center gap-3">
           <Button onClick={ceremony} busy={busy === 'ceremony'}>{t(ready ? 'step1.again' : 'step1.run')}</Button>
-          {profile === 'mixed' && <span className="text-xs text-amber-300/90">{t('step1.slowNote')}</span>}
+          {profile === 'mixed' && <span className="text-xs text-warn">{t('step1.slowNote')}</span>}
         </div>
         {ready && pki && (
           <div className="flex flex-col gap-3">
@@ -194,15 +194,15 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
       </Section>
 
       {/* ── 02 Issuance ── */}
-      <Section id="issuance" number="// step 02" title={t('step2.title')} intro={t('step2.intro')}>
+      <Section id="issuance" number="2" title={t('step2.title')} intro={t('step2.intro')}>
         <div><Button onClick={issue} disabled={!ready} busy={busy === 'issue'}>{t(leaf ? 'step2.again' : 'step2.run')}</Button></div>
         {!ready && <p className="text-xs text-[var(--color-text-muted)]">{t('step2.needPki')}</p>}
         {leaf && ready && (
           <div className="flex flex-col gap-3">
             <ol className="flex flex-col gap-1.5 text-xs">
-              <li className="flex gap-2"><span className="font-mono text-[var(--color-primary)]">1</span><span className="text-[var(--color-text-muted)]">{t('step2.keygen', { alg: ALGS[p.leaf].name, ms: f.ms(leaf.timings.keygen) })}</span></li>
-              <li className="flex gap-2"><span className="font-mono text-[var(--color-primary)]">2</span><span className="text-[var(--color-text-muted)]">{t('step2.csr', { bytes: f.n(leaf.csrBytes) })} <Verdict ok={leaf.csrValid}>{t('step2.pop')}</Verdict></span></li>
-              <li className="flex gap-2"><span className="font-mono text-[var(--color-primary)]">3</span>
+              <li className="flex gap-2"><span className="text-[var(--color-primary)]">1</span><span className="text-[var(--color-text-muted)]">{t('step2.keygen', { alg: ALGS[p.leaf].name, ms: f.ms(leaf.timings.keygen) })}</span></li>
+              <li className="flex gap-2"><span className="text-[var(--color-primary)]">2</span><span className="text-[var(--color-text-muted)]">{t('step2.csr', { bytes: f.n(leaf.csrBytes) })} <Verdict ok={leaf.csrValid}>{t('step2.pop')}</Verdict></span></li>
+              <li className="flex gap-2"><span className="text-[var(--color-primary)]">3</span>
                 <span className="min-w-0 flex-1 text-[var(--color-text-muted)]">
                   {t(p.scope === 'private' ? 'step2.raPrivate' : 'step2.raWeb', { ms: f.ms(leaf.timings.validation) })}{' '}
                   {leaf.acme && <Verdict ok={leaf.acme.valid}>{t('acme.valid')}</Verdict>}
@@ -220,7 +220,7 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
                             [t('acme.caa'), leaf.acme.caa.checked ? (leaf.acme.caa.record ? `${leaf.acme.caa.owner}  CAA  ${leaf.acme.caa.record} ${leaf.acme.caa.ok ? '✓' : '✗'}` : t('acme.caaNone')) : t('acme.caaPrivate')],
                           ] as const).map(([k, v]) => (
                             <div key={k} className="contents">
-                              <dt className="font-mono text-[var(--color-text-muted)]">{k}</dt>
+                              <dt className="text-[var(--color-text-muted)]">{k}</dt>
                               <dd className="font-mono text-[var(--color-text-base)] break-all">{v}</dd>
                             </div>
                           ))}
@@ -231,7 +231,7 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
                   )}
                 </span>
               </li>
-              <li className="flex gap-2"><span className="font-mono text-[var(--color-primary)]">4</span><span className="text-[var(--color-text-muted)]">{t(p.mtc ? 'step2.issueMtc' : p.scope === 'web' ? 'step2.issueWeb' : 'step2.issuePrivate', { ms: f.ms(leaf.timings.issue), size: leaf.mtc ? f.n(leaf.mtc.logSize) : '' })}</span></li>
+              <li className="flex gap-2"><span className="text-[var(--color-primary)]">4</span><span className="text-[var(--color-text-muted)]">{t(p.mtc ? 'step2.issueMtc' : p.scope === 'web' ? 'step2.issueWeb' : 'step2.issuePrivate', { ms: f.ms(leaf.timings.issue), size: leaf.mtc ? f.n(leaf.mtc.logSize) : '' })}</span></li>
             </ol>
             {leaf.mtc ? (
               <>
@@ -256,17 +256,17 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
       </Section>
 
       {/* ── 03 Handshake ── */}
-      <Section id="handshake" number="// step 03" title={t('step3.title')} intro={t(p.mtc ? 'step3.introMtc' : p.scope === 'private' ? 'step3.introPrivate' : 'step3.introWeb')}>
+      <Section id="handshake" number="3" title={t('step3.title')} intro={t(p.mtc ? 'step3.introMtc' : p.scope === 'private' ? 'step3.introPrivate' : 'step3.introWeb')}>
         <div><Button onClick={connect} disabled={!leaf || !ready} busy={busy === 'connect'}>{t('step3.run')}</Button></div>
         {!leaf && <p className="text-xs text-[var(--color-text-muted)]">{t('step3.needLeaf')}</p>}
         {handshakes && ready && (
           <div className="flex flex-col gap-4">
             <div className="grid gap-3 md:grid-cols-3">
               {handshakes.map((h) => (
-                <div key={h.client} className="rounded-lg border border-[var(--color-border-dim)] p-3 flex flex-col gap-2">
+                <div key={h.client} className="border border-[var(--color-border-dim)] p-3 flex flex-col gap-2">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="block font-mono text-xs text-[var(--color-text-base)]">{t(`clients.${h.client}.name`)}</span>
+                      <span className="block text-xs text-[var(--color-text-base)]">{t(`clients.${h.client}.name`)}</span>
                       <span className="block text-xs text-[var(--color-text-muted)] leading-snug">{t(`clients.${h.client}.desc`)}</span>
                     </div>
                     <Verdict ok={h.accepted}>{t(h.accepted ? 'accepted' : 'rejected')}</Verdict>
@@ -282,7 +282,7 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
               ))}
             </div>
             <Note>{t(`step3.summary.${profile}`)}</Note>
-            <h3 className="font-mono text-sm text-[var(--color-primary)]">{t('budget.title')}</h3>
+            <h3 className="text-sm text-[var(--color-primary)]">{t('budget.title')}</h3>
             <ByteBudget handshakes={handshakes} />
           </div>
         )}
@@ -290,36 +290,36 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
       </Section>
 
       {/* ── 04 Failure cases ── */}
-      <Section id="failures" number="// step 04" title={t('failures.title')} intro={t('failures.intro')}>
+      <Section id="failures" number="4" title={t('failures.title')} intro={t('failures.intro')}>
         <FailureLab profileId={profile} call={call} ready={ready} />
       </Section>
 
       {/* ── 05 Attacker ── */}
-      <Section id="attacker" number="// step 05" title={t('attack.title')} intro={t('attack.intro')}>
+      <Section id="attacker" number="5" title={t('attack.title')} intro={t('attack.intro')}>
         <AttackLab profileId={profile} call={call} ready={ready} attacker={attacker} onAttacker={setAttacker} />
         <ArticleHint slug="pqc-zertifikatsarten" articles={articles} />
       </Section>
 
       {/* ── 06 Revocation ── */}
-      <Section id="revocation" number="// step 06" title={t('revocation.title')} intro={t('revocation.intro')}>
+      <Section id="revocation" number="6" title={t('revocation.title')} intro={t('revocation.intro')}>
         <RevocationLab call={call} crlAvailable={ready && !p.mtc} pkiKey={`${profile}-${pkiKey}`} />
         <ArticleHint slug="pki" articles={articles} />
       </Section>
 
       {/* ── 07 MTC ── */}
-      <Section id="mtc" number="// step 07" title={t('mtc.title')} intro={t('mtc.intro')}>
+      <Section id="mtc" number="7" title={t('mtc.title')} intro={t('mtc.intro')}>
         <MtcLab call={call} />
         <ArticleHint slug="pqc-zertifikate" articles={articles} />
       </Section>
 
       {/* ── 08 Root clocks ── */}
-      <Section id="clocks" number="// step 08" title={t('clocks.title')} intro={t('clocks.intro')}>
+      <Section id="clocks" number="8" title={t('clocks.title')} intro={t('clocks.intro')}>
         <RootClocks />
         <ArticleHint slug="root-ca" articles={articles} />
       </Section>
 
       {/* ── 09 Statistics ── */}
-      <Section id="statistics" number="// step 09" title={t('bench.title')} intro={t('bench.intro')}>
+      <Section id="statistics" number="9" title={t('bench.title')} intro={t('bench.intro')}>
         <PkiBenchmark call={call} cancel={cancel} />
       </Section>
     </div>

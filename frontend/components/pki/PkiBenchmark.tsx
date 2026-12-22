@@ -15,8 +15,8 @@ const METRICS = ['leafKeygen', 'csrSign', 'popCheck', 'validation', 'issue', 'va
 type Metric = (typeof METRICS)[number];
 
 const COLORS: Record<ProfileId, string> = {
-  classical: '#94a3b8', mldsa44: '#06b6d4', mldsa65: '#22d3ee', composite: '#a78bfa', mixed: '#fbbf24',
-  'web-classical': '#cbd5e1', 'web-mldsa44': '#38bdf8', 'web-mtc': '#34d399',
+  classical: 'var(--vul)', mldsa44: 'var(--safe)', mldsa65: 'var(--safe)', composite: 'var(--safe)', mixed: 'var(--safe)',
+  'web-classical': 'var(--vul)', 'web-mldsa44': 'var(--safe)', 'web-mtc': 'var(--safe)',
 };
 
 const STAT_ROWS: [string, string, (s: FullStats) => string][] = [
@@ -103,7 +103,7 @@ export default function PkiBenchmark({ call, cancel }: { call: Call; cancel: (id
   return (
     <div className="flex flex-col gap-4">
       <fieldset className="flex flex-col gap-2">
-        <legend className="font-mono text-xs text-[var(--color-text-muted)] mb-1">{t('bench.profiles')}</legend>
+        <legend className="text-xs text-[var(--color-text-muted)] mb-1">{t('bench.profiles')}</legend>
         <div className="flex flex-wrap gap-x-4 gap-y-1.5">
           {[...PRIVATE_PROFILES, ...WEB_PROFILES].map((p) => (
             <label key={p} className="flex items-center gap-1.5 text-xs text-[var(--color-text-base)]">
@@ -116,9 +116,9 @@ export default function PkiBenchmark({ call, cancel }: { call: Call; cancel: (id
       </fieldset>
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-xs">
-          <span className="font-mono text-[var(--color-text-muted)]">{t('bench.runs')}</span>
+          <span className="text-[var(--color-text-muted)]">{t('bench.runs')}</span>
           <select value={runs} disabled={active} onChange={(e) => setRuns(Number(e.target.value))}
-            className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-surface)] px-3 py-2 font-mono text-sm text-[var(--color-text-base)]">
+            className="border border-[var(--color-border)] bg-[var(--color-bg-surface)] px-3 py-2 text-sm text-[var(--color-text-base)]">
             {[10, 20, 50].map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
         </label>
@@ -135,7 +135,7 @@ export default function PkiBenchmark({ call, cancel }: { call: Call; cancel: (id
       {selected.includes('mixed') && <p className="text-xs text-[var(--color-text-muted)]">{t('bench.mixedNote')}</p>}
 
       {hasRuns && (
-        <ul className="grid gap-1 text-xs font-mono sm:grid-cols-2">
+        <ul className="grid gap-1 text-xs sm:grid-cols-2">
           {(Object.keys(data) as ProfileId[]).map((p) => (
             <li key={p} className="flex justify-between gap-2">
               <span style={{ color: COLORS[p] }}>{t(`profiles.${p}.short`)}</span>
@@ -153,16 +153,16 @@ export default function PkiBenchmark({ call, cancel }: { call: Call; cancel: (id
           <div className="flex flex-wrap gap-1" role="tablist">
             {METRICS.map((m) => (
               <button key={m} type="button" role="tab" aria-selected={metric === m} onClick={() => setMetric(m)}
-                className={`rounded-md px-2.5 py-1 font-mono text-xs border ${metric === m
-                  ? 'border-[var(--color-primary)]/50 bg-[var(--color-primary)]/10 text-[var(--color-primary)]'
+                className={`chip ${metric === m
+                  ? 'border-[var(--color-primary)]/50 bg-pan text-[var(--color-primary)]'
                   : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-base)]'}`}>
                 {t(`bench.metric.${m}`)}
               </button>
             ))}
           </div>
           <BenchmarkChart title={t(`bench.metric.${metric}`)} datasets={datasets} />
-          <div className="overflow-x-auto rounded-lg border border-[var(--color-border-dim)]">
-            <table className="w-full min-w-[520px] font-mono text-xs">
+          <div className="overflow-x-auto border border-[var(--color-border-dim)]">
+            <table className="w-full min-w-[520px] text-xs">
               <thead>
                 <tr className="border-b border-[var(--color-border-dim)]">
                   <th className="px-3 py-1.5 text-left font-normal text-[var(--color-text-muted)]">{tp('statMetric')}</th>

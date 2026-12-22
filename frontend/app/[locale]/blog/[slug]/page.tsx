@@ -1,19 +1,21 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import Image from 'next/image';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { Link, getPathname } from '@/i18n/navigation';
 import { LEGACY_SLUGS } from '@/lib/legacy-slugs';
 import { getArticleBySlug, getArticleSlugByDocumentId, getStrapiUrl, getAllArticleLinks, getRelatedArticles } from '@/lib/strapi';
 import BlockRenderer from '@/components/BlockRenderer';
 import JsonLd from '@/components/JsonLd';
-import PqcSignatureBadge from '@/components/PqcSignatureBadge';
+import SignatureBox from '@/components/SignatureBox';
+import SignatureSeal from '@/components/design/SignatureSeal';
 import ArticleCard from '@/components/ArticleCard';
 import TableOfContents from '@/components/TableOfContents';
 import ShareArticle from '@/components/ShareArticle';
 import NewsletterSignup from '@/components/NewsletterSignup';
 import { extractHeadings } from '@/lib/headings';
-import { goLiveDate } from '@/lib/types';
+import { signaturePattern } from '@/lib/signature-pattern';
+import { isSource } from '@/lib/footnotes';
+import { goLiveDate, type ContentBlock } from '@/lib/types';
 
 // No generateStaticParams here: the root layout reads the locale from the request, so this
 // route renders dynamically anyway. With an empty list (Strapi unreachable during a build)
@@ -60,6 +62,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
+const WORDS_PER_MINUTE = 200;
+
+function readingMinutes(blocks: ContentBlock[]): number {
+  const words = blocks.reduce((n, b) => n + ('body' in b && b.body ? b.body.split(/\s+/).filter(Boolean).length : 0), 0);
+  return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
+}
+
+/** Whether the text links to any source, and so ends with a list of them */
+function hasSources(blocks: ContentBlock[]): boolean {
+  return blocks.some((b) => b.__component === 'shared.rich-text'
+    && [...b.body.matchAll(/\]\(\s*<?(https?:[^\s)>]+)/g)].some((m) => isSource(m[1])));
+}
+
 export default async function ArticlePage({ params }: PageProps) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
@@ -82,10 +97,11 @@ export default async function ArticlePage({ params }: PageProps) {
     ? await getRelatedArticles(article.category.slug, slug, locale)
     : [];
 
-  const headings = article.blocks?.length ? extractHeadings(article.blocks) : [];
+  const blocks = article.blocks ?? [];
+  const headings = extractHeadings(blocks);
+  if (hasSources(blocks)) headings.push({ id: 'quellen', text: t('sources'), level: 2 });
 
   const coverUrl = getStrapiUrl(article.cover?.url);
-  const authorAvatarUrl = getStrapiUrl(article.author?.avatar?.url);
 
   const publishedDate = goLiveDate(article);
   const formattedDate = publishedDate
@@ -93,6 +109,7 @@ export default async function ArticlePage({ params }: PageProps) {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
+        timeZone: 'Europe/Berlin',
       })
     : null;
 
@@ -123,130 +140,69 @@ export default async function ArticlePage({ params }: PageProps) {
     <>
       <JsonLd data={articleJsonLd} />
 
-      {/* Surface background reduces harshness of white-on-black contrast for long-form reading */}
-      <div className="bg-[var(--color-bg-surface)]">
-      <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24" aria-label={article.title}>
-        {/* Breadcrumb */}
-        <nav className="mb-8" aria-label="Breadcrumb">
-          <ol className="flex items-center gap-2 font-mono text-xs text-[var(--color-text-muted)]">
-            <li>
-              <Link href="/" className="hover:text-[var(--color-primary)] transition-colors">
-                {t('breadcrumbHome')}
-              </Link>
-            </li>
-            <li aria-hidden="true">/</li>
-            <li>
-              <Link href="/blog" className="hover:text-[var(--color-primary)] transition-colors">
-                {t('breadcrumbBlog')}
-              </Link>
-            </li>
-            <li aria-hidden="true">/</li>
-            <li className="text-[var(--color-text-muted)] truncate max-w-[200px]" aria-current="page">
-              {article.slug}
-            </li>
-          </ol>
-        </nav>
+      <article className="wrap pt-6" aria-labelledby="article-title">
+        <p><Link href="/blog" className="link inline-flex min-h-11 items-center">{t('backToBlog')}</Link></p>
 
-        {/* Category */}
-        {article.category && (
-          <p className="mono-label text-[var(--color-primary)] mb-2">
-            {article.category.name}
-          </p>
-        )}
-
-        {/* Title */}
-        <h1 className="hyphens-auto break-words text-3xl font-bold text-[var(--color-text-base)] leading-snug sm:text-4xl mb-6">
-          {article.title}
-        </h1>
-
-        {/* Description lead */}
-        {article.description && (
-          <p className="text-lg text-[var(--color-text-muted)] leading-relaxed mb-8 border-l-2 border-[var(--color-primary)] pl-4">
-            {article.description}
-          </p>
-        )}
-
-        {/* Author + Date meta */}
-        <div className="flex items-center gap-4 mb-10 pb-6 border-b border-[var(--color-border)]">
-          {article.author && (
-            <Link href="/about" className="flex items-center gap-4 group/author">
-              {authorAvatarUrl && (
-                <Image
-                  src={authorAvatarUrl}
-                  alt={article.author.name}
-                  width={40}
-                  height={40}
-                  className="rounded-full object-cover ring-2 ring-[var(--color-border)] group-hover/author:ring-[var(--color-primary)] transition-all"
-                />
+        <header className="mt-5 grid items-end gap-x-14 gap-y-8 border-b-2 border-ink pb-10 md:grid-cols-[minmax(0,1fr)_minmax(0,340px)]">
+          <div className="flex flex-col gap-5">
+            <h1 id="article-title" className="hyphens-auto text-[clamp(2.25rem,4.6vw,3.6rem)] leading-[1.04] tracking-[-0.03em]">{article.title}</h1>
+            {article.description && <p className="text-[1.25rem]">{article.description}</p>}
+            <p className="note">
+              <time dateTime={publishedDate}>{t('byline', { date: formattedDate ?? '', author: article.author?.name ?? 'Beyond Shor', minutes: readingMinutes(blocks) })}</time>
+              {article.category && (
+                <>
+                  <br />
+                  {t('topic')}{' '}
+                  <Link href={{ pathname: '/blog', query: { category: article.category.slug } }} className="link">{article.category.name}</Link>
+                </>
               )}
-              <p className="text-sm font-semibold text-[var(--color-text-base)] group-hover/author:text-[var(--color-primary)] transition-colors">
-                {article.author.name}
+            </p>
+          </div>
+          {article.pqcSignature && (
+            <div className="flex max-w-[340px] flex-col gap-2.5">
+              <SignatureSeal signature={article.pqcSignature} id="article" detail="full" label={t('sealLabel')} className="aspect-square w-full" />
+              <p className="note">
+                {t('sealNote', { n: signaturePattern(article.pqcSignature, 'full').symmetry })}{' '}
+                <a href="#signatur" className="link">{t('sealLink')}</a>
               </p>
-            </Link>
+            </div>
           )}
-          {formattedDate && (
-            <time
-              dateTime={publishedDate}
-              className="text-xs text-[var(--color-text-muted)] font-mono"
-            >
-              {formattedDate}
-            </time>
-          )}
+        </header>
+
+        <div className="art-grid pb-20">
+          <TableOfContents headings={headings} label={t('toc')} showLabel={t('tocShow')} />
+
+          <div className="min-w-0 pt-8 lg:pt-11">
+            {blocks.length > 0 && <BlockRenderer blocks={blocks} autoLinks={autoLinks} currentSlug={slug} footnotes />}
+
+            {article.pqcSignature && (
+              <div className="art-row !mt-14"><SignatureBox signature={article.pqcSignature} documentId={article.documentId} /></div>
+            )}
+
+            <div className="art-row !mt-10">
+              <ShareArticle
+                title={article.title}
+                url={`${process.env.NEXT_PUBLIC_SITE_URL ?? ''}/${locale}/blog/${article.slug}`}
+              />
+            </div>
+
+            {relatedArticles.length > 0 && (
+              <div className="art-row !mt-14">
+                <section aria-labelledby="read-on">
+                  <h2 id="read-on" className="border-b-2 border-ink pb-3.5 text-[1.75rem]">{t('readOn')}</h2>
+                  <ul className="m-0 list-none p-0">
+                    {relatedArticles.map((related) => (
+                      <li key={related.documentId} className="border-b border-ln"><ArticleCard article={related} locale={locale} /></li>
+                    ))}
+                  </ul>
+                </section>
+              </div>
+            )}
+          </div>
         </div>
-
-        {/* PQC Signature Badge */}
-        {article.pqcSignature && (
-          <PqcSignatureBadge
-            signature={article.pqcSignature}
-            documentId={article.documentId}
-          />
-        )}
-
-        <TableOfContents headings={headings} locale={locale} variant="inline" />
-
-        {/* Content blocks */}
-        {article.blocks?.length > 0 && (
-          <BlockRenderer blocks={article.blocks} autoLinks={autoLinks} currentSlug={slug} />
-        )}
-
-        <TableOfContents headings={headings} locale={locale} variant="margin" />
-
-        {/* Back link + Share */}
-        <div className="mt-16 pt-8 border-t border-[var(--color-border)] flex items-center justify-between">
-          <Link
-            href="/blog"
-            className="mono-label text-[var(--color-primary)] hover:underline"
-          >
-            {t('backToBlog')}
-          </Link>
-          <ShareArticle
-            title={article.title}
-            url={`${process.env.NEXT_PUBLIC_SITE_URL ?? ''}/${locale}/blog/${article.slug}`}
-            labelShare={t('shareLabel')}
-            labelCopied={t('shareLinkCopied')}
-            labelLinkedIn={t('shareLinkedIn')}
-            labelX={t('shareX')}
-            labelCopy={t('shareCopyLink')}
-          />
-        </div>
-
-        <NewsletterSignup locale={locale} source="article" className="mt-12" />
       </article>
 
-      {/* Related articles */}
-      {relatedArticles.length > 0 && (
-        <section className="mx-auto max-w-5xl px-4 pb-16 sm:px-6 sm:pb-24">
-          <div className="border-t border-[var(--color-border)] pt-12">
-            <p className="mono-label text-[var(--color-primary)] mb-6">{t('related')}</p>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {relatedArticles.map((related) => (
-                <ArticleCard key={related.documentId} article={related} locale={locale} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-      </div>
+      <NewsletterSignup locale={locale} source="article" />
     </>
   );
 }

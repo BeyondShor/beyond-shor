@@ -34,7 +34,7 @@ export default function ShorSightReport() {
             aria-selected={tab === id}
             aria-controls={`panel-${id}`}
             onClick={() => setTab(id)}
-            className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
+            className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium ${
               tab === id
                 ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
                 : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-base)]'
@@ -42,9 +42,9 @@ export default function ShorSightReport() {
           >
             {label}
             {badge > 0 && (
-              <span className={`rounded-full px-1.5 py-0.5 font-mono text-xs leading-4 ${
+              <span className={`px-1.5 py-0.5 text-xs leading-4 ${
                 id === 'risk'
-                  ? 'bg-amber-500/15 text-amber-400'
+                  ? 'bg-pan text-warn'
                   : 'bg-[var(--color-bg-elevated)] text-[var(--color-text-muted)]'
               }`}>
                 {badge}

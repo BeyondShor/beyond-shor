@@ -23,7 +23,7 @@ export interface KeyPair {
   secretKey: Bytes;   // implementation format, never leaves the worker except in the Q-Day lab
 }
 
-// Composite constants (draft-ietf-lamps-pq-composite-sigs-19 §2.2, §6)
+// Composite constants (RFC 10073 §2.2, §6)
 const COMPOSITE_PREFIX = utf8Bytes('CompositeAlgorithmSignatures2025');
 const COMPOSITE_LABEL = utf8Bytes('COMPSIG-MLDSA65-ECDSA-P256-SHA512');
 const MLDSA65_PK = 1952;
@@ -57,7 +57,7 @@ function unpackComposite(sk: Bytes): CompositeSecret {
 }
 
 function compositeMessage(msg: Bytes, ctx: Bytes = new Uint8Array()): Bytes {
-  // M' := Prefix || Label || len(ctx) || ctx || PH(M), PH = SHA-512 (draft §2.2, §6)
+  // M' := Prefix || Label || len(ctx) || ctx || PH(M), PH = SHA-512 (RFC 10073 §2.2, §6)
   return concat(COMPOSITE_PREFIX, COMPOSITE_LABEL, Uint8Array.of(ctx.length), ctx, sha512(msg));
 }
 
@@ -71,7 +71,7 @@ export function keygen(alg: AlgId): KeyPair {
     case 'mldsa65': { const k = ml_dsa65.keygen(); return { alg, ...k }; }
     case 'slhdsa192s': { const k = slh_dsa_sha2_192s.keygen(); return { alg, ...k }; }
     case 'composite-mldsa65-p256': {
-      // Both components freshly generated (draft §3.1)
+      // Both components freshly generated (RFC 10073 §3.1)
       const seed = randomBytes(32);
       const ml = ml_dsa65.keygen(seed);
       const ecSk = p256.utils.randomSecretKey();
@@ -111,7 +111,7 @@ export function verify(alg: AlgId, publicKey: Bytes, msg: Bytes, sig: Bytes): bo
       case 'mldsa65': return ml_dsa65.verify(sig, msg, publicKey);
       case 'slhdsa192s': return slh_dsa_sha2_192s.verify(sig, msg, publicKey);
       case 'composite-mldsa65-p256': {
-        // Valid only if every component signature is valid (draft §3.3)
+        // Valid only if every component signature is valid (RFC 10073 §3.3)
         if (publicKey.length <= MLDSA65_PK || sig.length <= MLDSA65_SIG) return false;
         const m = compositeMessage(msg);
         const mlOk = ml_dsa65.verify(sig.subarray(0, MLDSA65_SIG), m, publicKey.subarray(0, MLDSA65_PK), { context: COMPOSITE_LABEL });

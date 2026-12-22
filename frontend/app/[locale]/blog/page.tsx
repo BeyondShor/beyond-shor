@@ -4,7 +4,7 @@ import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { getArticles, getCategories, getCategorySlugs } from '@/lib/strapi';
 import ArticleCard from '@/components/ArticleCard';
-import CategoryFilterDropdown from '@/components/CategoryFilterDropdown';
+import CategoryFilter from '@/components/CategoryFilter';
 import Pagination, { blogHref } from '@/components/Pagination';
 
 type SearchParams = Promise<{ page?: string | string[]; category?: string | string[] }>;
@@ -14,7 +14,7 @@ interface BlogPageProps {
   searchParams: SearchParams;
 }
 
-const PAGE_SIZE = 9;
+const PAGE_SIZE = 12;
 
 const first = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v);
 
@@ -41,7 +41,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   const { locale } = await params;
   const { page, category } = parseQuery(await searchParams);
   const t = await getTranslations({ locale, namespace: 'blog' });
-  const title = page > 1 ? `${t('pageTitle')} – ${t('paginationPage')} ${page}` : t('pageTitle');
+  const title = page > 1 ? `${t('metaTitle')}, ${t('paginationPage')} ${page}` : t('metaTitle');
   const description = t('metaDescription');
 
   // hreflang: category slugs differ per language, so each alternate carries
@@ -100,53 +100,27 @@ export default async function BlogPage({ params, searchParams }: BlogPageProps) 
   }
 
   return (
-    <div className="bg-[var(--color-bg-surface)]">
-    <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
-      {/* Page header */}
-      <header className="mb-12">
-        <p className="mono-label text-[var(--color-primary)] mb-2">{t('allArticlesLabel')}</p>
-        <h1 className="text-3xl font-bold text-[var(--color-text-base)] sm:text-4xl">
-          {t('pageTitle')}
-        </h1>
-        {pagination.total > 0 && (
-          <p className="mt-3 text-sm text-[var(--color-text-muted)] font-mono">
-            {t('articleCount', { count: pagination.total })}
-          </p>
-        )}
+    <div className="wrap pb-20 pt-11">
+      <header className="grid items-end gap-x-16 gap-y-5 pb-10 lg:grid-cols-2">
+        <h1 className="text-[clamp(2.6rem,6vw,4.5rem)] leading-none tracking-[-0.035em]">{t('pageTitle')}</h1>
+        <p>{t('intro')}</p>
       </header>
 
-      {/* Category filter */}
-      {categories.length > 0 && (
-        <div className="mb-10">
-          <CategoryFilterDropdown categories={categories} activeCategory={activeCategory} />
-        </div>
-      )}
+      {categories.length > 0 && <CategoryFilter categories={categories} activeCategory={activeCategory} />}
 
-      {/* Article grid */}
       {articles.length > 0 ? (
-        <section aria-label={t('articleList')}>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <section aria-label={t('articleList')} className="mt-8">
+          <p className="note border-b-2 border-ink pb-3">{t('articleCount', { count: pagination.total })}</p>
+          <ul className="m-0 grid list-none gap-x-16 p-0 lg:grid-cols-2">
             {articles.map((article) => (
-              <ArticleCard key={article.id} article={article} locale={locale} />
+              <li key={article.id} className="border-b border-ln"><ArticleCard article={article} locale={locale} showDescription /></li>
             ))}
-          </div>
-
+          </ul>
           <Pagination currentPage={currentPage} pageCount={pagination.pageCount} category={activeCategory} />
         </section>
       ) : (
-        <div
-          className="rounded-lg border border-dashed border-[var(--color-border)] p-16 text-center"
-          aria-live="polite"
-        >
-          <p className="font-mono text-[var(--color-primary)] text-sm mb-2">
-            {t('noArticles')}
-          </p>
-          <p className="text-[var(--color-text-muted)] text-sm">
-            {t('noArticlesDesc')}
-          </p>
-        </div>
+        <p className="mt-10" aria-live="polite">{t('noArticlesDesc')}</p>
       )}
-    </div>
     </div>
   );
 }

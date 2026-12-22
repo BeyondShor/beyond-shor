@@ -81,6 +81,17 @@ describe('signature algorithms', () => {
   });
 });
 
+describe('Composite ML-DSA test vector (RFC 10073, Appendix E)', () => {
+  const v = JSON.parse(readFileSync(path.join(__dirname, 'fixtures/composite-rfc10073.json'), 'utf8'));
+  const bytes = (x: string) => new Uint8Array(Buffer.from(x, 'base64'));
+  it('accepts the published signature and rejects a changed message', () => {
+    const m = bytes(v.m);
+    expect(verify('composite-mldsa65-p256', bytes(v.pk), m, bytes(v.s))).toBe(true);
+    m[0] ^= 1;
+    expect(verify('composite-mldsa65-p256', bytes(v.pk), m, bytes(v.s))).toBe(false);
+  });
+});
+
 describe('Composite ML-DSA test vectors (draft-ietf-lamps-pq-composite-sigs-19, Appendix E)', () => {
   const v = JSON.parse(readFileSync(path.join(__dirname, 'fixtures/composite-sigs-19.json'), 'utf8'));
   const m = fromBase64(v.m);

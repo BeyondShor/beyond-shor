@@ -61,8 +61,8 @@ export default function ContactForm({ captchaQuestion, captchaToken, loadedAt, l
 
       {/* Name */}
       <div>
-        <label htmlFor="cf-name" className="block mono-label text-[var(--color-text-muted)] mb-2">
-          {t('fieldName')} <span className="text-[var(--color-primary)]">*</span>
+        <label htmlFor="cf-name" className="mb-1.5 block font-bold">
+          {t('fieldName')} *
         </label>
         <input
           id="cf-name"
@@ -75,13 +75,13 @@ export default function ContactForm({ captchaQuestion, captchaToken, loadedAt, l
           onChange={e => setName(e.target.value)}
           className={inputCls(!!fe.name)}
         />
-        {fe.name && <p className="mt-1.5 text-xs text-red-400">{fe.name}</p>}
+        {fe.name && <p className="mt-1.5 font-medium text-vult">{fe.name}</p>}
       </div>
 
       {/* E-Mail */}
       <div>
-        <label htmlFor="cf-email" className="block mono-label text-[var(--color-text-muted)] mb-2">
-          {t('fieldEmail')} <span className="text-[var(--color-primary)]">*</span>
+        <label htmlFor="cf-email" className="mb-1.5 block font-bold">
+          {t('fieldEmail')} *
         </label>
         <input
           id="cf-email"
@@ -94,13 +94,13 @@ export default function ContactForm({ captchaQuestion, captchaToken, loadedAt, l
           onChange={e => setEmail(e.target.value)}
           className={inputCls(!!fe.email)}
         />
-        {fe.email && <p className="mt-1.5 text-xs text-red-400">{fe.email}</p>}
+        {fe.email && <p className="mt-1.5 font-medium text-vult">{fe.email}</p>}
       </div>
 
       {/* Subject */}
       <div>
-        <label htmlFor="cf-subject" className="block mono-label text-[var(--color-text-muted)] mb-2">
-          {t('fieldSubject')} <span className="text-[var(--color-primary)]">*</span>
+        <label htmlFor="cf-subject" className="mb-1.5 block font-bold">
+          {t('fieldSubject')} *
         </label>
         <input
           id="cf-subject"
@@ -112,13 +112,13 @@ export default function ContactForm({ captchaQuestion, captchaToken, loadedAt, l
           onChange={e => setSubject(e.target.value)}
           className={inputCls(!!fe.subject)}
         />
-        {fe.subject && <p className="mt-1.5 text-xs text-red-400">{fe.subject}</p>}
+        {fe.subject && <p className="mt-1.5 font-medium text-vult">{fe.subject}</p>}
       </div>
 
       {/* Message */}
       <div>
-        <label htmlFor="cf-message" className="block mono-label text-[var(--color-text-muted)] mb-2">
-          {t('fieldMessage')} <span className="text-[var(--color-primary)]">*</span>
+        <label htmlFor="cf-message" className="mb-1.5 block font-bold">
+          {t('fieldMessage')} *
         </label>
         <textarea
           id="cf-message"
@@ -130,14 +130,14 @@ export default function ContactForm({ captchaQuestion, captchaToken, loadedAt, l
           onChange={e => setMessage(e.target.value)}
           className={`${inputCls(!!fe.message)} resize-y`}
         />
-        {fe.message && <p className="mt-1.5 text-xs text-red-400">{fe.message}</p>}
+        {fe.message && <p className="mt-1.5 font-medium text-vult">{fe.message}</p>}
       </div>
 
       {/* Math CAPTCHA */}
       <div>
-        <label htmlFor="cf-captcha" className="block mono-label text-[var(--color-text-muted)] mb-2">
+        <label htmlFor="cf-captcha" className="mb-1.5 block font-bold">
           {t('fieldCaptcha')}: {captchaQuestion} ={' '}
-          <span className="text-[var(--color-primary)]">?&nbsp;*</span>
+          ?&nbsp;*
         </label>
         <input
           id="cf-captcha"
@@ -152,8 +152,8 @@ export default function ContactForm({ captchaQuestion, captchaToken, loadedAt, l
           className={inputCls(!!fe.captcha)}
         />
         {fe.captcha
-          ? <p className="mt-1.5 text-xs text-red-400">{fe.captcha}</p>
-          : <p className="mt-1.5 text-xs text-[var(--color-text-muted)]">{t('captchaHint')}</p>
+          ? <p className="mt-1.5 font-medium text-vult">{fe.captcha}</p>
+          : <p className="note mt-1.5">{t('captchaHint')}</p>
         }
       </div>
 
@@ -166,37 +166,37 @@ export default function ContactForm({ captchaQuestion, captchaToken, loadedAt, l
             required
             checked={dsgvo}
             onChange={e => setDsgvo(e.target.checked)}
-            className="mt-0.5 shrink-0 h-4 w-4 cursor-pointer accent-[var(--color-primary)]"
+            className="mt-1 h-5 w-5 shrink-0 cursor-pointer accent-ink"
           />
-          <span className="text-sm text-[var(--color-text-muted)] leading-snug">
+          <span>
             {t('dsgvoPrefix')}{' '}
-            <Link href={{ pathname: '/datenschutz' }} className="text-[var(--color-primary)] hover:underline">
+            <Link href={{ pathname: '/datenschutz' }} className="link">
               {t('dsgvoLink')}
             </Link>{' '}
             {t('dsgvoSuffix')}{' '}
-            <span className="text-[var(--color-primary)]">*</span>
+            *
           </span>
         </label>
-        {fe.dsgvo && <p className="mt-1.5 text-xs text-red-400 ml-7">{fe.dsgvo}</p>}
+        {fe.dsgvo && <p className="mt-1.5 font-medium text-vult ml-7">{fe.dsgvo}</p>}
       </div>
 
       {/* Global error */}
       {state.status === 'error' && !Object.keys(fe).length && (
-        <div role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+        <div role="alert" className="border-2 border-vult px-4 py-3 font-medium text-vult">
           {state.message}
         </div>
       )}
 
       {/* Field summary error */}
       {state.status === 'error' && Object.keys(fe).length > 0 && (
-        <div role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+        <div role="alert" className="border-2 border-vult px-4 py-3 font-medium text-vult">
           {t('errorFieldsSummary')}
         </div>
       )}
 
       {/* Success */}
       {state.status === 'success' && (
-        <div role="status" className="rounded-lg border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 px-4 py-3 text-sm text-[var(--color-primary)]">
+        <div role="status" className="bg-pan px-4 py-3 font-medium">
           {state.message}
         </div>
       )}
@@ -205,12 +205,12 @@ export default function ContactForm({ captchaQuestion, captchaToken, loadedAt, l
       <button
         type="submit"
         disabled={pending || !canSubmit}
-        className="w-full rounded-lg border border-[var(--color-primary)] bg-[var(--color-primary)]/10 px-6 py-3 text-sm font-mono font-semibold text-[var(--color-primary)] transition-all hover:bg-[var(--color-primary)]/20 hover:shadow-[0_0_20px_rgba(6,182,212,0.2)] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
+        className="btn"
       >
         {pending ? t('submitting') : t('submitButton')}
       </button>
 
-      <p className="text-center text-xs text-[var(--color-text-muted)]">
+      <p className="note">
         {t('requiredNote')}
       </p>
     </form>
@@ -218,12 +218,5 @@ export default function ContactForm({ captchaQuestion, captchaToken, loadedAt, l
 }
 
 function inputCls(hasError: boolean): string {
-  return [
-    'w-full rounded-lg border bg-[var(--color-bg-surface)] px-4 py-3',
-    'text-sm text-[var(--color-text-base)] placeholder:text-[var(--color-text-dim)]',
-    'transition-colors focus:outline-none focus:ring-1',
-    hasError
-      ? 'border-red-500/50 focus:border-red-500 focus:ring-red-500/30'
-      : 'border-[var(--color-border)] focus:border-[var(--color-primary)] focus:ring-[var(--color-primary)]/30',
-  ].join(' ');
+  return `min-h-12 w-full border-2 bg-bg-base px-3.5 py-2.5 text-ink placeholder:text-mut ${hasError ? 'border-vult' : 'border-ink'}`;
 }
