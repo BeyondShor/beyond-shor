@@ -19,7 +19,7 @@
 
   --color-text-base:   #e2e8f0;   /* slate-200 */
   --color-text-muted:  #94a3b8;   /* slate-400 */
-  --color-text-dim:    #475569;   /* slate-600 */
+  --color-text-dim:    #8492a8;   /* >= 4.5:1 on all three backgrounds */
 
   /* Fonts */
   --font-sans: var(--font-inter, 'Inter Variable'), ui-sans-serif, system-ui, sans-serif;
@@ -84,7 +84,12 @@
 @layer base {
   html {
     color-scheme: dark;
-    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body {
@@ -367,6 +372,7 @@
 .prose-pqc :is(h1, h2, h3, h4) {
   hyphens: auto;
   overflow-wrap: break-word;
+  scroll-margin-top: 6rem;   /* sticky header */
 }
 
 .prose-pqc {

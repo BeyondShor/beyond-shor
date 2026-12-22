@@ -10,7 +10,7 @@ test('German page renders, is indexable and linked in the navigation', async ({ 
   expect(res?.status()).toBe(200);
   await expect(page.getByRole('heading', { level: 1, name: 'PQC-Lagebild' })).toBeVisible();
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
-  await expect(page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'PQC-Lagebild' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'PQC-Lagebild' })).toBeVisible();
   await expect(page.getByRole('link', { name: /So wird gemessen/ })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Software ab Werk' })).toBeVisible();
 });
@@ -18,9 +18,9 @@ test('German page renders, is indexable and linked in the navigation', async ({ 
 test('English page and methodology use the localized paths', async ({ page }) => {
   await page.goto('/en/pqc-monitor');
   await expect(page.getByRole('heading', { level: 1, name: 'PQC Monitor' })).toBeVisible();
-  await page.getByRole('link', { name: /How we measure/ }).click();
+  await page.getByRole('link', { name: /How it is measured/ }).click();
   await expect(page).toHaveURL(/\/en\/pqc-monitor\/methodology$/);
-  await expect(page.getByRole('heading', { level: 2, name: 'What we don\'t publish' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'What is not published' })).toBeVisible();
 });
 
 test('live connection widget settles (no TLS header locally)', async ({ page }) => {

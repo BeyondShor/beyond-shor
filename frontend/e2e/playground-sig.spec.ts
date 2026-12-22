@@ -16,8 +16,8 @@
 
 import { test, expect } from '@playwright/test';
 
-const SIG_VALID_TEXT = '✓  Signature valid — content is authentic and unaltered';
-const SIG_INVALID_TEXT = '✗  Signature invalid — content was altered or signature is forged';
+const SIG_VALID_TEXT = '✓  Signature valid: content is authentic and unaltered';
+const SIG_INVALID_TEXT = '✗  Signature invalid: content was altered or signature is forged';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/en/playground#signatures');

@@ -223,7 +223,7 @@ export default function LagebildExplorer({ cells, providers, mail, trend, previo
                   <div className="mb-8" />
                   <div className="relative overflow-x-auto rounded-xl border border-[var(--color-border)]">
                     <table className="min-w-full text-sm">
-                      <thead className="bg-[var(--color-bg-base)]/60 text-left font-mono text-[11px] uppercase tracking-wider text-[var(--color-text-muted)]">
+                      <thead className="bg-[var(--color-bg-base)]/60 text-left font-mono text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
                         <tr>
                           <th scope="col" className="px-4 py-2">{t('mailTable.provider')}</th>
                           <th scope="col" className="px-4 py-2 text-right">{t('mailTable.domains')}</th>
@@ -239,9 +239,9 @@ export default function LagebildExplorer({ cells, providers, mail, trend, previo
                               {e.answered === 0 ? (
                                 <span className="font-mono text-xs text-[var(--color-text-muted)]">{t('mailTable.unreachable')}</span>
                               ) : e.pq === e.answered ? (
-                                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[11px] text-[var(--color-text-base)]" style={VERDICT.pq.badge}><span style={{ color: VERDICT.pq.icon }}>✔</span> {e.group ?? 'ML-KEM'}</span>
+                                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-xs text-[var(--color-text-base)]" style={VERDICT.pq.badge}><span style={{ color: VERDICT.pq.icon }}>✔</span> {e.group ?? 'ML-KEM'}</span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-[11px] text-[var(--color-text-base)]" style={VERDICT.classic.badge}><span style={{ color: VERDICT.classic.icon }}>✘</span> {e.group ?? t('matrix.classic')}</span>
+                                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 font-mono text-xs text-[var(--color-text-base)]" style={VERDICT.classic.badge}><span style={{ color: VERDICT.classic.icon }}>✘</span> {e.group ?? t('matrix.classic')}</span>
                               )}
                             </td>
                           </tr>
@@ -411,7 +411,7 @@ function SigBar({ entries, ariaLabel }: { entries: [string, number][]; ariaLabel
     <>
       <SegmentedBar locale={locale} ariaLabel={ariaLabel} total={total} parts={parts} />
       {details.length > 0 && (
-        <ul className="mt-2 space-y-0.5 font-mono text-[11px] leading-relaxed text-[var(--color-text-muted)]">
+        <ul className="mt-2 space-y-0.5 font-mono text-xs leading-relaxed text-[var(--color-text-muted)]">
           {details.map((p) => (
             <li key={p.key}>
               {p.label}: {byFamily[p.key as SigFamily].map(([k, v]) => `${variant(p.key as SigFamily, k)} ${fmtShare(v / total)}`).join(' · ')}

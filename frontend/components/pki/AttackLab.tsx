@@ -141,7 +141,7 @@ export default function AttackLab({ profileId, call, ready, attacker, onAttacker
             <>
               <Note tone="warn">{t('qday.lesson')}</Note>
               <Collapsible summary={t('qday.brokenKeys')}>
-                <ul className="flex flex-col gap-2 font-mono text-[0.7rem]">
+                <ul className="flex flex-col gap-2 font-mono text-xs">
                   {QDAY_DEPLOYMENTS.flatMap((d) => qday[d]!.brokenKeys.map((k, i) => (
                     <li key={`${d}-${i}`} className="break-all">
                       <span className="text-[var(--color-text-base)]">{k.owner}</span>

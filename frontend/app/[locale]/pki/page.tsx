@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: t('pageTitle'),
     description: t('metaDescription'),
-    ...pageMeta(locale, '/pki', { title: `Beyond Shor — ${t('pageTitle')}`, description: t('metaDescription') }),
+    ...pageMeta(locale, '/pki', { title: `Beyond Shor: ${t('pageTitle')}`, description: t('metaDescription') }),
   };
 }
 

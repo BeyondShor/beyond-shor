@@ -48,7 +48,7 @@ export default function Header() {
           <Link
             href="/"
             className="group flex items-center gap-2.5"
-            aria-label="Beyond Shor — Home"
+            aria-label={`Beyond Shor, ${t('home')}`}
           >
             <LogoMark className="w-7 h-7 shrink-0 text-[var(--color-primary)] transition-opacity group-hover:opacity-75" />
             <span className="font-mono text-[var(--color-text-base)] text-sm font-semibold tracking-wide uppercase group-hover:text-[var(--color-primary)] transition-colors">
@@ -57,7 +57,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop navigation */}
-          <nav aria-label="Main navigation" className="hidden md:block">
+          <nav aria-label={t('main')} className="hidden md:block">
             <ul className="flex items-center gap-6 list-none m-0 p-0">
               {NAV_LINKS.map(({ href, label }) => {
                 const active = isActive(href);
@@ -89,7 +89,7 @@ export default function Header() {
           <div className="flex items-center gap-3 md:hidden">
             <LanguageSwitcher />
             <button
-              className={`flex flex-col justify-center items-center gap-[5px] w-8 h-8 rounded focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]${menuOpen ? ' hamburger-open' : ''}`}
+              className={`flex flex-col justify-center items-center gap-[5px] w-11 h-11 rounded focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]${menuOpen ? ' hamburger-open' : ''}`}
               aria-label={menuOpen ? t('closeMenu') : t('openMenu')}
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
@@ -117,7 +117,7 @@ export default function Header() {
           <nav
             id="mobile-nav"
             className="mobile-nav-drawer"
-            aria-label="Mobile navigation"
+            aria-label={t('mobile')}
           >
             {/* Drawer header */}
             <div className="flex items-center justify-between p-5 border-b border-[var(--color-glass-border)]">
@@ -125,7 +125,7 @@ export default function Header() {
               <button
                 onClick={() => setMenuOpen(false)}
                 aria-label={t('closeMenu')}
-                className="w-8 h-8 flex items-center justify-center rounded text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors"
+                className="w-11 h-11 flex items-center justify-center rounded text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors"
               >
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M2 2l12 12M14 2L2 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -166,12 +166,6 @@ export default function Header() {
               })}
             </ul>
 
-            {/* Drawer footer */}
-            <div className="mt-auto p-5 border-t border-[var(--color-glass-border)]">
-              <p className="mono-label text-[var(--color-text-dim)] text-center">
-                post-quantum cryptography
-              </p>
-            </div>
           </nav>
         </>
       )}

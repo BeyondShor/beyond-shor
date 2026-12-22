@@ -47,7 +47,7 @@ export function Badge({ children, tone = 'neutral', title }: {
     danger: 'border-red-500/40 text-red-400 bg-red-500/5',
     violet: 'border-violet-500/40 text-violet-300 bg-violet-500/5',
   }[tone];
-  return <span title={title} className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[0.7rem] leading-tight ${cls}`}>{children}</span>;
+  return <span title={title} className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-xs leading-tight ${cls}`}>{children}</span>;
 }
 
 export function StatusIcon({ status }: { status: CheckStatus | 'ok' | 'no' }) {

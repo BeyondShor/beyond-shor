@@ -66,7 +66,7 @@ export default function RevocationLab({ call, crlAvailable, pkiKey }: { call: Ca
           const days = exposure(lifetime, compromise, reaches);
           return (
             <div key={b} className="flex flex-col gap-1">
-              <BudgetBar value={days} max={lifetime} label={t(`revocation.behaviour.${b}`)} limitLabel={fmtDays(days)} />
+              <BudgetBar value={days} max={lifetime} label={t(`revocation.behavior.${b}`)} limitLabel={fmtDays(days)} />
             </div>
           );
         })}

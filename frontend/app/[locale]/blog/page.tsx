@@ -50,7 +50,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
   // articles, so a page 3 in one may not exist in the other.
   const slugs = category ? await getCategorySlugs(category) : null;
   const alt = (l: string) => absoluteUrl(l, blogHref(1, slugs?.[l] ?? null));
-  const meta = pageMeta(locale, blogHref(1, category), { title: `Beyond Shor — ${title}`, description });
+  const meta = pageMeta(locale, blogHref(1, category), { title: `Beyond Shor: ${title}`, description });
   const self = absoluteUrl(locale, blogHref(page, category));
   return {
     title,

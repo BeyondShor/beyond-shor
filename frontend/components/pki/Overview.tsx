@@ -286,7 +286,7 @@ export default function Overview({ profileId, step, attacker, data, busy, onStar
                     <FitText text={title} base={small ? 10.5 : 12} min={9} refitKey={String(v)} className="font-mono font-semibold text-[#e2e8f0]" />
                     {v !== undefined && <span className={`shrink-0 font-bold ${v ? 'text-emerald-400' : 'text-red-400'}`}>{v ? '✓' : '✗'}</span>}
                   </div>
-                  <span className={`mt-0.5 text-[#94a3b8] ${small ? 'text-[9px]' : narrow ? 'text-[10px]' : 'text-[10.5px]'}`}>{sub}</span>
+                  <span className={`mt-0.5 text-[#94a3b8] ${small ? 'text-xs' : narrow ? 'text-xs' : 'text-[10.5px]'}`}>{sub}</span>
                   {alg && <span className="mt-auto flex"><FitText text={alg} base={10.5} min={8.5} className="font-mono text-[var(--color-primary)]" /></span>}
                 </div>
               </foreignObject>
@@ -312,7 +312,7 @@ export default function Overview({ profileId, step, attacker, data, busy, onStar
         <ol className="flex flex-wrap gap-1.5" aria-label={t('overview.steps')}>
           {PHASES.map((ph, i) => (
             <li key={ph} aria-current={i === step ? 'step' : undefined}
-              className={`rounded-full border px-2.5 py-0.5 font-mono text-[0.7rem] ${i === step
+              className={`rounded-full border px-2.5 py-0.5 font-mono text-xs ${i === step
                 ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/15 text-[var(--color-primary)]'
                 : i < step ? 'border-[var(--color-border)] text-[var(--color-text-base)]' : 'border-[var(--color-border-dim)] text-[var(--color-text-muted)]'}`}>
               {i + 1} {t(`overview.phase.${ph}.short`)}

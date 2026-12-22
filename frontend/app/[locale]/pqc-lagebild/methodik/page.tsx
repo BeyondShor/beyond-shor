@@ -69,7 +69,7 @@ export default async function MethodPage({ params }: PageProps) {
                     <caption className="px-4 pt-3 text-left font-mono text-xs text-[var(--color-text-muted)]">
                       {t('sourcesCaption', { month: formatMonth(ds.month, locale) })}
                     </caption>
-                    <thead className="text-left font-mono text-[11px] uppercase tracking-wider text-[var(--color-text-muted)]">
+                    <thead className="text-left font-mono text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
                       <tr>
                         <th scope="col" className="px-4 py-2">{t('sourcesSource')}</th>
                         <th scope="col" className="px-4 py-2">{t('sourcesLicense')}</th>

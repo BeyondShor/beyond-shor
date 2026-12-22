@@ -42,7 +42,7 @@ export default function ShorSightReport() {
           >
             {label}
             {badge > 0 && (
-              <span className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-4 ${
+              <span className={`rounded-full px-1.5 py-0.5 font-mono text-xs leading-4 ${
                 id === 'risk'
                   ? 'bg-amber-500/15 text-amber-400'
                   : 'bg-[var(--color-bg-elevated)] text-[var(--color-text-muted)]'

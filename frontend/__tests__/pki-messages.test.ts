@@ -62,7 +62,7 @@ function dynamicKeys(): string[] {
     ...['fields', 'extensions', 'anatomy', 'pem'].map((p) => `cert.tab.${p}`),
     ...['publicKey', 'signature', 'altPublicKey', 'altSignature', 'sct', 'names', 'extensions', 'structure'].map((p) => `cert.part.${p}`),
     ...['d398', 'd200', 'd100', 'd47', 'h160'].map((p) => `revocation.life.${p}`),
-    ...['local', 'online', 'softBlocked', 'none'].map((p) => `revocation.behaviour.${p}`),
+    ...['local', 'online', 'softBlocked', 'none'].map((p) => `revocation.behavior.${p}`),
     ...['leafKeygen', 'csrSign', 'popCheck', 'validation', 'issue', 'validate', 'cvSign', 'cvVerify', 'handshake'].map((p) => `bench.metric.${p}`),
     ...['primary', 'remote1', 'remote2', 'internal'].map((p) => `acme.perspective.${p}`),
     ...['ServerHello', 'ChangeCipherSpec', 'encrypted'].map((p) => `budget.record.${p}`),

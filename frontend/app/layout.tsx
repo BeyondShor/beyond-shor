@@ -20,12 +20,12 @@ const fontMono = localFont({
 
 const SITE = {
   de: {
-    title: 'Beyond Shor — Post-Quanten-Kryptografie',
+    title: 'Beyond Shor: Post-Quanten-Kryptografie',
     description:
       'Fundierte Artikel zu Post-Quanten-Kryptografie: wie die Verfahren funktionieren, was die Standards verlangen und wie man eine Migration plant.',
   },
   en: {
-    title: 'Beyond Shor — Post-Quantum Cryptography',
+    title: 'Beyond Shor: Post-Quantum Cryptography',
     description:
       'In-depth articles on post-quantum cryptography: how the algorithms work, what the standards say, and how to plan a migration.',
   },

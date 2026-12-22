@@ -62,7 +62,7 @@ export function Badge({ tone, children, title }: {
   return (
     <span
       title={title}
-      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] leading-4 ${
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-xs leading-4 ${
         STATUS_STYLE[tone] ?? STATUS_STYLE.unknown
       }`}
     >
@@ -75,7 +75,7 @@ export function Pill({ children, title }: { children: ReactNode; title?: string 
   return (
     <span
       title={title}
-      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-elevated)]/60 px-2 py-0.5 font-mono text-[10px] leading-4 text-[var(--color-text-muted)]"
+      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-bg-elevated)]/60 px-2 py-0.5 font-mono text-xs leading-4 text-[var(--color-text-muted)]"
     >
       {children}
     </span>
@@ -94,7 +94,7 @@ export function PanelTitle({ children, sub, info }: {
   return (
     <h3 className="mb-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm font-semibold text-[var(--color-text-base)]">
       {children}
-      {sub && <span className="font-mono text-[11px] font-normal text-[var(--color-text-muted)]">{sub}</span>}
+      {sub && <span className="font-mono text-xs font-normal text-[var(--color-text-muted)]">{sub}</span>}
       {info}
     </h3>
   );
@@ -112,7 +112,7 @@ export function SectionHeader({ label, title }: { label: string; title: string }
 export function KeyValue({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4 border-b border-[var(--color-border-dim)] py-1.5 last:border-0">
-      <span className="shrink-0 font-mono text-[11px] text-[var(--color-text-muted)]">{label}</span>
+      <span className="shrink-0 font-mono text-xs text-[var(--color-text-muted)]">{label}</span>
       <span className="min-w-0 break-words text-right font-mono text-xs text-[var(--color-text-base)]">{children}</span>
     </div>
   );
@@ -153,7 +153,7 @@ export function InfoTip({ label, children }: { label: string; children: ReactNod
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen(o => !o)}
-        className={`ml-1 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border font-mono text-[9px] leading-none transition-colors ${
+        className={`ml-1 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border font-mono text-xs leading-none transition-colors ${
           open
             ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-bg-base)]'
             : 'border-[var(--color-border)] text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
@@ -249,7 +249,7 @@ export function Chip({ active, onClick, children }: {
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] transition-colors ${
+      className={`rounded-full border px-2.5 py-0.5 font-mono text-xs transition-colors ${
         active
           ? 'border-[var(--color-primary)] bg-[var(--color-primary-glow)] text-[var(--color-primary)]'
           : 'border-[var(--color-border)] text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'

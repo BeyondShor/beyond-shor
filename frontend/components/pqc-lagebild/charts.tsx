@@ -66,7 +66,7 @@ export function ShareBars({ data, emptyLabel }: { data: BarDatum[]; emptyLabel: 
               />
             )}
           </div>
-          {d.detail && <p className="mt-1 hidden font-mono text-[11px] text-[var(--color-text-muted)] group-hover:block group-focus-within:block">{d.detail}</p>}
+          {d.detail && <p className="mt-1 hidden font-mono text-xs text-[var(--color-text-muted)] group-hover:block group-focus-within:block">{d.detail}</p>}
         </li>
       ))}
     </ul>
@@ -88,7 +88,7 @@ export function SegmentedBar({ parts, total, locale, ariaLabel, legend = true, c
           return (
             <div
               key={p.key}
-              className="flex h-full items-center rounded-[4px] px-2 font-mono text-[11px] font-semibold text-white"
+              className="flex h-full items-center rounded-[4px] px-2 font-mono text-xs font-semibold text-white"
               style={{ width: `${s * 100}%`, background: p.color, minWidth: 2 }}
               title={counts ? `${p.label}: ${fmt.format(s)} (${new Intl.NumberFormat(locale === 'de' ? 'de-DE' : 'en-US').format(p.value)})` : `${p.label}: ${fmt.format(s)}`}
             >

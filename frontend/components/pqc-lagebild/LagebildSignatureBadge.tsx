@@ -47,7 +47,7 @@ export default function LagebildSignatureBadge({ file, sig }: { file: string; si
           <button
             type="button"
             onClick={handleCopy}
-            className="shrink-0 rounded border border-[var(--color-border)] px-2 py-0.5 text-[10px] font-mono text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+            className="shrink-0 rounded border border-[var(--color-border)] px-2 py-0.5 text-xs font-mono text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
           >
             {copied ? '✓' : 'copy sig'}
           </button>

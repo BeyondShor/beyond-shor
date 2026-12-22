@@ -1,6 +1,6 @@
 // Certification path validation for the playground's relying parties: a faithful
 // subset of RFC 5280 §6.1 plus the policies that decide quantum safety (catalyst
-// rule, PQ-only policy), revocation behaviour and the Web-PKI SCT requirement.
+// rule, PQ-only policy), revocation behavior and the Web-PKI SCT requirement.
 import { ALGS, algByOid, type AlgId } from './algorithms';
 import { equalBytes, type Bytes } from './der';
 import { OID } from './oids';

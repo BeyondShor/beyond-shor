@@ -8,7 +8,7 @@ import { usePathname } from 'next/navigation';
 
 const copy = {
   de: {
-    meta:  '404 — Seite nicht gefunden | Beyond Shor',
+    meta:  '404: Seite nicht gefunden | Beyond Shor',
     label: '// route_not_found',
     title: 'Seite nicht gefunden',
     desc:  'Die gesuchte Seite existiert nicht oder wurde verschoben.',
@@ -16,7 +16,7 @@ const copy = {
     href:  '/de',
   },
   en: {
-    meta:  '404 — Page not found | Beyond Shor',
+    meta:  '404: Page not found | Beyond Shor',
     label: '// route_not_found',
     title: 'Page not found',
     desc:  'The page you are looking for does not exist or has been moved.',

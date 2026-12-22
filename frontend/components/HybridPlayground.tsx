@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
+import VisibilityIcon from '@/components/VisibilityIcon';
 import { createPortal } from 'react-dom';
 import { useTranslations, useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
@@ -206,11 +207,8 @@ function HexField({ label, bytes, isPrivate, hint, alwaysExpanded = false,
             : attackerMode && !isPrivate ? t('attackerSeesThis')
             : isPrivate ? t('hexPrivateTitle') : t('hexPublicTitle')}
           className="text-sm leading-none">
-          {isPrivate ? '🔒' : '📢'}
+          <VisibilityIcon isPrivate={isPrivate} className={isPrivate ? 'text-[var(--color-text-muted)]' : 'text-[var(--color-primary)]'} />
         </span>
-        {attackerMode && !isPrivate && (
-          <span className="font-mono text-[0.65rem] text-red-400/70 leading-none">👁</span>
-        )}
         <span className="font-mono text-xs text-[var(--color-text-muted)]">{label}</span>
         <span className="font-mono text-xs text-[var(--color-text-base)] tabular-nums">{fmtBytes(bytes.length)}</span>
         <div className="ml-auto flex items-center gap-1">
@@ -332,7 +330,7 @@ function SplitStepCard({ number, title, desc, left, right, leftLabel, rightLabel
           {exchange?.map((item, i) => (
             <div key={i} className="flex flex-col items-center gap-1 text-center">
               <span className="font-mono text-base text-[var(--color-primary)]/80" aria-hidden="true">{item.direction}</span>
-              <span className="font-mono text-[0.7rem] leading-tight text-[var(--color-text-muted)] whitespace-nowrap">{item.label}</span>
+              <span className="font-mono text-xs leading-tight text-[var(--color-text-muted)] whitespace-nowrap">{item.label}</span>
             </div>
           ))}
           {badge}
@@ -459,7 +457,7 @@ function MallorySummaryCard({ kem, attackerMode, quantumMode }: {
           <div className="flex flex-wrap gap-2">
             {MALLORY_HAS_KEYS.map(key => (
               <span key={key} className="font-mono text-xs px-2 py-0.5 rounded border border-red-500/20 bg-red-500/5 text-red-400/70">
-                👁 {t(key)}
+                {t(key)}
               </span>
             ))}
           </div>
@@ -794,7 +792,7 @@ function StatTooltip({ label, tip }: { label: string; tip: string }) {
       className="inline-flex items-center gap-1.5 cursor-help"
     >
       <span className="text-[var(--color-text-muted)] whitespace-nowrap">{label}</span>
-      <span className="text-[var(--color-text-dim)] text-[0.6rem] leading-none select-none" aria-hidden="true">ⓘ</span>
+      <span className="text-[var(--color-text-dim)] text-xs leading-none select-none" aria-hidden="true">ⓘ</span>
       {tooltipEl}
     </span>
   );
@@ -1464,9 +1462,9 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
               {t('benchmarkButton')}
             </button>
             <div className="flex gap-4 text-xs text-[var(--color-text-muted)] ml-auto">
-              <span className="flex items-center gap-1.5">🔒 {t('legendPrivate')}</span>
+              <span className="flex items-center gap-1.5"><VisibilityIcon isPrivate /> {t('legendPrivate')}</span>
               <span className="flex items-center gap-1.5">
-                <span className="text-[var(--color-primary)]">📢</span> {t('legendPublic')}
+                <VisibilityIcon isPrivate={false} className="text-[var(--color-primary)]" /> {t('legendPublic')}
               </span>
             </div>
           </div>

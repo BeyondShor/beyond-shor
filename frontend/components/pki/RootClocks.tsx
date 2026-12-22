@@ -64,11 +64,11 @@ export default function RootClocks() {
             <div className="relative h-4 rounded bg-[var(--color-bg-base)] border border-[var(--color-border-dim)]">
               <div className={`absolute inset-y-0 rounded ${c.end === horizon ? 'bg-amber-500/60' : 'bg-[var(--color-primary)]/40'}`}
                 style={{ left: x(keyYear), width: `calc(${x(c.end)} - ${x(keyYear)})` }} />
-              <span className="absolute -top-0.5 font-mono text-[0.65rem] text-[var(--color-text-base)]" style={{ left: `calc(${x(c.end)} + 4px)` }}>{c.end}</span>
+              <span className="absolute -top-0.5 font-mono text-xs text-[var(--color-text-base)]" style={{ left: `calc(${x(c.end)} + 4px)` }}>{c.end}</span>
             </div>
           </div>
         ))}
-        <div className="grid grid-cols-[minmax(0,9rem)_1fr] gap-3 text-[0.65rem] font-mono text-[var(--color-text-muted)]">
+        <div className="grid grid-cols-[minmax(0,9rem)_1fr] gap-3 text-xs font-mono text-[var(--color-text-muted)]">
           <span />
           <div className="relative h-3">
             {[2025, 2030, 2035, 2040, 2045, 2050].map((y) => (

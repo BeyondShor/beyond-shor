@@ -146,7 +146,7 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
                   <span className="flex flex-wrap gap-1.5">
                     {PROFILE_BADGES[id].map((b) => <Badge key={b.key} tone={b.tone}>{t(`badges.${b.key}`)}</Badge>)}
                   </span>
-                  <span className="font-mono text-[0.7rem] text-[var(--color-text-muted)]">
+                  <span className="font-mono text-xs text-[var(--color-text-muted)]">
                     {pr.mtc ? t('profiles.mtcRoles') : t('profiles.roles', { root: ALGS[pr.root].name, intermediate: ALGS[pr.intermediate].name, leaf: ALGS[pr.leaf].name })}
                   </span>
                   <span className="text-xs text-[var(--color-text-muted)] leading-relaxed">{t(`profiles.${id}.desc`)}</span>
@@ -248,7 +248,7 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
               </Collapsible>
             )}
             <Collapsible summary={t('step2.csrPem')}>
-              <pre className="max-h-40 overflow-auto font-mono text-[0.65rem] text-[var(--color-text-muted)]">{leaf.csrPem}</pre>
+              <pre className="max-h-40 overflow-auto font-mono text-xs text-[var(--color-text-muted)]">{leaf.csrPem}</pre>
             </Collapsible>
           </div>
         )}
@@ -267,7 +267,7 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <span className="block font-mono text-xs text-[var(--color-text-base)]">{t(`clients.${h.client}.name`)}</span>
-                      <span className="block text-[0.7rem] text-[var(--color-text-muted)] leading-snug">{t(`clients.${h.client}.desc`)}</span>
+                      <span className="block text-xs text-[var(--color-text-muted)] leading-snug">{t(`clients.${h.client}.desc`)}</span>
                     </div>
                     <Verdict ok={h.accepted}>{t(h.accepted ? 'accepted' : 'rejected')}</Verdict>
                   </div>

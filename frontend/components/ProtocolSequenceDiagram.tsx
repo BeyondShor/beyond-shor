@@ -84,21 +84,20 @@ export default function ProtocolSequenceDiagram({ activeStep, quantumMode }: Pro
                       }`} />
                       {/* Arrowheads */}
                       {(arrow.direction === 'ltr' || arrow.direction === 'both') && (
-                        <span className={`absolute right-0 text-[0.6rem] leading-none -translate-y-px ${
+                        <span className={`absolute right-0 text-xs leading-none -translate-y-px ${
                           isBreached ? 'text-red-400' : isSafe ? 'text-emerald-400' : 'text-[var(--color-primary)]/70'
                         }`}>▶</span>
                       )}
                       {(arrow.direction === 'rtl' || arrow.direction === 'both') && (
-                        <span className={`absolute left-0 text-[0.6rem] leading-none -translate-y-px ${
+                        <span className={`absolute left-0 text-xs leading-none -translate-y-px ${
                           isBreached ? 'text-red-400' : isSafe ? 'text-emerald-400' : 'text-[var(--color-primary)]/70'
                         }`}>◀</span>
                       )}
                       <div className="w-full h-3" /> {/* spacer */}
                     </div>
-                    <span className={`font-mono text-[0.6rem] leading-tight text-center px-0.5 ${
+                    <span className={`font-mono text-xs leading-tight text-center px-0.5 ${
                       isBreached ? 'text-red-400/80' : isSafe ? 'text-emerald-400/80' : 'text-[var(--color-text-muted)]'
                     }`}>
-                      {isBreached && '⚡ '}
                       {isSafe && '🛡 '}
                       {arrow.label}
                     </span>

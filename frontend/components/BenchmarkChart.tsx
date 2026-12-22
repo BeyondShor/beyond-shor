@@ -190,7 +190,7 @@ export function StatTooltip({ label, tip }: { label: string; tip: string }) {
     <span onMouseEnter={(e) => setRect((e.currentTarget as HTMLElement).getBoundingClientRect())} onMouseLeave={() => setRect(null)}
       className="inline-flex items-center gap-1.5 cursor-help">
       <span className="text-[var(--color-text-muted)] whitespace-nowrap">{label}</span>
-      <span className="text-[var(--color-text-dim)] text-[0.6rem] leading-none select-none" aria-hidden="true">ⓘ</span>
+      <span className="text-[var(--color-text-dim)] text-xs leading-none select-none" aria-hidden="true">ⓘ</span>
       {tooltipEl}
     </span>
   );

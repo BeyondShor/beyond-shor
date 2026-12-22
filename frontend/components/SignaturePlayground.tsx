@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useRef, useEffect } from 'react';
+import VisibilityIcon from '@/components/VisibilityIcon';
 import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
 import { AttackerContext, useAttackerContext } from '@/lib/playground-attacker-context';
@@ -281,11 +282,8 @@ function SigHexField({
             isPrivate ? t('hexPrivateTitle') : t('hexPublicTitle')
           }
           className="text-sm leading-none">
-          {isPrivate ? '🔒' : '📢'}
+          <VisibilityIcon isPrivate={isPrivate} className={isPrivate ? 'text-[var(--color-text-muted)]' : 'text-[var(--color-primary)]'} />
         </span>
-        {attackerMode && !isPrivate && (
-          <span className="font-mono text-[0.65rem] text-red-400/70 leading-none">👁</span>
-        )}
         <span className="font-mono text-xs text-[var(--color-text-muted)]">{label}</span>
         <span className="font-mono text-xs text-[var(--color-text-base)] tabular-nums">{formatBytes(bytes.length)}</span>
         <div className="ml-auto flex items-center gap-1">
@@ -403,11 +401,8 @@ function SigTextField({
             isPrivate ? t('hexPrivateTitle') : t('hexPublicTitle')
           }
           className="text-sm leading-none">
-          {isPrivate ? '🔒' : '📢'}
+          <VisibilityIcon isPrivate={isPrivate} className={isPrivate ? 'text-[var(--color-text-muted)]' : 'text-[var(--color-primary)]'} />
         </span>
-        {attackerMode && !isPrivate && (
-          <span className="font-mono text-[0.65rem] text-red-400/70 leading-none">👁</span>
-        )}
         <span className="font-mono text-xs text-[var(--color-text-muted)]">{label}</span>
         <span className="font-mono text-xs text-[var(--color-text-base)] tabular-nums">{formatBytes(bytes.length)}</span>
         <div className="ml-auto flex items-center gap-1">
@@ -490,7 +485,7 @@ function SplitStepCard({ number, title, desc, left, right, leftLabel, rightLabel
           {exchange?.map((item, i) => (
             <div key={i} className="flex flex-col items-center gap-1 text-center">
               <span className="font-mono text-base text-[var(--color-primary)]/80" aria-hidden="true">{item.direction}</span>
-              <span className="font-mono text-[0.7rem] leading-tight text-[var(--color-text-muted)] whitespace-nowrap">{item.label}</span>
+              <span className="font-mono text-xs leading-tight text-[var(--color-text-muted)] whitespace-nowrap">{item.label}</span>
             </div>
           ))}
           {badge}
@@ -617,7 +612,7 @@ function StatTooltip({ label, tip }: { label: string; tip: string }) {
       className="inline-flex items-center gap-1.5 cursor-help"
     >
       <span className="text-[var(--color-text-muted)] whitespace-nowrap">{label}</span>
-      <span className="text-[var(--color-text-dim)] text-[0.6rem] leading-none select-none" aria-hidden="true">ⓘ</span>
+      <span className="text-[var(--color-text-dim)] text-xs leading-none select-none" aria-hidden="true">ⓘ</span>
       {tooltipEl}
     </span>
   );
@@ -1456,9 +1451,9 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
                 {t('sigBenchmarkButton')}
               </button>
               <div className="flex gap-4 text-xs text-[var(--color-text-muted)] ml-auto">
-                <span className="flex items-center gap-1.5">🔒 {t('legendPrivate')}</span>
+                <span className="flex items-center gap-1.5"><VisibilityIcon isPrivate /> {t('legendPrivate')}</span>
                 <span className="flex items-center gap-1.5">
-                  <span className="text-[var(--color-primary)]">📢</span> {t('legendPublic')}
+                  <VisibilityIcon isPrivate={false} className="text-[var(--color-primary)]" /> {t('legendPublic')}
                 </span>
               </div>
             </div>

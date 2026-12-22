@@ -84,7 +84,7 @@ export default function InventoryTab() {
             }`}>
               {c.value}
             </p>
-            <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-[var(--color-text-muted)]">{c.label}</p>
+            <p className="mt-1 font-mono text-xs uppercase tracking-wider text-[var(--color-text-muted)]">{c.label}</p>
           </div>
         ))}
       </div>
@@ -114,7 +114,7 @@ export default function InventoryTab() {
               const v = classicalCounts[k] ?? 0;
               return (
                 <div key={k} className="flex items-center gap-3">
-                  <span className="w-16 shrink-0 font-mono text-[11px] text-[var(--color-text-muted)]">{t(`classical_${k}`)}</span>
+                  <span className="w-16 shrink-0 font-mono text-xs text-[var(--color-text-muted)]">{t(`classical_${k}`)}</span>
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--color-bg-elevated)]">
                     <div
                       className="h-full rounded-full transition-[width] duration-500"
@@ -133,7 +133,7 @@ export default function InventoryTab() {
             {model.sources.map(s => {
               const n = model.algos.filter(a => a.sources.includes(s.label)).length;
               return (
-                <li key={s.label} className="font-mono text-[11px] text-[var(--color-text-muted)]">
+                <li key={s.label} className="font-mono text-xs text-[var(--color-text-muted)]">
                   {SOURCE_ICON[s.kind] ?? '•'} <b className="text-[var(--color-text-base)]">{s.label}</b>{' '}
                   {t('sourceMeta', { kind: s.kind, count: n })}
                 </li>
@@ -156,7 +156,7 @@ export default function InventoryTab() {
             className="w-36 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-base)] px-3 py-1 font-mono text-xs text-[var(--color-text-base)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:outline-none"
           />
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-mono text-[11px] text-[var(--color-text-muted)]">{t('filterQuantum')}</span>
+            <span className="font-mono text-xs text-[var(--color-text-muted)]">{t('filterQuantum')}</span>
             {['all', ...QUANTUM_ORDER].map(k => (
               <Chip key={k} active={quantumFilter === k} onClick={() => setQuantumFilter(k)}>
                 {k === 'all' ? t('filterAll') : t(`quantum_${k}`)}
@@ -164,7 +164,7 @@ export default function InventoryTab() {
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-mono text-[11px] text-[var(--color-text-muted)]">{t('filterEvidence')}</span>
+            <span className="font-mono text-xs text-[var(--color-text-muted)]">{t('filterEvidence')}</span>
             {['all', 'literal', 'resolved', 'name-only'].map(k => (
               <Chip key={k} active={confidenceFilter === k} onClick={() => setConfidenceFilter(k)}>
                 {k === 'all' ? t('filterAll') : t(`evidence_${k}`)}
@@ -199,7 +199,7 @@ export default function InventoryTab() {
                     {label}
                   </SortableTh>
                 ))}
-                <th className="px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-[var(--color-text-muted)]">
+                <th className="px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
                   {t('colSource')}
                 </th>
                 <SortableTh sortKey="uses" sort={sort} onSort={setSort} align="right">{t('colUses')}</SortableTh>
@@ -215,12 +215,12 @@ export default function InventoryTab() {
                   className="cursor-pointer border-b border-[var(--color-border-dim)] transition-colors last:border-0 hover:bg-[var(--color-primary-glow)] focus:bg-[var(--color-primary-glow)] focus:outline-none"
                 >
                   <td className="px-4 py-2.5 font-mono text-xs font-semibold text-[var(--color-text-base)]">{a.name}</td>
-                  <td className="px-4 py-2.5 font-mono text-[11px] text-[var(--color-text-muted)]">{a.kind}</td>
+                  <td className="px-4 py-2.5 font-mono text-xs text-[var(--color-text-muted)]">{a.kind}</td>
                   <td className="px-4 py-2.5"><Badge tone={a.quantum}>{t(`quantum_${a.quantum}`)}</Badge></td>
                   <td className="px-4 py-2.5"><Badge tone={a.classical}>{t(`classical_${a.classical}`)}</Badge></td>
-                  <td className="px-4 py-2.5 font-mono text-[11px] text-[var(--color-text-muted)]">{a.family}</td>
+                  <td className="px-4 py-2.5 font-mono text-xs text-[var(--color-text-muted)]">{a.family}</td>
                   <td className="px-4 py-2.5">
-                    <span className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 font-mono text-[10px] leading-4 ${CONFIDENCE_STYLE[a.confidence]}`}>
+                    <span className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 font-mono text-xs leading-4 ${CONFIDENCE_STYLE[a.confidence]}`}>
                       {t(`evidence_${a.confidence}`)}
                     </span>
                   </td>
@@ -259,7 +259,7 @@ export default function InventoryTab() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs font-semibold text-[var(--color-text-base)]">{l.name}</span>
                     {l.scope === 'transitive' && <Pill title={t('transitiveTitle')}>{t('transitive')}</Pill>}
-                    <span className="ml-auto font-mono text-[11px] text-[var(--color-text-muted)]">
+                    <span className="ml-auto font-mono text-xs text-[var(--color-text-muted)]">
                       {l.version ?? '—'}
                       {l.precision === 'exact'
                         ? <span title={t('versionExactTitle')}> 📌</span>
@@ -268,7 +268,7 @@ export default function InventoryTab() {
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     <CveCell lib={l} />
-                    {l.purl && <span className="font-mono text-[10px] text-[var(--color-text-muted)]">{l.purl}</span>}
+                    {l.purl && <span className="font-mono text-xs text-[var(--color-text-muted)]">{l.purl}</span>}
                   </div>
                 </button>
               </li>
@@ -292,7 +292,7 @@ export default function InventoryTab() {
                 const url = s.location ? blobUrl(model.prov[s.source ?? ''], s.location, s.line) : '';
                 const where = s.location ? `${s.location}${s.line ? `:${s.line}` : ''}` : '';
                 return (
-                  <li key={`${s.symbol}-${s.location}-${s.line}-${i}`} className="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+                  <li key={`${s.symbol}-${s.location}-${s.line}-${i}`} className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
                     <code className="rounded bg-[var(--color-bg-elevated)] px-1.5 py-0.5 text-[var(--color-primary)]">{s.symbol}</code>
                     {s.library && <Pill>{s.library}</Pill>}
                     {where && (
@@ -340,7 +340,7 @@ function SortableTh({ sortKey, sort, onSort, align, extra, children }: {
       <button
         type="button"
         onClick={() => onSort({ key: sortKey, dir: active && sort.dir === 1 ? -1 : 1 })}
-        className={`inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider transition-colors hover:text-[var(--color-primary)] ${
+        className={`inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wider transition-colors hover:text-[var(--color-primary)] ${
           active ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]'
         }`}
       >
@@ -385,10 +385,10 @@ function AlgoDrawer({ algo, onClose }: { algo: Algo | null; onClose: () => void 
         <>
           <Badge tone={algo.quantum}>{t(`quantum_${algo.quantum}`)}</Badge>
           <Badge tone={algo.classical}>{t(`classical_${algo.classical}`)}</Badge>
-          <span className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-[10px] leading-4 ${CONFIDENCE_STYLE[algo.confidence]}`}>
+          <span className={`inline-flex items-center rounded-full border px-2 py-0.5 font-mono text-xs leading-4 ${CONFIDENCE_STYLE[algo.confidence]}`}>
             {t(`evidence_${algo.confidence}`)}
           </span>
-          <span className="font-mono text-[11px] text-[var(--color-text-muted)]">{algo.kind} · {algo.family}</span>
+          <span className="font-mono text-xs text-[var(--color-text-muted)]">{algo.kind} · {algo.family}</span>
         </>
       }
     >
@@ -430,14 +430,14 @@ function OccurrenceRow({ occ }: { occ: Occurrence }) {
   const where = `${occ.file}${occ.line ? `:${occ.line}` : ''}`;
   return (
     <li className="rounded-lg border border-[var(--color-border-dim)] px-3 py-2">
-      <p className="break-all font-mono text-[11px]">
+      <p className="break-all font-mono text-xs">
         {url
           ? <a href={url} target="_blank" rel="noopener noreferrer" className="text-[var(--color-primary)] underline decoration-dotted underline-offset-2 hover:opacity-80">{where} ↗</a>
           : <span className="text-[var(--color-text-base)]">{where}</span>}
       </p>
-      {occ.symbol && <p className="mt-0.5 font-mono text-[10px] text-[var(--color-text-muted)]">{occ.symbol}</p>}
+      {occ.symbol && <p className="mt-0.5 font-mono text-xs text-[var(--color-text-muted)]">{occ.symbol}</p>}
       {occ.context && (
-        <pre className="mt-1.5 overflow-x-auto rounded bg-[var(--color-bg-base)] px-2 py-1 font-mono text-[10px] leading-relaxed text-[var(--color-text-muted)]">
+        <pre className="mt-1.5 overflow-x-auto rounded bg-[var(--color-bg-base)] px-2 py-1 font-mono text-xs leading-relaxed text-[var(--color-text-muted)]">
           {occ.context}
         </pre>
       )}
@@ -461,7 +461,7 @@ function LibDrawer({ lib, onClose }: { lib: Lib | null; onClose: () => void }) {
       open
       onClose={onClose}
       title={lib.name}
-      subtitle={<span className="font-mono text-[11px] text-[var(--color-text-muted)]">{lib.version ?? t('versionUnknown')}</span>}
+      subtitle={<span className="font-mono text-xs text-[var(--color-text-muted)]">{lib.version ?? t('versionUnknown')}</span>}
     >
       {lib.purl && (
         <DrawerSection title={t('detailPackage')}>
@@ -494,7 +494,7 @@ function LibDrawer({ lib, onClose }: { lib: Lib | null; onClose: () => void }) {
             {lib.files.map(f => {
               const url = blobUrl(model.prov[model.sources[0]?.label ?? ''], f);
               return (
-                <li key={f} className="break-all font-mono text-[11px]">
+                <li key={f} className="break-all font-mono text-xs">
                   {url
                     ? <a href={url} target="_blank" rel="noopener noreferrer" className="text-[var(--color-primary)] underline decoration-dotted underline-offset-2 hover:opacity-80">{f} ↗</a>
                     : <span className="text-[var(--color-text-muted)]">{f}</span>}
@@ -530,7 +530,7 @@ function Donut({ counts, total, label }: {
     >
       <div className="absolute inset-7 flex flex-col items-center justify-center rounded-full bg-[var(--color-bg-surface)]">
         <span className="text-2xl font-bold tabular-nums text-[var(--color-text-base)]">{total}</span>
-        <span className="mono-label text-[10px] text-[var(--color-text-muted)]">{label}</span>
+        <span className="mono-label text-xs text-[var(--color-text-muted)]">{label}</span>
       </div>
     </div>
   );

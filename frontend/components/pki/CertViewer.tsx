@@ -133,7 +133,7 @@ export default function CertViewer({ cert, fileName, role }: { cert: CertView; f
 
       {tab === 'pem' && (
         <div className="flex flex-col gap-2">
-          <pre className="max-h-56 overflow-auto rounded-lg border border-[var(--color-border-dim)] bg-[var(--color-bg-base)] p-3 font-mono text-[0.65rem] leading-snug text-[var(--color-text-muted)]">{cert.pem}</pre>
+          <pre className="max-h-56 overflow-auto rounded-lg border border-[var(--color-border-dim)] bg-[var(--color-bg-base)] p-3 font-mono text-xs leading-snug text-[var(--color-text-muted)]">{cert.pem}</pre>
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" onClick={download} className="font-mono text-xs text-[var(--color-primary)] hover:underline">↓ {fileName}</button>
             <span className="text-xs text-[var(--color-text-muted)]">{t(isMtc ? 'cert.pemHintMtc' : 'cert.pemHint')}</span>

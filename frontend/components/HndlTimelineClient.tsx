@@ -14,15 +14,15 @@ const END_YEAR    = 2041.5;
 // period from 2021 onward gets enough room for its cards.
 const BREAK_YEAR      = 2021.5;
 const PX_PER_YEAR_OLD = 40;
-const PX_PER_YEAR     = 150;
+const PX_PER_YEAR     = 170;
 const PAD_L       = 64;
-const AXIS_Y      = 316;
-const TRACK_H     = 610;
+const AXIS_Y      = 336;
+const TRACK_H     = 660;
 const DOT_R       = 7;
-const CARD_W      = 148;
-const CARD_H      = 80;
+const CARD_W      = 168;
+const CARD_H      = 88;
 const STEM_BASE   = 20;
-const STEM_STEP   = 88;   // > CARD_H, so cards on neighbouring levels never overlap
+const STEM_STEP   = 96;   // > CARD_H, so cards on neighbouring levels never overlap
 const MAX_LEVEL   = 3;    // levels per side that fit inside TRACK_H
 const now = new Date();
 const NOW_YEAR = now.getFullYear() + now.getMonth() / 12;
@@ -85,14 +85,14 @@ const QDAY_MIN = 2028;
 const QDAY_MAX = 2040;
 
 const QDAY_LABELS: Array<{ year: number; de: string; en: string }> = [
-  { year: 2028, de: 'Pessimistisches Szenario, noch vor den Zieljahren von Google und Cloudflare', en: 'Pessimistic scenario, ahead of Google\'s and Cloudflare\'s target year' },
-  { year: 2029, de: 'Gartner: asymmetrische Kryptografie ab hier unsicher; Zieljahr von Google und Cloudflare', en: 'Gartner: asymmetric cryptography unsafe from here; Google\'s and Cloudflare\'s target year' },
-  { year: 2030, de: 'NIST will RSA und ECC ab hier abkündigen; EU-Frist für Hochrisiko-Systeme',      en: 'NIST plans to deprecate RSA and ECC; EU deadline for high-risk systems' },
+  { year: 2028, de: 'Pessimistisches Szenario, noch vor Googles Zieljahr 2029', en: 'Pessimistic scenario, ahead of Google\'s 2029 target' },
+  { year: 2029, de: 'Gartner: asymmetrische Kryptografie ab hier unsicher; Googles Zieljahr für die Umstellung', en: 'Gartner: asymmetric cryptography unsafe from here; Google\'s target year for its migration' },
+  { year: 2030, de: 'NIST stuft RSA und ECC nach 2030 als veraltet ein; EU-Frist für Hochrisiko-Systeme',      en: 'NIST deprecates RSA and ECC after 2030; EU deadline for high-risk systems' },
   { year: 2031, de: '50 % Wahrscheinlichkeit nach Michele Mosca (Schätzung von 2015)',           en: '50% probability according to Michele Mosca (2015 estimate)' },
-  { year: 2033, de: 'CNSA 2.0: die meisten US-Systemklassen nur noch quantensicher',             en: 'CNSA 2.0: most US system categories quantum-safe only' },
+  { year: 2033, de: 'Spätestes Zieljahr im CNSA-2.0-Zeitplan der NSA von 2022',                 en: 'Latest target year in the NSA\'s 2022 CNSA 2.0 schedule' },
   { year: 2034, de: 'Gartner: asymmetrische Kryptografie ab hier vollständig brechbar',          en: 'Gartner: asymmetric cryptography fully breakable from here' },
   { year: 2036, de: 'GRI-Umfrage 2026: 28 bis 49 % Wahrscheinlichkeit für einen CRQC bis hier', en: 'GRI survey 2026: 28 to 49% probability of a CRQC by here' },
-  { year: 2040, de: 'Konservative Obergrenze des BSI (Stand Ende 2024)',                       en: 'Conservative upper bound from the BSI (as of late 2024)' },
+  { year: 2040, de: 'Konservative Obergrenze des BSI (Stand Dezember 2025)',                       en: 'Conservative upper bound from the BSI (as of December 2025)' },
 ];
 
 function getQdayLabel(year: number, locale: string): string {
@@ -163,7 +163,7 @@ export default function HndlTimelineClient({ events, locale }: { events: TEvent[
           </h2>
           <p className="text-[var(--color-text-muted)] text-sm max-w-2xl leading-relaxed">
             {en
-              ? 'From Shor\'s algorithm to the NIST standards and regulatory deadlines. Nobody knows exactly when a cryptographically relevant quantum computer will exist. What we do know is that large organisations typically need many years for a full migration, so waiting for certainty means starting too late.'
+              ? 'From Shor\'s algorithm to the NIST standards and regulatory deadlines. Nobody knows exactly when a cryptographically relevant quantum computer will exist. What we do know is that large organizations typically need many years for a full migration, so waiting for certainty means starting too late.'
               : 'Von Shors Algorithmus bis zu den NIST-Standards und regulatorischen Fristen. Wann es einen kryptografisch relevanten Quantencomputer gibt, weiß niemand genau. Sicher ist nur, dass eine vollständige Migration in großen Organisationen viele Jahre dauert. Wer auf Gewissheit wartet, fängt zu spät an.'}
           </p>
         </div>
@@ -200,7 +200,7 @@ export default function HndlTimelineClient({ events, locale }: { events: TEvent[
           className="relative rounded-xl glass-panel overflow-x-auto overflow-y-hidden"
           style={{ height: TRACK_H }}
           role="region"
-          aria-label={en ? 'Interactive Q-Day Timeline — scroll horizontally' : 'Interaktive Q-Day Timeline — horizontal scrollbar'}
+          aria-label={en ? 'Interactive Q-Day timeline, scrolls horizontally' : 'Interaktive Q-Day-Timeline, horizontal scrollbar'}
         >
           {/* Scroll hint overlay (fades on hover) */}
           <div
@@ -227,7 +227,7 @@ export default function HndlTimelineClient({ events, locale }: { events: TEvent[
 
             {/* Q-Day zone label */}
             <div
-              className="absolute font-mono text-[9px] uppercase tracking-widest pointer-events-none"
+              className="absolute font-mono text-[11px] uppercase tracking-widest pointer-events-none"
               style={{
                 left:  qdayZoneX1 + 8,
                 top:   AXIS_Y - 26,
@@ -251,7 +251,7 @@ export default function HndlTimelineClient({ events, locale }: { events: TEvent[
                 }}
               />
               <div
-                className="absolute font-mono text-[9px] whitespace-nowrap px-1.5 py-0.5 rounded"
+                className="absolute font-mono text-[11px] whitespace-nowrap px-1.5 py-0.5 rounded"
                 style={{
                   top:        6,
                   left:       7,
@@ -277,7 +277,7 @@ export default function HndlTimelineClient({ events, locale }: { events: TEvent[
                 }}
               />
               <div
-                className="absolute font-mono text-[9px] whitespace-nowrap px-1.5 py-0.5 rounded"
+                className="absolute font-mono text-[11px] whitespace-nowrap px-1.5 py-0.5 rounded"
                 style={{
                   bottom:     TRACK_H - AXIS_Y + 10,
                   left:       7,
@@ -337,7 +337,7 @@ export default function HndlTimelineClient({ events, locale }: { events: TEvent[
                     }}
                   />
                   <div
-                    className="font-mono text-[10px]"
+                    className="font-mono text-xs"
                     style={{
                       marginTop:       4,
                       transform:       'translateX(-50%)',
@@ -427,7 +427,7 @@ export default function HndlTimelineClient({ events, locale }: { events: TEvent[
                         style={{ background: c.dot }}
                       />
                       <span
-                        className="font-mono text-[9px] uppercase tracking-wider truncate"
+                        className="font-mono text-[11px] uppercase tracking-wider truncate"
                         style={{ color: c.dot }}
                       >
                         {ev.label}
@@ -435,7 +435,7 @@ export default function HndlTimelineClient({ events, locale }: { events: TEvent[
                     </div>
                     {/* Title */}
                     <p
-                      className="text-[11px] font-semibold leading-tight line-clamp-2"
+                      className="text-xs font-semibold leading-tight line-clamp-2"
                       style={{ color: isActive ? '#e2e8f0' : '#94a3b8' }}
                     >
                       {ev.title}
@@ -443,9 +443,9 @@ export default function HndlTimelineClient({ events, locale }: { events: TEvent[
                     {/* Caveat indicator */}
                     {ev.caveat && (
                       <span
-                        className="mt-1 inline-block font-mono text-[9px]"
+                        className="mt-1 inline-block font-mono text-[11px]"
                         style={{ color: '#fbbf24', opacity: 0.75 }}
-                        aria-label="Einschränkung vorhanden"
+                        aria-label={en ? 'With a caveat' : 'Mit Einordnung'}
                       >
                         ⚠
                       </span>
@@ -517,7 +517,7 @@ export default function HndlTimelineClient({ events, locale }: { events: TEvent[
                     border:     '1px solid rgba(245,158,11,0.22)',
                   }}
                 >
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#f59e0b] opacity-70 mb-1">
+                  <p className="font-mono text-xs uppercase tracking-wider text-[#f59e0b] opacity-70 mb-1">
                     {en ? '⚠ Caveat' : '⚠ Einordnung'}
                   </p>
                   <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">
@@ -555,7 +555,7 @@ export default function HndlTimelineClient({ events, locale }: { events: TEvent[
             aria-label={en ? `Q-Day estimate: ${qdayYear}` : `Q-Day-Schätzung: ${qdayYear}`}
           />
 
-          <div className="flex justify-between mt-1 font-mono text-[10px] text-[var(--color-text-muted)]">
+          <div className="flex justify-between mt-1 font-mono text-xs text-[var(--color-text-muted)]">
             <span>{QDAY_MIN}</span>
             <span>{QDAY_MAX}</span>
           </div>

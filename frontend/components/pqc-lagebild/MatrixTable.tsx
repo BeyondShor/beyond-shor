@@ -37,11 +37,11 @@ function ResultCell({ r, labels }: { r: MatrixResult | undefined; labels: { pq: 
     return <span className="text-[var(--color-text-muted)]" title={r ? detail(r) : labels.na}>–<span className="sr-only">{labels.na}</span></span>;
   }
   return r.pq ? (
-    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border font-mono text-[11px]" style={{ ...VERDICT.pq.badge, color: VERDICT.pq.icon }} title={detail(r)}>
+    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border font-mono text-xs" style={{ ...VERDICT.pq.badge, color: VERDICT.pq.icon }} title={detail(r)}>
       ✔<span className="sr-only"> {labels.pq}</span>
     </span>
   ) : (
-    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border font-mono text-[11px]" style={{ ...VERDICT.classic.badge, color: VERDICT.classic.icon }} title={detail(r)}>
+    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border font-mono text-xs" style={{ ...VERDICT.classic.badge, color: VERDICT.classic.icon }} title={detail(r)}>
       ✘<span className="sr-only"> {labels.classic}</span>
     </span>
   );
@@ -74,7 +74,7 @@ async function Table({ releases, caption, locale, showOpenssl }: { releases: Mat
       <table className="min-w-full text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-[var(--color-bg-base)]/60 text-left">
-          <tr className="font-mono text-[11px] uppercase tracking-wider text-[var(--color-text-muted)]">
+          <tr className="font-mono text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
             <th scope="col" rowSpan={2} className="px-3 py-2 align-bottom">{t('matrix.release')}</th>
             {servers.length > 0 && <th scope="colgroup" colSpan={servers.length} className="border-l border-[var(--color-border-dim)] px-2 pt-2">{t('matrix.servers')}</th>}
             {clients.length > 0 && <th scope="colgroup" colSpan={clients.length} className="border-l border-[var(--color-border-dim)] px-2 pt-2">{t('matrix.clients')}</th>}
@@ -89,9 +89,9 @@ async function Table({ releases, caption, locale, showOpenssl }: { releases: Mat
             <tr key={r.id} className="border-t border-[var(--color-border-dim)]">
               <th scope="row" className="whitespace-nowrap px-3 py-2 text-left font-normal">
                 <span className="text-[var(--color-text-base)]">{DISPLAY[r.distro] ?? r.name ?? r.distro}{r.rolling ? '' : ` ${r.version}`}</span>
-                {r.lts && <span className="ml-2 font-mono text-[10px] text-[var(--color-text-muted)]">LTS</span>}
-                {r.rolling && <span className="ml-2 font-mono text-[10px] text-[var(--color-text-muted)]">rolling</span>}
-                {showOpenssl && shortVersion(r.packages?.openssl) && <span className="block font-mono text-[10px] text-[var(--color-text-muted)]">OpenSSL {shortVersion(r.packages?.openssl)}</span>}
+                {r.lts && <span className="ml-2 font-mono text-xs text-[var(--color-text-muted)]">LTS</span>}
+                {r.rolling && <span className="ml-2 font-mono text-xs text-[var(--color-text-muted)]">rolling</span>}
+                {showOpenssl && shortVersion(r.packages?.openssl) && <span className="block font-mono text-xs text-[var(--color-text-muted)]">OpenSSL {shortVersion(r.packages?.openssl)}</span>}
               </th>
               {servers.map(([k], i) => <td key={k} className={`px-2 py-2 text-center ${i === 0 ? 'border-l border-[var(--color-border-dim)]' : ''}`}><ResultCell r={r.results?.[k]} labels={labels} /></td>)}
               {clients.map(([k], i) => <td key={k} className={`px-2 py-2 text-center ${i === 0 ? 'border-l border-[var(--color-border-dim)]' : ''}`}><ResultCell r={r.results?.[k]} labels={labels} /></td>)}
@@ -99,7 +99,7 @@ async function Table({ releases, caption, locale, showOpenssl }: { releases: Mat
           ))}
         </tbody>
       </table>
-      <p className="border-t border-[var(--color-border-dim)] px-4 py-2.5 font-mono text-[11px] text-[var(--color-text-muted)]">
+      <p className="border-t border-[var(--color-border-dim)] px-4 py-2.5 font-mono text-xs text-[var(--color-text-muted)]">
         ✔ = {t('matrix.legendPq')} · ✘ = {t('matrix.legendClassic')}{hasGap ? ` · – = ${labels.na}` : ''}
       </p>
     </div>
