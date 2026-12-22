@@ -44,22 +44,16 @@ TABS = ("const TABS = [['inventory','Inventory'],['risk','Risk&nbsp;Management']
         "// beyond-shor.eu: Compliance / Maturity / Governance / How-to are dropped — this page\n"
         "// is a showcase of a scan result, not the working tool.\n")
 
-# beyond-shor.eu only: the site's own fonts, and the glue for living inside the /cbom
-# iframe. Standalone (opened directly) the page behaves exactly like ShorSight's UI.
+# beyond-shor.eu only: the glue for living inside the /cbom iframe. Standalone (opened
+# directly) the page behaves exactly like ShorSight's UI.
 EMBED = """<style>
-  @font-face{font-family:'Inter';src:url(/shorsight/fonts/inter-latin-wght-normal.woff2) format('woff2');
-             font-weight:100 900;font-display:swap}
-  @font-face{font-family:'JetBrains Mono';src:url(/shorsight/fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2');
-             font-weight:100 800;font-display:swap}
-  .pill,.occ,.sinkrow .call{font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
   /* framed: the iframe grows with the content, so the page has nothing to scroll and
      min-height:100vh would pin the frame at its tallest height forever */
   html.embedded{overflow:hidden;scrollbar-gutter:auto}
-  html.embedded body{min-height:0;background-attachment:scroll}
-  /* the drawer is moved along with the parent's scroll; only the slide may animate */
-  html.embedded #detail{transition:transform .2s}
-  /* on a phone the frame runs edge to edge; the site's 16px gutter replaces ShorSight's 24px */
-  @media(max-width:639px){html.embedded header{padding:12px 16px} html.embedded main{padding:16px}}
+  html.embedded body{min-height:0}
+  /* the site around the frame already has a header, a footer and a theme switch */
+  html.embedded header,html.embedded footer{display:none}
+  html.embedded main{padding:4px 0 0;max-width:none}
 </style>
 <script>
 (function(){
@@ -67,6 +61,11 @@ EMBED = """<style>
   if(!frame) return;
   document.documentElement.classList.add('embedded');
   var host=window.parent, queued=false;
+
+  // same light or dark mode as the site, also when the visitor switches it
+  var here=document.documentElement, there=host.document.documentElement;
+  function theme(){ here.dataset.theme=there.dataset.theme==='dark'?'dark':'light'; }
+  theme(); new MutationObserver(theme).observe(there,{attributes:true,attributeFilter:['data-theme']});
 
   function fit(){ frame.style.height=document.body.scrollHeight+'px'; }
 
@@ -154,7 +153,7 @@ def main() -> int:
                     default=ROOT / "frontend/public/shorsight/inventory.html")
     ap.add_argument("--risk-out", type=Path, default=ROOT / "frontend/data/governance.json",
                     help="where the risk analysis for the small-screen rendering goes")
-    ap.add_argument("--title", default="Crypto Inventory — beyond-shor.eu")
+    ap.add_argument("--title", default="Crypto inventory, beyond-shor.eu")
     args = ap.parse_args()
 
     cbom = json.loads(args.cbom.read_text("utf-8"))
