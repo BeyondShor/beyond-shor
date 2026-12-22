@@ -2,7 +2,7 @@
 """Build the self-contained ShorSight inventory page that /cbom embeds.
 
 Produces ONE static HTML file with the scan result and the risk analysis baked in:
-no server, no fetch, no external asset. It is ShorSight's own UI, reduced to the two
+no server, no fetch; only its two fonts are separate files. It is ShorSight's own UI, reduced to the two
 tabs that are worth showing on a public site — Inventory and Risk Management.
 
     python shorsight/build_inventory.py \
@@ -25,6 +25,7 @@ gated on the local server being present (window.__SERVE__), which it never is he
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import re
 import sys
@@ -102,6 +103,25 @@ def embed(html: str, element_id: str, payload) -> str:
     html, n = pattern.subn(lambda m: m.group(1) + blob + m.group(2), html, count=1)
     if n != 1:
         sys.exit(f"could not find the '{element_id}' island in the template")
+    return html
+
+
+def fonts_to_files(html: str, folder: Path) -> str:
+    """Write the fonts the template embeds as data: URLs to files next to the page.
+
+    The site's Content-Security-Policy allows fonts from its own origin only, and
+    loosening it for one page would be the wrong trade."""
+    folder.mkdir(parents=True, exist_ok=True)
+
+    def one(m: re.Match) -> str:
+        name = m.group(1).lower().replace(" ", "-") + ".woff2"
+        (folder / name).write_bytes(base64.b64decode(m.group(3)))
+        return f"{m.group(0)[:m.start(2) - m.start(0)]}url(/shorsight/fonts/{name})"
+
+    html, n = re.subn(r"@font-face\{font-family:'([^']+)'[^}]*?(url\(data:font/woff2;base64,([^)]+)\))",
+                      one, html)
+    if not n:
+        sys.exit("could not find the embedded fonts in the template")
     return html
 
 
@@ -195,9 +215,10 @@ def main() -> int:
     html = html.replace("</head>", EMBED + "</head>", 1)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    html = fonts_to_files(html, args.output.parent / "fonts")
     args.output.write_text(html, encoding="utf-8")
     kb = len(html.encode()) / 1024
-    print(f"wrote {args.output} ({kb:.0f} KiB, self-contained)")
+    print(f"wrote {args.output} ({kb:.0f} KiB)")
     return 0
 
 

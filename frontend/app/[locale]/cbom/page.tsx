@@ -128,9 +128,7 @@ export default async function CbomPage({ params }: PageProps) {
       {/* ShorSight: own UI on desktop, React rendering below lg */}
       <section className="hidden lg:block" aria-label={t('embedLabel')}>
         <p className="note mb-3">{t('embedLabel')}</p>
-        <div className="border-2 border-ink">
-          <ShorSightFrame src={SHORSIGHT_PAGE} title={t('embedTitle')} />
-        </div>
+        <ShorSightFrame src={SHORSIGHT_PAGE} title={t('embedTitle')} />
       </section>
       <section className="lg:hidden"><ShorSightReport /></section>
 
