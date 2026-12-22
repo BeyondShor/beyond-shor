@@ -58,6 +58,15 @@ describe('signature pattern', () => {
     expect(signaturePattern(sig, 'small')).toEqual(signaturePattern(sig, 'small'));
   });
 
+  it('never contains a contour without a segment', () => {
+    for (let i = 0; i < 40; i++) {
+      const hex = i.toString(16).padStart(2, '0').repeat(3309);
+      for (const detail of ['full', 'small'] as const) {
+        expect(JSON.stringify(signaturePattern(hex, detail))).not.toMatch(/lz/);
+      }
+    }
+  });
+
   it('changes when a single byte anywhere in the signature changes', () => {
     const base = signaturePattern(sig, 'small').solid;
     for (const at of [0, 1700, 3308]) {

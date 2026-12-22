@@ -126,7 +126,8 @@ function outlines(z: Float64Array, side: number, level: number, sign: 1 | -1): s
       next.delete(key);
       key = following;
     }
-    if (steps > 3) path += `${loop.trimEnd()}z`;
+    // a contour smaller than a pixel rounds to a single point: nothing to draw
+    if (steps > 3 && !loop.endsWith('l')) path += `${loop.trimEnd()}z`;
   }
   return path;
 }

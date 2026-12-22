@@ -44,7 +44,7 @@ export default function TableOfContents({ headings, label, showLabel }: Props) {
           <a
             href={`#${h.id}`}
             aria-current={activeId === h.id ? 'location' : undefined}
-            className={`quiet block py-2.5 leading-[1.3] ${activeId === h.id ? 'font-bold' : ''}`}
+            className={`quiet block hyphens-auto py-2.5 leading-[1.3] ${activeId === h.id ? 'font-bold' : ''}`}
           >
             {h.text}
           </a>
