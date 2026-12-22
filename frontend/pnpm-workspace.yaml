@@ -3,3 +3,9 @@ ignoredBuiltDependencies:
 
 patchedDependencies:
   '@oqs/liboqs-js': patches/@oqs__liboqs-js.patch
+
+# Security updates the direct dependencies do not pull in yet
+overrides:
+  katex: 0.19.1
+  parse5: ^8.1.1
+  postcss-selector-parser: ^6.1.5
