@@ -2111,5 +2111,12 @@
     "decaps": "Decaps berechnet aus <k>c</k> und <k>dk</k> denselben Schlüssel <k>K</k>.",
     "bytes": "{name}, {n, number} Bytes",
     "caption": "Ablauf mit ML-KEM-768. Ein Quadrat ist ein Byte."
+  },
+  "packetFit": {
+    "fits": "{name} passt",
+    "exceeds": "{name} passt nicht",
+    "aria": "Ciphertext mit {n} Bytes, verglichen mit der Paketgröße von {mtu} Bytes",
+    "ciphertext": "Ciphertext mit {n} Bytes",
+    "caption": "Ein Quadrat ist ein Byte. Die Linie liegt bei {mtu} Bytes, der üblichen MTU. Header brauchen zusätzlich Platz, für den Ciphertext bleibt also noch weniger."
   }
 }

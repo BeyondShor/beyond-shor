@@ -2111,5 +2111,12 @@
     "decaps": "From <k>c</k> and <k>dk</k>, Decaps computes the same key <k>K</k>.",
     "bytes": "{name}, {n, number} bytes",
     "caption": "The exchange with ML-KEM-768. One square is one byte."
+  },
+  "packetFit": {
+    "fits": "{name} fits",
+    "exceeds": "{name} does not fit",
+    "aria": "Ciphertext of {n} bytes, compared with the packet size of {mtu} bytes",
+    "ciphertext": "Ciphertext of {n} bytes",
+    "caption": "One square is one byte. The line marks {mtu} bytes, the usual MTU. Headers take up space as well, which leaves even less for the ciphertext."
   }
 }

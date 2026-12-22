@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Image from 'next/image';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -14,6 +15,8 @@ import { getTranslations } from 'next-intl/server';
 import { slugify } from '@/lib/headings';
 import { Footnotes, rehypeFootnotes, rehypeTableLabels, type NoteLabels, type Source } from '@/lib/footnotes';
 import MlKemFlow from '@/components/design/MlKemFlow';
+import PacketFit from '@/components/design/PacketFit';
+import { splitAfterParagraph } from '@/lib/article-figures';
 
 // ─── Shiki singleton ─────────────────────────────────────────────────────────
 
@@ -130,6 +133,11 @@ function renderMarkdown(key: string, body: string, codeMap: Map<string, string>,
 /** Pictures from Strapi that this site draws itself, by file name */
 const DRAWN: Record<string, () => Promise<React.ReactNode>> = { 'MLKEM.png': MlKemFlow };
 
+/** Figures this site adds to an article, by slug: they follow the paragraph containing `after` */
+const PLACED: Record<string, { after: string; Figure: () => Promise<React.ReactNode> }> = {
+  'ml-kem': { after: 'rfc-editor.org/rfc/rfc7383', Figure: PacketFit },
+};
+
 function Picture({ file, className = '' }: { file: MediaBlock['file']; className?: string }) {
   const url = getStrapiUrl(file?.url);
   if (!url) return null;
@@ -226,7 +234,18 @@ export default async function BlockRenderer({ blocks, autoLinks, currentSlug, fo
   const rendered = blocks.map((block, i) => {
     const key = `${block.__component}-${block.id}`;
     if (block.__component === 'shared.rich-text') {
-      return renderMarkdown(key, bodies[i], codeMaps[i], footnotes ? { notes, labels } : undefined);
+      const markdown = (part: string, body: string) =>
+        renderMarkdown(part, body, codeMaps[i], footnotes ? { notes, labels } : undefined);
+      const placed = PLACED[currentSlug ?? ''];
+      const parts = placed && splitAfterParagraph(bodies[i], placed.after);
+      if (!parts) return markdown(key, bodies[i]);
+      return (
+        <Fragment key={key}>
+          {markdown(`${key}-1`, parts[0])}
+          <div className="art-row"><div className="min-w-0"><placed.Figure /></div></div>
+          {parts[1] && markdown(`${key}-2`, parts[1])}
+        </Fragment>
+      );
     }
     const content =
       block.__component === 'shared.media' ? <Media block={block} />

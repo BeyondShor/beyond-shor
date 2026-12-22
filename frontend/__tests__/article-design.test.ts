@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Element, Root } from 'hast';
 import { Footnotes, isSource, rehypeFootnotes, rehypeTableLabels } from '@/lib/footnotes';
 import { deadlineStatus } from '@/lib/deadlines';
+import { splitAfterParagraph } from '@/lib/article-figures';
 import { signaturePattern } from '@/lib/signature-pattern';
 
 const el = (tagName: string, properties: Element['properties'], children: Element['children']): Element =>
@@ -73,5 +74,13 @@ describe('signature pattern', () => {
       const changed = sig.slice(0, at * 2) + (parseInt(sig.slice(at * 2, at * 2 + 2), 16) ^ 1).toString(16).padStart(2, '0') + sig.slice(at * 2 + 2);
       expect(signaturePattern(changed, 'small').solid).not.toBe(base);
     }
+  });
+});
+
+describe('figures inside an article', () => {
+  it('splits after the paragraph with the marker', () => {
+    expect(splitAfterParagraph('eins\n\nzwei [RFC](x) Ende.\n\n## drei', '(x)')).toEqual(['eins\n\nzwei [RFC](x) Ende.', '## drei']);
+    expect(splitAfterParagraph('eins\r\n\r\nzwei x', 'x')).toEqual(['eins\r\n\r\nzwei x', '']);
+    expect(splitAfterParagraph('eins', 'x')).toBeNull();
   });
 });
