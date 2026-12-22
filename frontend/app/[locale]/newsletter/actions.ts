@@ -1,6 +1,7 @@
 'use server';
 
 import { headers } from 'next/headers';
+import { clientIp } from '@/lib/client-ip';
 import { generateMathChallenge, validateMathChallenge, createRateLimiter } from '@/lib/spam';
 import {
   requestSubscription, confirmSubscription, setLanguage, unsubscribe, plausibleManageLink,
@@ -20,12 +21,6 @@ async function messages(rawLocale: unknown): Promise<{ locale: 'de' | 'en'; n: R
 const signupLimit = createRateLimiter(5, 60 * 60 * 1000);
 // Confirm/preference actions: generous, only against hammering.
 const linkLimit = createRateLimiter(30, 60 * 60 * 1000);
-
-async function clientIp(): Promise<string> {
-  // Only trustworthy behind the nginx reverse proxy (see contact form).
-  const h = await headers();
-  return h.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown';
-}
 
 // ─── Sign-up ──────────────────────────────────────────────────────────────────
 
@@ -60,7 +55,7 @@ export async function subscribeNewsletter(_prev: NewsletterFormState, formData: 
     return { status: 'error', message: n.errorCaptcha, field: 'captcha', refreshChallenge: true };
   }
 
-  if (!signupLimit(await clientIp())) return { status: 'error', message: n.errorRateLimit };
+  if (!signupLimit(clientIp(await headers()))) return { status: 'error', message: n.errorRateLimit };
 
   const email = String(formData.get('email') ?? '').trim();
   if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
@@ -100,7 +95,7 @@ export interface ConfirmState {
 }
 
 export async function confirmNewsletter(_prev: ConfirmState, formData: FormData): Promise<ConfirmState> {
-  if (!linkLimit(await clientIp())) return { status: 'error' };
+  if (!linkLimit(clientIp(await headers()))) return { status: 'error' };
   const token = String(formData.get('t') ?? '');
   if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return { status: 'done', result: 'invalid' };
   try {
@@ -120,7 +115,7 @@ export interface PreferencesState {
 }
 
 export async function savePreferences(_prev: PreferencesState, formData: FormData): Promise<PreferencesState> {
-  if (!linkLimit(await clientIp())) return { status: 'error' };
+  if (!linkLimit(clientIp(await headers()))) return { status: 'error' };
   const id = formData.get('id');
   const t = formData.get('t');
   if (!plausibleManageLink(id, t)) return { status: 'invalid' };

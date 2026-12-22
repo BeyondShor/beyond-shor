@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { clientIp } from '@/lib/client-ip';
 import { headers } from 'next/headers';
 import { randomUUID } from 'crypto';
 import { randomSeed } from '@/lib/rbe/sample';
@@ -8,9 +9,7 @@ import type { ApiSessionResponse, ApiErrorResponse } from '@/lib/rbe-types';
 
 // Setup: the key curator publishes a fresh seed; the CRS A is its SHAKE-256 expansion.
 export async function POST(): Promise<NextResponse<ApiSessionResponse | ApiErrorResponse>> {
-  const hdrs = await headers();
-  const ip = hdrs.get('x-forwarded-for')?.split(',')[0].trim() ?? '0.0.0.0';
-  if (!checkRateLimit(ip)) {
+  if (!checkRateLimit(clientIp(await headers()))) {
     return NextResponse.json({ error: 'rate_limit' }, { status: 429 });
   }
 

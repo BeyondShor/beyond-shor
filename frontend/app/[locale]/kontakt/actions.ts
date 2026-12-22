@@ -1,6 +1,7 @@
 'use server';
 
 import { headers } from 'next/headers';
+import { clientIp } from '@/lib/client-ip';
 import { validateMathChallenge, checkRateLimit } from '@/lib/spam';
 import { sendContactEmail } from '@/lib/mailer';
 
@@ -53,12 +54,7 @@ export async function submitContact(
     };
   }
 
-  const headerStore = await headers();
-  // NOTE: X-Forwarded-For is only trustworthy when the server sits behind
-  // a trusted reverse proxy (Nginx, Caddy, AWS ALB, Cloudflare, …).
-  // Never expose the Next.js process directly to the internet in production.
-  const ip = headerStore.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown';
-  if (!checkRateLimit(ip)) {
+  if (!checkRateLimit(clientIp(await headers()))) {
     return { status: 'error', message: c.errorRateLimit };
   }
 

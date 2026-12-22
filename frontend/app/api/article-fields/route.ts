@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { clientIp } from '@/lib/client-ip';
 
 const STRAPI_URL       = process.env.STRAPI_URL       ?? 'http://localhost:1337';
 const STRAPI_API_TOKEN = process.env.STRAPI_API_TOKEN ?? '';
@@ -36,9 +37,7 @@ function checkRateLimit(ip: string): boolean {
 // ─── Route handler ────────────────────────────────────────────────────────────
 
 export async function GET(req: NextRequest) {
-  // Rate limiting — trust X-Forwarded-For only when behind Nginx (see CI/CD docs).
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown';
-  if (!checkRateLimit(ip)) {
+  if (!checkRateLimit(clientIp(req.headers))) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
   }
 

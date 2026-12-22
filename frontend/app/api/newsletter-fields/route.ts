@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { clientIp } from '@/lib/client-ip';
 import { createRateLimiter } from '@/lib/spam';
 
 const STRAPI_URL = process.env.STRAPI_URL ?? 'http://localhost:1337';
@@ -13,8 +14,7 @@ const limit = createRateLimiter(20, 60_000);
  * 6.6 kB signature; it is loaded here, just like cbom.sig for the CBOM.
  */
 export async function GET(req: NextRequest) {
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown';
-  if (!limit(ip)) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+  if (!limit(clientIp(req.headers))) return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
 
   const { searchParams } = new URL(req.url);
   const documentId = searchParams.get('documentId')?.trim() ?? '';
