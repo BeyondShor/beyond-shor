@@ -5,7 +5,7 @@ Jeder Eintrag enthält: Jahr, Titel, Kategorie, Kurzbeschreibung und optionalen 
 Kategorien: HISTORY | STANDARD | HARDWARE | REGULATION | ESTIMATE | INDUSTRY
 Reihenfolge und Anzahl der Einträge müssen mit timeline_en.md übereinstimmen
 (scripts/migrate-timeline.mjs ordnet DE und EN über die Position zu).
-Stand der Recherche: November 2026.
+Stand der Recherche: 22. Dezember 2026.
 
 ---
 
@@ -78,7 +78,7 @@ Stand der Recherche: November 2026.
 ### 2023 (August)
 **Titel:** Chrome startet hybriden Schlüsselaustausch
 **Kategorie:** INDUSTRY
-**Beschreibung:** Mit Chrome 116 beginnt Google, den hybriden Schlüsselaustausch X25519Kyber768 in TLS auszurollen. Seit Chrome 124 (April 2024) ist er auf dem Desktop standardmäßig aktiv, seit Chrome 131 in der finalen Form X25519MLKEM768. Nach und nach ist so ein großer Teil des Webverkehrs gegen „Harvest Now, Decrypt Later“ geschützt.
+**Beschreibung:** Mit Chrome 116 beginnt Google, den hybriden Schlüsselaustausch X25519Kyber768 in TLS auszurollen. Seit Chrome 124 (April 2024) ist er auf dem Desktop standardmäßig aktiv, seit Chrome 131 in der finalen Form X25519MLKEM768. Nach und nach ist so ein großer Teil des Webverkehrs gegen „Harvest now, decrypt later“ geschützt.
 
 ---
 
@@ -92,7 +92,7 @@ Stand der Recherche: November 2026.
 ### 2024 (August)
 **Titel:** FIPS 203, 204 und 205 veröffentlicht
 **Kategorie:** STANDARD
-**Beschreibung:** NIST veröffentlicht die ersten drei Post-Quanten-Standards: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) und FIPS 205 (SLH-DSA). Damit gibt es eine feste Grundlage für Produkte, Zertifizierungen und Ausschreibungen. FN-DSA (Falcon) soll als FIPS 206 folgen.
+**Beschreibung:** NIST veröffentlicht die ersten drei Post-Quanten-Standards: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) und FIPS 205 (SLH-DSA). Damit gibt es eine feste Grundlage für Produkte, Zertifizierungen und Ausschreibungen. FN-DSA (Falcon) soll als FIPS 206 folgen, ein öffentlicher Entwurf steht im Dezember 2026 noch aus.
 
 ---
 
@@ -114,7 +114,7 @@ Stand der Recherche: November 2026.
 ### 2025 (März)
 **Titel:** NIST wählt HQC als Backup-KEM
 **Kategorie:** STANDARD
-**Beschreibung:** NIST wählt HQC als zusätzlichen KEM aus und beendet damit die vierte Runde. HQC beruht auf fehlerkorrigierenden Codes, also auf anderer Mathematik als ML-KEM, und soll einspringen können, falls sich bei Gitterverfahren Schwächen zeigen. Der fertige Standard ist für 2027 angekündigt.
+**Beschreibung:** NIST wählt HQC als zusätzlichen KEM aus und beendet damit die vierte Runde. HQC beruht auf fehlerkorrigierenden Codes, also auf anderer Mathematik als ML-KEM, und soll einspringen können, falls sich bei Gitterverfahren Schwächen zeigen. Der fertige Standard ist für 2027 angekündigt, der Entwurf (FIPS 207) lässt im Dezember 2026 noch auf sich warten.
 
 ---
 
@@ -156,11 +156,35 @@ Stand der Recherche: November 2026.
 
 ---
 
+### 2026 (Oktober)
+**Titel:** RSA-2048 mit deutlich unter 100.000 Qubits
+**Kategorie:** ESTIMATE
+**Beschreibung:** Neue Schätzungen drücken den Bedarf für RSA-2048 weiter: Iceberg Quantum hatte im Februar knapp 100.000 physische Qubits errechnet und nennt im Oktober 72.000. Alice & Bob kommt mit supraleitenden Cat-Qubits auf 22.593 Qubits und gut drei Tage Rechenzeit.
+**Caveat:** Alle Zahlen sind Schätzungen ohne Begutachtung, und für die 72.000 Qubits lag Ende Oktober noch kein Paper vor. Alice & Bob nimmt an, dass Bit-Flip-Fehler ganz ausbleiben. Gebaut ist keine dieser Maschinen.
+
+---
+
 ### 2026 (Dezember)
 **Titel:** EU: nationale Übergangspläne
 **Kategorie:** REGULATION
 **Beschreibung:** Laut EU-Fahrplan sollen alle Mitgliedstaaten bis Ende 2026 die ersten Schritte gegangen sein: nationale Übergangspläne aufstellen, die eingesetzte Kryptografie inventarisieren und Risiken bewerten.
-**Caveat:** Der Fahrplan ist eine Empfehlung und kein Gesetz. Er hat aber Gewicht, weil sich nationale Behörden wie das BSI daran ausrichten.
+**Caveat:** Der Fahrplan ist eine Empfehlung und kein Gesetz. Er hat aber Gewicht, weil sich nationale Behörden daran ausrichten. In Deutschland haben BMDS, BMI und BSI im Oktober 2026 eine gemeinsame Leitlinie dazu veröffentlicht.
+
+---
+
+### 2026 (Dezember)
+**Titel:** NSA warnt nach KI-Funden vor elliptischen Kurven
+**Kategorie:** HISTORY
+**Beschreibung:** US-Behörden berichten am 2. Dezember, dass KI-Unternehmen Schwächen in eingesetzter Kryptografie gefunden haben. Ein Advisory der NSA fordert Betreiber nationaler Sicherheitssysteme auf, unter anderem alle elliptischen Kurven außer P-384 und P-521 aufzuspüren und den Umstieg auf PQC zu beschleunigen. BSI und NIST stellen daraufhin kürzere Zeitpläne in Aussicht.
+**Caveat:** Welches Verfahren betroffen ist und was ein Angriff kosten würde, ist offiziell nicht bekannt. Die Behörden sehen keine unmittelbare, flächendeckende Bedrohung. Dass es vor allem um 256-Bit-Kurven geht, ist eine Schlussfolgerung aus den Reaktionen von Browsern und Fachleuten.
+
+---
+
+### 2027 (März)
+**Titel:** Chrome sperrt CA-Schlüssel auf P-256
+**Kategorie:** INDUSTRY
+**Beschreibung:** Ab dem 15. März 2027 will Chrome keine Zertifikatsketten mehr akzeptieren, in denen eine CA einen ECDSA-Schlüssel auf P-256 nutzt. Betroffen sind laut Google rund 330 Zwischenzertifikate und drei Roots, unabhängig vom Ausstellungsdatum. Microsoft Edge zieht am selben Tag nach.
+**Caveat:** Es geht nur um die Schlüssel der CAs. Serverzertifikate mit P-256-Schlüssel funktionieren weiter, solange die Kette darüber andere Schlüssel verwendet. Quantensicher ist auch der empfohlene Ersatz P-384 nicht.
 
 ---
 
@@ -172,10 +196,25 @@ Stand der Recherche: November 2026.
 
 ---
 
-### 2029
-**Titel:** Google und Cloudflare wollen fertig sein
+### 2027 (Dezember)
+**Titel:** Cloudflare will komplett quantensicher sein
 **Kategorie:** INDUSTRY
-**Beschreibung:** Google will seine Systeme bis Ende 2029 auf Post-Quanten-Kryptografie umstellen (angekündigt im März 2026), Cloudflare folgt im April 2026 mit demselben Zieljahr. Beide begründen das mit neuen Ressourcenschätzungen und Fortschritten bei Hardware und Fehlerkorrektur. Weil der Schlüsselaustausch vielerorts schon hybrid läuft, steht jetzt die Authentifizierung im Vordergrund, also Signaturen und PKI.
+**Beschreibung:** Cloudflare will bis Ende 2027 alle Produkte und die eigene Infrastruktur vollständig auf Post-Quanten-Kryptografie umgestellt haben, Authentisierung eingeschlossen. Noch im April 2026 war 2029 das Ziel. Anfang Dezember zog das Unternehmen den Termin um zwei Jahre vor und verweist auf Forschung, die durch KI schneller vorankommt.
+
+---
+
+### 2027 (Dezember)
+**Titel:** Microsoft stellt kritische Produkte um
+**Kategorie:** INDUSTRY
+**Beschreibung:** Bis Ende 2027 will Microsoft kritische Produkte und Dienste auf hybride Kryptografie umstellen. Das Ziel ist zweimal vorgerückt: Ursprünglich galt 2033, im Juni 2026 wurde daraus 2029, am 18. Dezember 2026 dann Ende 2027.
+**Caveat:** Was genau zu den kritischen Produkten zählt, will Microsoft Ende Januar 2027 in einem aktualisierten Fahrplan erläutern.
+
+---
+
+### 2029
+**Titel:** Google will umgestellt haben
+**Kategorie:** INDUSTRY
+**Beschreibung:** Google will seine Systeme bis 2029 auf Post-Quanten-Kryptografie umstellen. Angekündigt hat das Unternehmen das im März 2026 und mit Fortschritten bei Hardware und Fehlerkorrektur sowie neuen Ressourcenschätzungen begründet. Weil der Schlüsselaustausch vielerorts schon hybrid läuft, geht es jetzt vor allem um Authentisierung, also um Signaturen und PKI.
 
 ---
 
@@ -198,7 +237,7 @@ Stand der Recherche: November 2026.
 **Titel:** NIST: RSA und ECC werden abgekündigt
 **Kategorie:** REGULATION
 **Beschreibung:** In der finalen Fassung von NIST IR 8547 (Oktober 2026) gelten alle quantenanfälligen Public-Key-Verfahren nach 2030 als abgekündigt (deprecated), also RSA, ECDSA, EdDSA und (EC)DH, unabhängig von der Schlüssellänge. Der Entwurf von November 2024 hatte das nur für Parameter mit 112 Bit Sicherheit wie RSA-2048 vorgesehen. Erlaubt bleiben die Verfahren bis 2035, wer sie weiter nutzt, muss das Risiko aber bewusst abwägen.
-**Caveat:** Für die sensibelsten Systeme der US-Bundesverwaltung gelten nach der Executive Order 14412 (Juni 2026) frühere Fristen: Post-Quanten-Schlüsselaustausch bis Ende 2030, Post-Quanten-Signaturen bis Ende 2031.
+**Caveat:** Diese Daten dürften nicht lange Bestand haben: Am 3. Dezember 2026 kündigte NIST an, bald einen überarbeiteten, strafferen Zeitplan zu veröffentlichen. Für die sensibelsten Systeme der US-Bundesverwaltung gelten nach der Executive Order 14412 (Juni 2026) frühere Fristen: Post-Quanten-Schlüsselaustausch bis Ende 2030, Post-Quanten-Signaturen bis Ende 2031.
 
 ---
 
@@ -220,20 +259,15 @@ Stand der Recherche: November 2026.
 **Titel:** BSI: klassische Schlüsseleinigung nur noch hybrid
 **Kategorie:** REGULATION
 **Beschreibung:** Ab 2032 empfiehlt das BSI Schlüsseleinigung mit RSA oder elliptischen Kurven nur noch in Kombination mit einem Post-Quanten-Verfahren. Wer bis dahin noch rein klassisch arbeitet, weicht von der TR-02102-1 ab.
+**Caveat:** Das Datum kann noch vorrücken. Am 3. Dezember 2026 erklärte das BSI, die bisherigen Zeitpläne müssten voraussichtlich deutlich verkürzt werden, falls KI-Modelle weitere wesentliche Fortschritte gegen klassische Kryptografie machen.
 
 ---
 
-### 2033
-**Titel:** CNSA 2.0: die meisten US-Systeme quantensicher
+### 2031 (Dezember)
+**Titel:** CNSA 2.0 wird in US-Sicherheitssystemen Pflicht
 **Kategorie:** REGULATION
-**Beschreibung:** Nach CNSA 2.0 sollen Browser, Server, Cloud-Dienste und Betriebssysteme in US-Sicherheitssystemen bis 2033 ausschließlich quantensichere Verfahren nutzen. Software- und Firmware-Signaturen sowie klassische Netzwerktechnik sollen schon bis 2030 umgestellt sein. Neue Anschaffungen sollen schon ab Januar 2027 CNSA-2.0-konform sein.
-
----
-
-### 2033
-**Titel:** Microsoft will komplett umgestellt haben
-**Kategorie:** INDUSTRY
-**Beschreibung:** Microsoft will alle eigenen Produkte und Dienste bis 2033 auf quantensichere Verfahren umgestellt haben, erste Funktionen sollen schon ab 2029 bereitstehen. Grundlage ist die Kryptobibliothek SymCrypt, die Windows, Azure und Microsoft 365 gemeinsam nutzen.
+**Beschreibung:** Die NSA schreibt die Verfahren der CNSA 2.0 für nationale Sicherheitssysteme der USA in drei Schritten vor: ab Januar 2027 für neue Anschaffungen, bis Ende 2030 müssen Geräte ohne CNSA-2.0-Unterstützung ausgemustert sein, und bis Ende 2031 sind die Verfahren überall Pflicht, sofern keine Ausnahme gilt.
+**Caveat:** Im ursprünglichen Zeitplan von 2022 stehen für einzelne Produktklassen andere Jahre, etwa 2033 für Browser, Server und Betriebssysteme. Im Dezember 2026 hat die NSA zudem dazu aufgerufen, den Umstieg sofort zu beschleunigen, ohne neue Fristen zu nennen.
 
 ---
 
@@ -248,6 +282,7 @@ Stand der Recherche: November 2026.
 **Titel:** USA: RSA und ECC sollen ganz wegfallen
 **Kategorie:** REGULATION
 **Beschreibung:** Das Memorandum NSM-10 (Mai 2022) gibt der US-Bundesverwaltung 2035 als Ziel vor, das Quantenrisiko so weit wie möglich zu beseitigen. Passend dazu untersagt NIST in der finalen Fassung von IR 8547 (Oktober 2026) quantenanfällige Verfahren wie RSA und ECC nach 2035 ganz (disallowed). Im selben Jahr endet auch die BSI-Frist für klassische Signaturen ohne PQC.
+**Caveat:** NIST hat am 3. Dezember 2026 einen strafferen Zeitplan angekündigt, aber noch keine neuen Daten genannt. 2035 ist deshalb eher als spätester Termin zu lesen.
 
 ---
 

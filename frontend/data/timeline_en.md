@@ -5,7 +5,7 @@ Each entry contains: year, title, category, short description and optional cavea
 Categories: HISTORY | STANDARD | HARDWARE | REGULATION | ESTIMATE | INDUSTRY
 Order and number of entries must match timeline_de.md
 (scripts/migrate-timeline.mjs pairs DE and EN entries by position).
-Research as of November 2026.
+Research as of December 22, 2026.
 
 ---
 
@@ -21,7 +21,7 @@ Research as of November 2026.
 ### 1996
 **Title:** Grover's Algorithm
 **Category:** HISTORY
-**Description:** Lov Grover publishes a quantum algorithm for searching unstructured data. It speeds up brute-force attacks quadratically, which on paper halves the effective strength of symmetric keys: AES-128 would drop to 64 bits. Grover parallelises poorly, though, which is why NIST still considers AES-128 adequate. If you want to be on the safe side, use AES-256, as CNSA 2.0 requires.
+**Description:** Lov Grover publishes a quantum algorithm for searching unstructured data. It speeds up brute-force attacks quadratically, which on paper halves the effective strength of symmetric keys: AES-128 would drop to 64 bits. Grover parallelizes poorly, though, which is why NIST still considers AES-128 adequate. If you want to be on the safe side, use AES-256, as CNSA 2.0 requires.
 
 ---
 
@@ -35,7 +35,7 @@ Research as of November 2026.
 ### 2016 (December)
 **Title:** NIST Launches the PQC Competition
 **Category:** STANDARD
-**Description:** NIST formally calls for submissions of post-quantum schemes for key exchange and signatures. The process is public: anyone may analyse and attack the candidates.
+**Description:** NIST formally calls for submissions of post-quantum schemes for key exchange and signatures. The process is public: anyone may analyze and attack the candidates.
 
 ---
 
@@ -50,7 +50,7 @@ Research as of November 2026.
 **Title:** Google Sycamore and "Quantum Supremacy"
 **Category:** HARDWARE
 **Description:** Google's Sycamore processor uses 53 working qubits to solve a purpose-built sampling problem in 200 seconds. By Google's estimate, a classical supercomputer would need 10,000 years.
-**Caveat:** The problem has no practical or cryptographic use. IBM countered that an optimised classical approach would take about two and a half days, and later work has sped up classical simulation further. Nothing follows from this result for today's cryptography.
+**Caveat:** The problem has no practical or cryptographic use. IBM countered that an optimized classical approach would take about two and a half days, and later work has sped up classical simulation further. Nothing follows from this result for today's cryptography.
 
 ---
 
@@ -64,7 +64,7 @@ Research as of November 2026.
 ### 2022 (July)
 **Title:** NIST Picks Kyber, Dilithium, Falcon and SPHINCS+
 **Category:** STANDARD
-**Description:** After three rounds, NIST announces the first schemes to be standardised: CRYSTALS-Kyber for key exchange, and CRYSTALS-Dilithium, Falcon and SPHINCS+ for signatures. They later become ML-KEM, ML-DSA, FN-DSA and SLH-DSA.
+**Description:** After three rounds, NIST announces the first schemes to be standardized: CRYSTALS-Kyber for key exchange, and CRYSTALS-Dilithium, Falcon and SPHINCS+ for signatures. They later become ML-KEM, ML-DSA, FN-DSA and SLH-DSA.
 
 ---
 
@@ -92,14 +92,14 @@ Research as of November 2026.
 ### 2024 (August)
 **Title:** FIPS 203, 204 and 205 Published
 **Category:** STANDARD
-**Description:** NIST publishes the first three post-quantum standards: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA). Products, certifications and procurement now have a fixed basis. FN-DSA (Falcon) is to follow as FIPS 206.
+**Description:** NIST publishes the first three post-quantum standards: FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA). Products, certifications and procurement now have a fixed basis. FN-DSA (Falcon) is to follow as FIPS 206; as of December 2026, there is no public draft yet.
 
 ---
 
 ### 2024 (December)
 **Title:** Google Willow: Error Correction Below Threshold
 **Category:** HARDWARE
-**Description:** Google's 105-qubit Willow chip demonstrates quantum error correction below threshold: each time the surface code grows, the logical error rate drops, roughly by half each step. It is an important step towards fault-tolerant machines. It poses no threat to today's cryptography yet.
+**Description:** Google's 105-qubit Willow chip demonstrates quantum error correction below threshold: each time the surface code grows, the logical error rate drops, roughly by half each step. It is an important step toward fault-tolerant machines. It poses no threat to today's cryptography yet.
 
 ---
 
@@ -114,7 +114,7 @@ Research as of November 2026.
 ### 2025 (March)
 **Title:** NIST Selects HQC as Backup KEM
 **Category:** STANDARD
-**Description:** NIST selects HQC as an additional KEM, which concludes round four. HQC is based on error-correcting codes, so on different mathematics than ML-KEM, and is meant to step in should lattice schemes show weaknesses. The final standard is announced for 2027.
+**Description:** NIST selects HQC as an additional KEM, which concludes round four. HQC is based on error-correcting codes, so on different mathematics than ML-KEM, and is meant to step in should lattice schemes show weaknesses. The final standard is announced for 2027; the draft (FIPS 207) was still outstanding in December 2026.
 
 ---
 
@@ -156,11 +156,35 @@ Research as of November 2026.
 
 ---
 
+### 2026 (October)
+**Title:** RSA-2048 with Well Under 100,000 Qubits
+**Category:** ESTIMATE
+**Description:** New estimates push the requirement for RSA-2048 down further. Iceberg Quantum had calculated just under 100,000 physical qubits in February and puts the figure at 72,000 in October. Alice & Bob arrives at 22,593 superconducting cat qubits and a good three days of computing time.
+**Caveat:** None of these figures has been peer-reviewed, and as of late October there was no paper behind the 72,000. Alice & Bob assumes that bit-flip errors do not occur at all. None of these machines has been built.
+
+---
+
 ### 2026 (December)
 **Title:** EU: National Transition Plans
 **Category:** REGULATION
 **Description:** According to the EU roadmap, all member states should have taken the first steps by the end of 2026: drawing up national transition plans, taking inventory of the cryptography in use and assessing the risks.
-**Caveat:** The roadmap is a recommendation, not a law. It carries weight, though, because national authorities such as the BSI align with it.
+**Caveat:** The roadmap is a recommendation, not a law. It carries weight, though, because national authorities align with it. In Germany, two federal ministries (BMDS and BMI) and the BSI published a joint guideline in October 2026.
+
+---
+
+### 2026 (December)
+**Title:** NSA Warns About Elliptic Curves After AI Findings
+**Category:** HISTORY
+**Description:** On December 2, US agencies report that AI companies have found weaknesses in cryptography that is in use today. An NSA advisory tells operators of national security systems to track down, among other things, all elliptic curves other than P-384 and P-521, and to speed up the move to PQC. BSI and NIST respond by signaling shorter timelines.
+**Caveat:** Which algorithm is affected and what an attack would cost has not been disclosed officially. The agencies see no immediate, widespread threat. That this is mainly about 256-bit curves is an inference from how browsers and experts have reacted.
+
+---
+
+### 2027 (March)
+**Title:** Chrome Blocks CA Keys on P-256
+**Category:** INDUSTRY
+**Description:** From March 15, 2027, Chrome plans to reject certificate chains in which a CA uses an ECDSA key on P-256. According to Google, this affects about 330 intermediates and three roots, regardless of when a certificate was issued. Microsoft Edge follows on the same day.
+**Caveat:** This is only about CA keys. Server certificates with a P-256 key keep working as long as the chain above them uses other keys. The recommended replacement, P-384, is not quantum-safe either.
 
 ---
 
@@ -172,10 +196,25 @@ Research as of November 2026.
 
 ---
 
-### 2029
-**Title:** Google and Cloudflare Aim to Be Done
+### 2027 (December)
+**Title:** Cloudflare Aims to Be Fully Quantum-Safe
 **Category:** INDUSTRY
-**Description:** Google aims to move its systems to post-quantum cryptography by the end of 2029 (announced in March 2026), and Cloudflare followed in April 2026 with the same target year. Both cite new resource estimates and progress in hardware and error correction. Since key exchange already runs in hybrid mode in many places, the focus is now on authentication, meaning signatures and PKI.
+**Description:** Cloudflare wants all of its products and its own infrastructure, authentication included, to be fully post-quantum by the end of 2027. As recently as April 2026, the target was 2029. In early December the company moved the date up by two years, pointing to research that AI is speeding up.
+
+---
+
+### 2027 (December)
+**Title:** Microsoft Switches Critical Products
+**Category:** INDUSTRY
+**Description:** Microsoft wants critical products and services moved to hybrid cryptography by the end of 2027. The target has moved up twice: originally it was 2033, in June 2026 it became 2029, and on December 18, 2026, the end of 2027.
+**Caveat:** Microsoft plans to publish an updated roadmap in late January 2027 that should clarify which products count as critical.
+
+---
+
+### 2029
+**Title:** Google Aims to Be Done
+**Category:** INDUSTRY
+**Description:** Google aims to move its systems to post-quantum cryptography by 2029. It announced the goal in March 2026, citing progress in hardware and error correction as well as new resource estimates. Since key exchange already runs in hybrid mode in many places, the work is now mostly about authentication, meaning signatures and PKI.
 
 ---
 
@@ -198,7 +237,7 @@ Research as of November 2026.
 **Title:** NIST: RSA and ECC Get Deprecated
 **Category:** REGULATION
 **Description:** In the final version of NIST IR 8547 (October 2026), all quantum-vulnerable public-key algorithms, i.e. RSA, ECDSA, EdDSA and (EC)DH, are deprecated after 2030, regardless of key size. The November 2024 draft had planned this only for parameters at 112-bit security such as RSA-2048. The algorithms remain allowed until 2035, but anyone who keeps using them has to weigh the risk deliberately.
-**Caveat:** For the US federal government's most sensitive systems, Executive Order 14412 (June 2026) sets earlier deadlines: post-quantum key establishment by the end of 2030 and post-quantum signatures by the end of 2031.
+**Caveat:** These dates may not last: on December 3, 2026, NIST said it will soon release a revised, more aggressive timeline. For the US federal government's most sensitive systems, Executive Order 14412 (June 2026) sets earlier deadlines: post-quantum key establishment by the end of 2030 and post-quantum signatures by the end of 2031.
 
 ---
 
@@ -220,20 +259,15 @@ Research as of November 2026.
 **Title:** BSI: Classical Key Agreement Only in Hybrid
 **Category:** REGULATION
 **Description:** From 2032, the BSI only recommends key agreement with RSA or elliptic curves in combination with a post-quantum scheme. Anyone still relying on classical key agreement alone by then deviates from TR-02102-1.
+**Caveat:** The date may still move up. On December 3, 2026, the BSI said that existing timelines would probably have to be shortened considerably if AI models make further major advances against classical cryptography.
 
 ---
 
-### 2033
-**Title:** CNSA 2.0: Most US Systems Quantum-Safe
+### 2031 (December)
+**Title:** CNSA 2.0 Becomes Mandatory for US Security Systems
 **Category:** REGULATION
-**Description:** Under CNSA 2.0, browsers, servers, cloud services and operating systems in US national security systems are to use quantum-safe algorithms exclusively by 2033. Software and firmware signing and traditional networking equipment are to switch by 2030. New acquisitions are expected to be CNSA 2.0 compliant from January 2027.
-
----
-
-### 2033
-**Title:** Microsoft Aims for a Complete Switch
-**Category:** INDUSTRY
-**Description:** Microsoft wants all its products and services moved to quantum-safe algorithms by 2033, with first capabilities available from 2029. The foundation is SymCrypt, the cryptographic library shared by Windows, Azure and Microsoft 365.
+**Description:** The NSA is making the CNSA 2.0 algorithms mandatory for US national security systems in three steps: for new acquisitions from January 2027, with equipment that cannot support CNSA 2.0 phased out by the end of 2030, and everywhere by the end of 2031 unless an exemption applies.
+**Caveat:** The original 2022 schedule lists other years for individual product classes, such as 2033 for browsers, servers and operating systems. In December 2026, the NSA also called for the transition to be accelerated immediately, without setting new dates.
 
 ---
 
@@ -248,6 +282,7 @@ Research as of November 2026.
 **Title:** US: RSA and ECC to Be Phased Out Entirely
 **Category:** REGULATION
 **Description:** The NSM-10 memorandum (May 2022) sets 2035 as the goal for the US federal government to mitigate quantum risk as far as feasible. In line with this, the final version of NIST IR 8547 (October 2026) disallows quantum-vulnerable algorithms such as RSA and ECC entirely after 2035. The BSI deadline for classical signatures without PQC also ends that year.
+**Caveat:** On December 3, 2026, NIST announced a more aggressive timeline but has not given new dates yet. Read 2035 as the latest possible date.
 
 ---
 
