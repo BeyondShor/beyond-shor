@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { Link, getPathname } from '@/i18n/navigation';
 import { LEGACY_SLUGS } from '@/lib/legacy-slugs';
-import { getArticleBySlug, getAllArticleSlugs, getArticleSlugByDocumentId, getStrapiUrl, getAllArticleLinks, getRelatedArticles } from '@/lib/strapi';
+import { getArticleBySlug, getArticleSlugByDocumentId, getStrapiUrl, getAllArticleLinks, getRelatedArticles } from '@/lib/strapi';
 import BlockRenderer from '@/components/BlockRenderer';
 import JsonLd from '@/components/JsonLd';
 import PqcSignatureBadge from '@/components/PqcSignatureBadge';
@@ -15,20 +15,9 @@ import NewsletterSignup from '@/components/NewsletterSignup';
 import { extractHeadings } from '@/lib/headings';
 import { goLiveDate } from '@/lib/types';
 
-// ─── Static Params ─────────────────────────────────────────────────────────────
-
-export async function generateStaticParams() {
-  const results: { locale: string; slug: string }[] = [];
-  for (const locale of ['de', 'en']) {
-    try {
-      const slugs = await getAllArticleSlugs(locale);
-      slugs.forEach((slug) => results.push({ locale, slug }));
-    } catch {
-      // Strapi offline — no static params for this locale
-    }
-  }
-  return results;
-}
+// No generateStaticParams here: the root layout reads the locale from the request, so this
+// route renders dynamically anyway. With an empty list (Strapi unreachable during a build)
+// Next.js would treat the route as static and answer every article with a 500.
 
 // ─── Metadata ─────────────────────────────────────────────────────────────────
 
@@ -64,7 +53,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       publishedTime: goLiveDate(article),
       modifiedTime: article.updatedAt,
       authors: article.author?.name ? [article.author.name] : undefined,
-      images: [{ url: '/og-default.png', width: 1200, height: 630, alt: 'Beyond Shor — Post-Quantum Cryptography' }],
+      images: [{ url: '/og-default.png', width: 1200, height: 630, alt: 'Beyond Shor: Post-Quantum Cryptography' }],
     },
   };
 }
@@ -213,12 +202,14 @@ export default async function ArticlePage({ params }: PageProps) {
           />
         )}
 
+        <TableOfContents headings={headings} locale={locale} variant="inline" />
+
         {/* Content blocks */}
         {article.blocks?.length > 0 && (
           <BlockRenderer blocks={article.blocks} autoLinks={autoLinks} currentSlug={slug} />
         )}
 
-        <TableOfContents headings={headings} locale={locale} />
+        <TableOfContents headings={headings} locale={locale} variant="margin" />
 
         {/* Back link + Share */}
         <div className="mt-16 pt-8 border-t border-[var(--color-border)] flex items-center justify-between">
