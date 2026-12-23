@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:076e8b97-d620-4435-815f-9b9f036a5f86",
+  "serialNumber": "urn:uuid:05706361-c4ea-4011-8dab-989fe773cf56",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-23T13:26:07.649441+00:00",
+    "timestamp": "2026-12-23T13:35:50.234325+00:00",
     "tools": {
       "components": [
         {
@@ -26,7 +26,7 @@
       },
       {
         "name": "crypto:knowledgeBaseRevision",
-        "value": "2026-12-05"
+        "value": "2026-12-23"
       },
       {
         "name": "crypto:source",
@@ -34,7 +34,7 @@
       },
       {
         "name": "crypto:provenance",
-        "value": "{\"label\": \"beyond-shor\", \"webUrl\": \"https://github.com/BeyondShor/beyond-shor\", \"host\": \"github\", \"commit\": \"2cab889683ace77dbe984459049747c705adb980\", \"pathPrefix\": \"\"}"
+        "value": "{\"label\": \"beyond-shor\", \"webUrl\": \"https://github.com/BeyondShor/beyond-shor\", \"host\": \"github\", \"commit\": \"244aefee707eb4a3a40554326781b1ca1c7dc35a\", \"pathPrefix\": \"\"}"
       },
       {
         "name": "crypto:coverage",
@@ -519,7 +519,7 @@
         },
         {
           "name": "crypto:classicalStatus",
-          "value": "secure"
+          "value": "weak"
         },
         {
           "name": "crypto:family",
@@ -535,7 +535,7 @@
         },
         {
           "name": "crypto:rationale",
-          "value": "NIST P-256 elliptic curve (key agreement unless the source shows only signing; the curve alone does not say); broken by Shor's algorithm."
+          "value": "NIST P-256 elliptic curve (key agreement unless the source shows only signing; the curve alone does not say); broken by Shor's algorithm. Rated weak as a precaution: Google Chrome (2026-12-03) and Microsoft Edge (2026-12-04) will stop accepting CA keys on P-256 from 2027-03-15. The announcements followed the NSA advisory of 2026-12-02, which cited undisclosed discoveries against cryptography in use. No agency has named the affected algorithm and no attack on P-256 is public. Prefer P-384 as the classical algorithm. https://blog.google/security/keeping-https-connections-safe-in-chrome/"
         },
         {
           "name": "crypto:library",
