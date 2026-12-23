@@ -290,11 +290,15 @@
     "newsletterSigPlaceholder": "leer lassen, um die gespeicherte Signatur zu prüfen",
     "newsletterStepFetch": "Ausgabe",
     "newsletterStepSigStored": "Signatur (gespeichert)",
-    "picturesTitle": "Was die Bilder der Artikel zeigen",
-    "picturesWhat": "Jeder signierte Artikel hat ein eigenes Bild. Es ist aus der ML-DSA-Signatur des Artikels berechnet, nicht gezeichnet und nicht von einer KI erzeugt. Dieselbe Signatur ergibt immer dasselbe Bild. Wird ein Artikel geändert und neu signiert, bekommt er auch ein neues Bild.",
+    "picturesTitle": "Was die Signaturbilder zeigen",
+    "picturesWhat": "Zu jeder Signatur auf dieser Website gehört ein eigenes Bild, ob sie einen Artikel, eine Newsletter-Ausgabe, die CBOM oder eine Datei des PQC-Lagebilds schützt. Es ist aus der ML-DSA-Signatur berechnet, nicht gezeichnet und nicht von einer KI erzeugt. Dieselbe Signatur ergibt immer dasselbe Bild. Wird ein Inhalt geändert und neu signiert, entsteht auch ein neues Bild.",
     "picturesHow": "Aus den 3.309 Byte der Signatur berechnet SHA-512 zunächst 64 Byte. Sie legen fest, wie viele Wellen sich im Bild überlagern (6 bis 17) und welche Richtung, Länge, Lage und Stärke jede davon hat. Die Höhenlinien dieser Überlagerung begrenzen die gefüllten und die schraffierten Flächen. Kippt in der Signatur ein einziges Bit, liefert SHA-512 völlig andere Werte und es entsteht ein anderes Bild.",
-    "picturesWhy": "Mathematisch ist das Bild ein ebener Schnitt durch ein Gitter mit so vielen Dimensionen, wie es Wellen gibt. Im Gitter wiederholt sich das Muster regelmäßig, in der Ebene im Allgemeinen nicht, ähnlich wie bei einem Quasikristall. Das ist eine Anspielung auf ML-DSA, dessen Sicherheit auf schwierigen Problemen in Gittern mit sehr vielen Dimensionen beruht. Ein Sicherheitsmerkmal ist das Bild nicht: Ob ein Artikel unverändert ist, zeigt nur die Prüfung der Signatur.",
-    "picturesCaption": "Das Bild zur eingegebenen Signatur"
+    "picturesWhy": "Mathematisch ist das Bild ein ebener Schnitt durch ein Gitter mit so vielen Dimensionen, wie es Wellen gibt. Im Gitter wiederholt sich das Muster regelmäßig, in der Ebene im Allgemeinen nicht, ähnlich wie bei einem Quasikristall. Das ist eine Anspielung auf ML-DSA, dessen Sicherheit auf schwierigen Problemen in Gittern mit sehr vielen Dimensionen beruht. Ein Sicherheitsmerkmal ist das Bild nicht: Ob ein Inhalt unverändert ist, zeigt nur die Prüfung der Signatur.",
+    "picturesCaption": "Das Bild zur eingegebenen Signatur",
+    "picturesCaptionLoaded": "Das Bild zur geprüften Signatur",
+    "filePictureLabel": "Muster aus der ML-DSA-Signatur dieser Datei",
+    "filePictureNote": "Das Bild ist aus dieser Signatur berechnet.",
+    "filePictureLink": "Was es zeigt"
   },
   "playground": {
     "pageTitle": "Playground für hybride Verschlüsselung",

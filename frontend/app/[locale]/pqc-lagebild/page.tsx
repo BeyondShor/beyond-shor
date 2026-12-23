@@ -10,6 +10,7 @@ import LagebildExplorer, { type HistoryPoint } from '@/components/pqc-lagebild/L
 import MatrixTable from '@/components/pqc-lagebild/MatrixTable';
 import LiveConnection from '@/components/pqc-lagebild/LiveConnection';
 import { Section, StackedBar, type Part } from '@/components/pqc-lagebild/charts';
+import SignedFileBox from '@/components/SignedFileBox';
 import NewsletterSignup from '@/components/NewsletterSignup';
 
 // Data arrives once a month from the pull job; re-read the directory at most hourly.
@@ -137,14 +138,16 @@ export default async function PqcLagebildPage({ params }: PageProps) {
           <p>{t('methodText')}</p>
           <p className="mt-4"><Link href="/pqc-lagebild/methodik" className="btn btn-outline">{t('methodLink')}</Link></p>
           {ds && latest && (
-            <div className="mt-8 bg-pan p-6">
-              <p>{t('signed', { month: formatMonth(ds.month, locale) })}</p>
-              <p className="mt-3 break-words font-mono text-base">{latest.sig.slice(0, 64).match(/../g)?.join(' ')} …</p>
-              <p className="mt-[18px] flex flex-wrap gap-3">
-                <Link href={{ pathname: '/verify', query: { mode: 'lagebild', file: latest.file } }} className="btn">{t('sigVerifyLink')}</Link>
-                <a href={`/api/pqc-lagebild/${latest.file}`} download={latest.file} className="btn btn-outline">{t('dataJson')}</a>
-              </p>
-              <p className="note mt-4">{t('meta.measured')}: {new Date(ds.scan.finishedAt).toLocaleDateString(locale, { dateStyle: 'long', timeZone: 'Europe/Berlin' })}</p>
+            <div className="mt-8">
+              <SignedFileBox
+                text={t('signed', { month: formatMonth(ds.month, locale) })}
+                sig={latest.sig}
+                verify={{ mode: 'lagebild', file: latest.file }}
+                verifyLabel={t('sigVerifyLink')}
+                download={{ href: `/api/pqc-lagebild/${latest.file}`, name: latest.file, label: t('dataJson') }}
+              >
+                <p className="note mt-4">{t('meta.measured')}: {new Date(ds.scan.finishedAt).toLocaleDateString(locale, { dateStyle: 'long', timeZone: 'Europe/Berlin' })}</p>
+              </SignedFileBox>
             </div>
           )}
         </Section>

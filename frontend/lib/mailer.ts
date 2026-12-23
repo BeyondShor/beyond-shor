@@ -60,23 +60,24 @@ export async function sendContactEmail(payload: ContactPayload): Promise<void> {
       payload.message,
     ].join('\n'),
     html: `
-      <div style="font-family:system-ui,sans-serif;max-width:600px;color:#1e293b">
-        <h2 style="color:#06b6d4;margin-bottom:16px">Neue Kontaktanfrage — Beyond Shor</h2>
+      <div style="font-family:'Schibsted Grotesk',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:1.55;max-width:620px;color:#13162e">
+        <p style="margin:0 0 24px;padding-bottom:12px;border-bottom:2px solid #13162e;font-size:20px;font-weight:700">Beyond Shor</p>
+        <h2 style="font-size:24px;font-weight:500;letter-spacing:-.02em;margin:0 0 16px">Neue Kontaktanfrage</h2>
         <table cellpadding="6" style="border-collapse:collapse;margin-bottom:16px">
           <tr>
-            <td style="font-weight:600;padding-right:16px">Name</td>
+            <td style="font-weight:700;padding-right:16px">Name</td>
             <td>${escapeHtml(payload.name)}</td>
           </tr>
           <tr>
-            <td style="font-weight:600;padding-right:16px">E-Mail</td>
-            <td><a href="mailto:${escapeHtml(payload.email)}" style="color:#06b6d4">${escapeHtml(payload.email)}</a></td>
+            <td style="font-weight:700;padding-right:16px">E-Mail</td>
+            <td><a href="mailto:${escapeHtml(payload.email)}" style="color:#13162e">${escapeHtml(payload.email)}</a></td>
           </tr>
           <tr>
-            <td style="font-weight:600;padding-right:16px">Betreff</td>
+            <td style="font-weight:700;padding-right:16px">Betreff</td>
             <td>${escapeHtml(payload.subject)}</td>
           </tr>
         </table>
-        <hr style="border:none;border-top:1px solid #e2e8f0;margin:16px 0"/>
+        <hr style="border:none;border-top:1px solid #c9cddd;margin:16px 0"/>
         <p style="white-space:pre-wrap;line-height:1.6">${escapeHtml(payload.message)}</p>
       </div>
     `,

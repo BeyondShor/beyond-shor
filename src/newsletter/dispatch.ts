@@ -41,7 +41,7 @@ function contentOf(row: any): IssueContent {
     preheader: row.preheader,
     bodyHtml: markdownToMailHtml(row.body ?? ''),
     bodyText: markdownToText(row.body ?? ''),
-    signed: Boolean(row.pqcSignature),
+    signature: row.pqcSignature,
   };
 }
 

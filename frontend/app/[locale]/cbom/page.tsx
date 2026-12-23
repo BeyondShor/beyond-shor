@@ -5,7 +5,7 @@ import { join } from 'path';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { createHighlighter } from 'shiki';
 import PageHeader from '@/components/design/PageHeader';
-import CbomSignatureBadge from '@/components/CbomSignatureBadge';
+import SignedFileBox from '@/components/SignedFileBox';
 import ShorSightFrame from '@/components/ShorSightFrame';
 import ShorSightReport from '@/components/ShorSightReport';
 import cbomData from '@/public/cbom.json';
@@ -121,7 +121,15 @@ export default async function CbomPage({ params }: PageProps) {
               </div>
             ))}
           </dl>
-          {cbomSig && <CbomSignatureBadge sig={cbomSig} />}
+          {cbomSig && (
+            <SignedFileBox
+              text={t('sigText')}
+              sig={cbomSig}
+              verify={{ mode: 'cbom' }}
+              verifyLabel={t('sigVerifyLink')}
+              download={{ href: '/cbom.json', name: 'cbom.json', label: t('downloadBtn') }}
+            />
+          )}
         </div>
       </div>
 

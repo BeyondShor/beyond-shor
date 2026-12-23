@@ -11,14 +11,21 @@ export interface Mail {
   text: string;
 }
 
+// Light colours of the website (frontend/app/globals.css). Mails stay light: dark
+// variants need media queries, which several mail clients strip.
 const C = {
-  bg: '#f1f5f9',
-  card: '#ffffff',
-  text: '#1e293b',
-  muted: '#64748b',
-  border: '#e2e8f0',
-  primary: '#0891b2',
+  bg: '#fbfbfd',
+  pan: '#eef0f7',
+  ink: '#13162e',
+  muted: '#50556f',
+  line: '#c9cddd',
+  warn: '#755600',
 };
+
+const FONT = "'Schibsted Grotesk',-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+const MONO = "'Atkinson Hyperlegible Mono',Consolas,Menlo,monospace";
+const LINK = `color:${C.ink};text-decoration:underline`;
+const H1 = `font-size:28px;line-height:1.15;font-weight:500;letter-spacing:-.02em;margin:0 0 20px;color:${C.ink}`;
 
 export function escapeHtml(s: string): string {
   return s
@@ -32,20 +39,20 @@ export function escapeHtml(s: string): string {
 // ─── Markdown → mail HTML ─────────────────────────────────────────────────────
 
 const STYLES: Record<string, string> = {
-  h1: `font-size:22px;line-height:1.3;margin:28px 0 12px;color:${C.text}`,
-  h2: `font-size:19px;line-height:1.35;margin:26px 0 10px;color:${C.text}`,
-  h3: `font-size:16px;line-height:1.4;margin:22px 0 8px;color:${C.text}`,
-  p: 'margin:0 0 14px',
-  ul: 'margin:0 0 14px;padding-left:22px',
-  ol: 'margin:0 0 14px;padding-left:22px',
+  h1: `font-size:24px;line-height:1.2;font-weight:500;letter-spacing:-.02em;margin:34px 0 12px;color:${C.ink}`,
+  h2: `font-size:22px;line-height:1.2;font-weight:500;letter-spacing:-.02em;margin:34px 0 12px;color:${C.ink}`,
+  h3: `font-size:18px;line-height:1.3;font-weight:700;margin:26px 0 8px;color:${C.ink}`,
+  p: 'margin:0 0 16px',
+  ul: 'margin:0 0 16px;padding-left:22px',
+  ol: 'margin:0 0 16px;padding-left:22px',
   li: 'margin:0 0 6px',
-  blockquote: `margin:0 0 14px;padding:4px 0 4px 14px;border-left:3px solid ${C.primary};color:${C.muted}`,
-  code: `font-family:Consolas,Menlo,monospace;font-size:13px;background:${C.bg};padding:1px 4px;border-radius:3px`,
-  pre: `background:${C.bg};padding:12px;border-radius:6px;overflow-x:auto;font-size:13px;margin:0 0 14px`,
-  table: `border-collapse:collapse;width:100%;margin:0 0 14px;font-size:14px`,
-  th: `border:1px solid ${C.border};padding:6px 8px;text-align:left;background:${C.bg}`,
-  td: `border:1px solid ${C.border};padding:6px 8px`,
-  hr: `border:none;border-top:1px solid ${C.border};margin:24px 0`,
+  blockquote: `margin:0 0 16px;padding:2px 0 2px 16px;border-left:2px solid ${C.ink};color:${C.ink}`,
+  code: `font-family:${MONO};font-size:14px;background:${C.pan};padding:1px 4px`,
+  pre: `background:${C.pan};padding:14px;overflow-x:auto;font-size:14px;margin:0 0 16px`,
+  table: `border-collapse:collapse;width:100%;margin:0 0 16px;font-size:15px;line-height:1.4`,
+  th: `border-bottom:2px solid ${C.ink};padding:8px 12px 8px 0;text-align:left;vertical-align:bottom`,
+  td: `border-bottom:1px solid ${C.line};padding:8px 12px 8px 0;vertical-align:top`,
+  hr: `border:none;border-top:1px solid ${C.line};margin:28px 0`,
 };
 
 const md = new Marked({ gfm: true, breaks: false });
@@ -64,10 +71,12 @@ export function markdownToMailHtml(markdown: string): string {
   for (const [tag, style] of Object.entries(STYLES)) {
     html = html.replace(new RegExp(`<${tag}(\\s[^>]*)?>`, 'g'), (_m, attrs = '') => `<${tag}${attrs} style="${style}">`);
   }
-  // Links: brand colour; relative links are made absolute so they work in a mail.
+  // The last paragraph of a quote would stretch its border
+  html = html.replace(/<p style="[^"]*">((?:(?!<p[ >])[\s\S])*?)<\/p>\s*<\/blockquote>/g, '<p style="margin:0">$1</p></blockquote>');
+  // Links: underlined ink, as on the website; relative links are made absolute so they work in a mail.
   html = html.replace(/<a href="([^"]*)"/g, (_m, href: string) => {
     const abs = href.startsWith('/') ? `${siteUrl()}${href}` : href;
-    return `<a href="${abs}" style="color:${C.primary};text-decoration:underline"`;
+    return `<a href="${abs}" style="${LINK}"`;
   });
   return html;
 }
@@ -97,15 +106,15 @@ function layout(opts: { lang: Lang; preheader?: string; title?: string; content:
 <body style="margin:0;padding:0;background:${C.bg};">
 ${pre}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.bg};">
-<tr><td align="center" style="padding:24px 12px;">
+<tr><td align="center" style="padding:20px 18px 32px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;">
-<tr><td style="padding:0 4px 14px;font-family:Consolas,Menlo,monospace;font-size:13px;letter-spacing:.08em;color:${C.primary};">
-<a href="${siteUrl()}/${opts.lang}" style="color:${C.primary};text-decoration:none;">// BEYOND SHOR</a>
+<tr><td style="padding:0 0 12px;border-bottom:2px solid ${C.ink};font-family:${FONT};font-size:20px;font-weight:700;color:${C.ink};">
+<a href="${siteUrl()}/${opts.lang}" style="color:${C.ink};text-decoration:none;">Beyond Shor</a>
 </td></tr>
-<tr><td style="background:${C.card};border:1px solid ${C.border};border-radius:10px;padding:28px 28px 16px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:${C.text};">
+<tr><td style="padding:28px 0 32px;font-family:${FONT};font-size:17px;line-height:1.55;color:${C.ink};">
 ${opts.content}
 </td></tr>
-<tr><td style="padding:16px 8px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:${C.muted};text-align:center;">
+<tr><td style="padding:16px 0 0;border-top:2px solid ${C.ink};font-family:${FONT};font-size:14px;line-height:1.6;color:${C.muted};">
 ${opts.footer}
 </td></tr>
 </table>
@@ -116,8 +125,8 @@ ${opts.footer}
 }
 
 function button(href: string, label: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 20px;"><tr><td style="border-radius:6px;background:${C.primary};">
-<a href="${href}" style="display:inline-block;padding:12px 22px;font-weight:600;font-size:15px;color:#ffffff;text-decoration:none;border-radius:6px;">${escapeHtml(label)}</a>
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:20px 0 24px;"><tr><td style="background:${C.ink};">
+<a href="${href}" style="display:inline-block;padding:13px 22px;font-weight:500;font-size:17px;line-height:1.3;color:${C.bg};text-decoration:none;">${escapeHtml(label)}</a>
 </td></tr></table>`;
 }
 
@@ -145,7 +154,7 @@ export function confirmMail(lang: Lang, link: string): Mail {
       html: layout({
         lang,
         title: 'Newsletter-Anmeldung bestätigen',
-        content: `<h1 style="font-size:20px;margin:0 0 14px;">Fast geschafft</h1><p style="margin:0 0 14px;">${intro}</p><p style="margin:0 0 6px;">${ask}</p>${button(link, 'Anmeldung bestätigen')}<p style="margin:0 0 14px;font-size:13px;color:${C.muted};">${ignore}</p>`,
+        content: `<h1 style="${H1}">Fast geschafft</h1><p style="margin:0 0 14px;">${intro}</p><p style="margin:0 0 6px;">${ask}</p>${button(link, 'Anmeldung bestätigen')}<p style="margin:0 0 14px;font-size:15px;color:${C.muted};">${ignore}</p>`,
         footer: legal.html,
       }),
       text: `Fast geschafft\n\n${intro}\n\n${ask}\n\n${link}\n\n${ignore}\n\n--\n${legal.text}\n`,
@@ -159,7 +168,7 @@ export function confirmMail(lang: Lang, link: string): Mail {
     html: layout({
       lang,
       title: 'Confirm your newsletter subscription',
-      content: `<h1 style="font-size:20px;margin:0 0 14px;">Almost done</h1><p style="margin:0 0 14px;">${intro}</p><p style="margin:0 0 6px;">${ask}</p>${button(link, 'Confirm subscription')}<p style="margin:0 0 14px;font-size:13px;color:${C.muted};">${ignore}</p>`,
+      content: `<h1 style="${H1}">Almost done</h1><p style="margin:0 0 14px;">${intro}</p><p style="margin:0 0 6px;">${ask}</p>${button(link, 'Confirm subscription')}<p style="margin:0 0 14px;font-size:15px;color:${C.muted};">${ignore}</p>`,
       footer: legal.html,
     }),
     text: `Almost done\n\n${intro}\n\n${ask}\n\n${link}\n\n${ignore}\n\n--\n${legal.text}\n`,
@@ -175,7 +184,7 @@ export function alreadySubscribedMail(lang: Lang, preferencesLink: string): Mail
       subject: 'Sie sind bereits angemeldet',
       html: layout({
         lang,
-        content: `<h1 style="font-size:20px;margin:0 0 14px;">Schon dabei</h1><p style="margin:0 0 6px;">${body}</p>${button(preferencesLink, 'Newsletter-Einstellungen')}`,
+        content: `<h1 style="${H1}">Schon dabei</h1><p style="margin:0 0 6px;">${body}</p>${button(preferencesLink, 'Newsletter-Einstellungen')}`,
         footer: legal.html,
       }),
       text: `Schon dabei\n\n${body}\n${preferencesLink}\n\n--\n${legal.text}\n`,
@@ -186,7 +195,7 @@ export function alreadySubscribedMail(lang: Lang, preferencesLink: string): Mail
     subject: 'You are already subscribed',
     html: layout({
       lang,
-      content: `<h1 style="font-size:20px;margin:0 0 14px;">Already on the list</h1><p style="margin:0 0 6px;">${body}</p>${button(preferencesLink, 'Newsletter settings')}`,
+      content: `<h1 style="${H1}">Already on the list</h1><p style="margin:0 0 6px;">${body}</p>${button(preferencesLink, 'Newsletter settings')}`,
       footer: legal.html,
     }),
     text: `Already on the list\n\n${body}\n${preferencesLink}\n\n--\n${legal.text}\n`,
@@ -203,7 +212,7 @@ export interface IssueContent {
   preheader?: string | null;
   bodyHtml: string;   // markdownToMailHtml(body), rendered once per language
   bodyText: string;   // markdownToText(body)
-  signed: boolean;
+  signature?: string | null; // ML-DSA-65, hex; stored when the issue is approved
 }
 
 /** Verifier, newsletter mode: loads subject, body and the stored signature by documentId. */
@@ -218,7 +227,9 @@ export function issueMail(issue: IssueContent, links: { preferences: string }, o
   const t = lang === 'de'
     ? {
         check: 'Signatur prüfen',
-        signed: 'Diese Ausgabe ist mit ML-DSA-65 signiert, die Signatur lässt sich im Verifier prüfen.',
+        sigTitle: 'Signatur',
+        signed: 'Diese Ausgabe ist mit ML-DSA-65 (FIPS 204) signiert. Die Signatur beginnt so:',
+        sigMore: 'Der Verifier lädt die vollständige Signatur, prüft sie in Ihrem Browser und zeigt das Bild, das aus ihr berechnet wird.',
         why: 'Sie erhalten diese Mail, weil Sie den Newsletter auf beyond-shor.eu abonniert haben.',
         prefs: 'Sprache ändern oder abmelden',
         reply: 'Antworten auf diese Mail lese ich persönlich.',
@@ -226,7 +237,9 @@ export function issueMail(issue: IssueContent, links: { preferences: string }, o
       }
     : {
         check: 'Verify signature',
-        signed: 'This issue is signed with ML-DSA-65; you can verify the signature in the verifier.',
+        sigTitle: 'Signature',
+        signed: 'This issue is signed with ML-DSA-65 (FIPS 204). The signature starts like this:',
+        sigMore: 'The verifier loads the full signature, checks it in your browser and shows the picture computed from it.',
         why: 'You are receiving this email because you subscribed to the newsletter on beyond-shor.eu.',
         prefs: 'Change language or unsubscribe',
         reply: 'I read replies to this email personally.',
@@ -234,22 +247,28 @@ export function issueMail(issue: IssueContent, links: { preferences: string }, o
       };
 
   const testBanner = opts.test
-    ? `<p style="margin:0 0 18px;padding:8px 12px;border-radius:6px;background:#fef3c7;color:#92400e;font-size:13px;font-weight:600;">${t.test}</p>`
+    ? `<p style="margin:0 0 18px;padding:8px 12px;border:2px solid ${C.warn};color:${C.warn};font-size:15px;font-weight:700;">${t.test}</p>`
     : '';
-  const signedLine = issue.signed
-    ? `<p style="margin:18px 0 0;font-size:12px;color:${C.muted};">${t.signed} <a href="${verify}" style="color:${C.primary};">${t.check}</a></p>`
+  // First 32 bytes, as in the signature box of an article
+  const sigStart = issue.signature ? `${issue.signature.slice(0, 64).match(/../g)?.join(' ')} …` : '';
+  const signatureBox = sigStart
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0;"><tr><td style="background:${C.pan};padding:20px 22px;font-family:${FONT};font-size:15px;line-height:1.5;color:${C.ink};">
+<p style="margin:0 0 8px;font-size:20px;line-height:1.2;font-weight:500;letter-spacing:-.02em;">${t.sigTitle}</p>
+<p style="margin:0 0 10px;">${t.signed}</p>
+<p style="margin:0 0 10px;font-family:${MONO};font-size:14px;word-break:break-word;">${sigStart}</p>
+<p style="margin:0;">${t.sigMore} <a href="${verify}" style="${LINK}">${t.check}</a></p>
+</td></tr></table>`
     : '';
 
   const html = layout({
     lang,
     title: issue.subject,
     preheader: issue.preheader ?? undefined,
-    content: `${testBanner}<p style="margin:0 0 4px;font-family:Consolas,Menlo,monospace;font-size:12px;color:${C.muted};">${escapeHtml(issue.edition)}</p>
-<h1 style="font-size:24px;line-height:1.3;margin:0 0 20px;color:${C.text};">${escapeHtml(issue.subject)}</h1>
+    content: `${testBanner}<p style="margin:0 0 6px;font-size:15px;color:${C.muted};">${escapeHtml(issue.edition)}</p>
+<h1 style="${H1}">${escapeHtml(issue.subject)}</h1>
 ${issue.bodyHtml}
-<hr style="border:none;border-top:1px solid ${C.border};margin:24px 0 12px;">
-<p style="margin:0;font-size:13px;color:${C.muted};">${t.reply}</p>
-${signedLine}`,
+<p style="margin:28px 0 0;">${t.reply}</p>
+${signatureBox}`,
     footer: `${t.why}<br><a href="${links.preferences}" style="color:${C.muted};">${t.prefs}</a><br>${legal.html}`,
   });
 
@@ -262,7 +281,7 @@ ${signedLine}`,
     '',
     '--',
     t.reply,
-    issue.signed ? `${t.signed}\n${t.check}: ${verify}` : '',
+    sigStart ? `\n${t.signed}\n${sigStart}\n${t.sigMore}\n${t.check}: ${verify}` : '',
     '',
     t.why,
     `${t.prefs}: ${links.preferences}`,

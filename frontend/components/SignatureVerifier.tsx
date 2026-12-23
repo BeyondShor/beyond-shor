@@ -114,6 +114,8 @@ export default function SignatureVerifier({
   const [docId, setDocId]   = useState(defaultDocId);
   const [status, setStatus] = useState<VerifyStatus>('idle');
   const [steps, setSteps]   = useState<Step[]>([]);
+  // The signature a check has loaded itself (CBOM, PQC-Lagebild, stored newsletter signature)
+  const [loadedSig, setLoadedSig] = useState('');
   const [lbFile, setLbFile] = useState(defaultLagebildFile || lagebildFiles[0] || '');
 
   // The PQC-Lagebild has its own signing key (it is signed on the measurement server).
@@ -122,6 +124,7 @@ export default function SignatureVerifier({
   function switchMode(m: Mode) {
     if (m === mode) return;
     setMode(m);
+    setLoadedSig('');
     setStatus('idle');
     setSteps([]);
   }
@@ -138,6 +141,7 @@ export default function SignatureVerifier({
     if (status === 'verifying') return;
     setStatus('verifying');
     setSteps([]);
+    setLoadedSig('');
 
     try {
       // Step 1 — fetch article fields from Strapi via Next.js API route
@@ -221,6 +225,7 @@ export default function SignatureVerifier({
     if (status === 'verifying') return;
     setStatus('verifying');
     setSteps([]);
+    setLoadedSig('');
 
     try {
       const res = await fetch(
@@ -248,6 +253,7 @@ export default function SignatureVerifier({
       setSteps((s) => [...s, { label: t('stepMessage'), value: `${rawBytes.length.toLocaleString()} B`, status: 'done' }]);
 
       const sigClean = sigToCheck.replace(/\s+/g, '');
+      setLoadedSig(sigClean);
       setSteps((s) => [...s, {
         label: sigValue.trim() ? t('stepSig') : t('newsletterStepSigStored'),
         value: `${truncateHex(sigClean, 16, 16)} (${(sigClean.length / 2).toLocaleString()} B)`,
@@ -274,6 +280,7 @@ export default function SignatureVerifier({
     if (status === 'verifying') return;
     setStatus('verifying');
     setSteps([]);
+    setLoadedSig('');
 
     try {
       // Step 1 — fetch cbom.json as text (exact content that was signed)
@@ -295,6 +302,7 @@ export default function SignatureVerifier({
       const sigRes = await fetch('/cbom.sig');
       if (!sigRes.ok) throw new Error(`cbom.sig: ${sigRes.status}`);
       const sigHex = (await sigRes.text()).trim();
+      setLoadedSig(sigHex);
       setSteps((s) => [
         ...s,
         {
@@ -347,6 +355,7 @@ export default function SignatureVerifier({
     if (status === 'verifying' || !lbFile) return;
     setStatus('verifying');
     setSteps([]);
+    setLoadedSig('');
 
     try {
       // Step 1 — the published file, as exact bytes
@@ -359,6 +368,7 @@ export default function SignatureVerifier({
       const sigRes = await fetch(`/api/pqc-lagebild/${encodeURIComponent(lbFile)}.sig`, { cache: 'no-store' });
       if (!sigRes.ok) throw new Error(`${lbFile}.sig: ${sigRes.status}`);
       const sigHex = (await sigRes.text()).trim();
+      setLoadedSig(sigHex);
       setSteps((s) => [...s, {
         label: t('lagebildStepFetchSig'),
         value: `${truncateHex(sigHex, 16, 16)} (${(sigHex.length / 2).toLocaleString()} B)`,
@@ -393,7 +403,10 @@ export default function SignatureVerifier({
 
   // ── Render ────────────────────────────────────────────────────────────────
 
-  const cleanSig = sig.replace(/\s+/g, '');
+  // The picture belongs to the signature in the form, otherwise to the one the check has loaded.
+  const typedSig   = mode === 'article' || mode === 'newsletter' ? sig.replace(/\s+/g, '') : '';
+  const pictureSig = typedSig || loadedSig;
+  const pictureCaption = typedSig ? t('picturesCaption') : t('picturesCaptionLoaded');
 
   return (
     <section aria-labelledby="verifier-heading">
@@ -558,7 +571,7 @@ export default function SignatureVerifier({
           <button
             type="submit"
             disabled={status === 'verifying'}
-            className="border border-[var(--color-primary)] bg-pan px-6 py-2.5 text-sm font-semibold text-[var(--color-primary)] hover:bg-pan disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn"
           >
             {status === 'verifying' ? t('verifying') : t('submitButton')}
           </button>
@@ -572,7 +585,7 @@ export default function SignatureVerifier({
           <button
             onClick={verifyCbom}
             disabled={status === 'verifying'}
-            className="border border-[var(--color-primary)] bg-pan px-6 py-2.5 text-sm font-semibold text-[var(--color-primary)] hover:bg-pan disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn"
           >
             {status === 'verifying' ? t('verifying') : t('submitButtonCbom')}
           </button>
@@ -590,7 +603,7 @@ export default function SignatureVerifier({
                 <select
                   id="lb-file"
                   value={lbFile}
-                  onChange={(e) => { setLbFile(e.target.value); setStatus('idle'); setSteps([]); }}
+                  onChange={(e) => { setLbFile(e.target.value); setStatus('idle'); setSteps([]); setLoadedSig(''); }}
                   className={inputCls}
                 >
                   {lagebildFiles.map((f) => <option key={f} value={f}>{f}</option>)}
@@ -599,7 +612,7 @@ export default function SignatureVerifier({
               <button
                 onClick={verifyLagebild}
                 disabled={status === 'verifying'}
-                className="border border-[var(--color-primary)] bg-pan px-6 py-2.5 text-sm font-semibold text-[var(--color-primary)] hover:bg-pan disabled:cursor-not-allowed disabled:opacity-50"
+                className="btn"
               >
                 {status === 'verifying' ? t('verifying') : t('submitButtonLagebild')}
               </button>
@@ -644,25 +657,23 @@ export default function SignatureVerifier({
         </div>
       )}
 
-      {/* ── The pictures of the articles are computed from their signatures ── */}
-      {mode === 'article' && (
-        <section id="bilder" aria-labelledby="pictures-heading" className="mt-16 border-t-2 border-ink pt-6">
-          <h2 id="pictures-heading" className="mb-5 text-[1.75rem] leading-tight tracking-[-0.02em]">{t('picturesTitle')}</h2>
-          <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_260px] md:gap-12">
-            <div className="max-w-3xl space-y-3 leading-relaxed">
-              <p>{t('picturesWhat')}</p>
-              <p>{t('picturesHow')}</p>
-              <p>{t('picturesWhy')}</p>
-            </div>
-            {SIGNATURE_HEX.test(cleanSig) && (
-              <figure className="max-w-[260px]">
-                <SignatureSeal signature={cleanSig} id="verifier" detail="full" label={t('picturesCaption')} className="aspect-square w-full" />
-                <figcaption className="note mt-2.5">{t('picturesCaption')}</figcaption>
-              </figure>
-            )}
+      {/* ── Every signature has a picture, computed from it ──────────────── */}
+      <section id="bilder" aria-labelledby="pictures-heading" className="mt-16 border-t-2 border-ink pt-6">
+        <h2 id="pictures-heading" className="mb-5 text-[1.75rem] leading-tight tracking-[-0.02em]">{t('picturesTitle')}</h2>
+        <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_260px] md:gap-12">
+          <div className="max-w-3xl space-y-3 leading-relaxed">
+            <p>{t('picturesWhat')}</p>
+            <p>{t('picturesHow')}</p>
+            <p>{t('picturesWhy')}</p>
           </div>
-        </section>
-      )}
+          {SIGNATURE_HEX.test(pictureSig) && (
+            <figure className="order-first max-w-[260px] md:order-none">
+              <SignatureSeal signature={pictureSig} id="verifier" detail="full" label={pictureCaption} className="aspect-square w-full" />
+              <figcaption className="note mt-2.5">{pictureCaption}</figcaption>
+            </figure>
+          )}
+        </div>
+      </section>
 
     </section>
   );
