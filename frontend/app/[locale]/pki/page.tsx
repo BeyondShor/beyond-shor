@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { pageMeta } from '@/lib/seo';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import PkiLab, { type ArticleRef } from '@/components/pki/PkiLab';
+import PkiLab, { type ArticleRef, type ArticleTopic } from '@/components/pki/PkiLab';
 import { getArticleBySlug } from '@/lib/strapi';
 import PageHeader from '@/components/design/PageHeader';
 
@@ -10,8 +10,14 @@ interface PageProps {
   params: Promise<{ locale: string }>;
 }
 
-// Articles of the PKI series; only published ones are linked
-const SERIES = ['pki', 'pqc-zertifikate', 'pqc-zertifikatsarten', 'root-ca'] as const;
+// Articles of the PKI series, and the one on 256-bit curves, with their slug per locale; only published ones are linked
+const SERIES: Record<ArticleTopic, { de: string; en: string }> = {
+  pki: { de: 'pki', en: 'pki' },
+  mldsa: { de: 'ml-dsa-zertifikate', en: 'ml-dsa-certificates' },
+  hybrid: { de: 'hybride-pqc-zertifikate', en: 'hybrid-pqc-certificates' },
+  rootCa: { de: 'root-ca', en: 'root-ca' },
+  curves: { de: 'ki-kryptoanalyse-curve25519-rsa', en: 'ai-cryptanalysis-curve25519-rsa' },
+};
 
 export const revalidate = 300;
 
@@ -30,10 +36,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 async function publishedArticles(locale: string): Promise<ArticleRef[]> {
-  const found = await Promise.all(SERIES.map(async (slug): Promise<ArticleRef | null> => {
+  const topics = Object.keys(SERIES) as ArticleTopic[];
+  const found = await Promise.all(topics.map(async (topic): Promise<ArticleRef | null> => {
+    const slug = SERIES[topic][locale === 'en' ? 'en' : 'de'];
     try {
       const a = await getArticleBySlug(slug, locale);
-      return a ? ({ slug, title: a.title } as ArticleRef) : null;
+      return a ? { topic, slug, title: a.title } : null;
     } catch {
       return null;
     }
@@ -50,6 +58,7 @@ export default async function PkiPage({ params }: PageProps) {
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'pkiLab' });
   const articles = await publishedArticles(locale);
+  const series = articles.filter((a) => a.topic !== 'curves');   // linked next to the profiles, not part of the PKI series
 
   return (
     <div className="wrap pb-20 pt-11">
@@ -112,11 +121,11 @@ export default async function PkiPage({ params }: PageProps) {
         </ul>
       </section>
 
-      {articles.length > 0 && (
+      {series.length > 0 && (
         <section aria-labelledby="series-title" className="border-t-2 border-ink py-9">
           <h2 id="series-title" className="text-[2.1rem]">{t('series.title')}</h2>
           <ul className="m-0 mt-4 list-none p-0">
-            {articles.map((a) => (
+            {series.map((a) => (
               <li key={a.slug} className="border-b border-ln py-3">
                 <Link href={{ pathname: '/blog/[slug]', params: { slug: a.slug } }} className="quiet text-[1.2rem] font-medium">{a.title}</Link>
               </li>

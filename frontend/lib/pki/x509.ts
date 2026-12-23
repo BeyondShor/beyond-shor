@@ -14,7 +14,7 @@ export interface DName {
   C?:  string;
   O?:  string;
   CN?: string;
-  /** Trust anchor ID as a distinguished name (draft-ietf-tls-trust-anchor-ids-07 §4.1). */
+  /** Trust anchor ID as a distinguished name (draft-ietf-tls-trust-anchor-ids-08 §4.1). */
   trustAnchorId?: string;
 }
 
@@ -77,7 +77,10 @@ export type ExtSpec =
   | { type: 'subjectKeyIdentifier'; keyId: Bytes }
   | { type: 'authorityKeyIdentifier'; keyId: Bytes }
   | { type: 'crlDistributionPoint'; uri: string }
+  | { type: 'certificatePolicies'; oids: string[] }
+  | { type: 'caIssuers'; uri: string }
   | { type: 'sctList'; list: Bytes }
+  | { type: 'ctPoison' }
   | { type: 'relatedCertificate'; certDer: Bytes }
   | { type: 'altPublicKey'; alg: AlgId; publicKey: Bytes }
   | { type: 'altSignatureAlgorithm'; alg: AlgId }
@@ -129,6 +132,14 @@ export function encodeExtension(e: ExtSpec): Bytes {
       const uri = implicitPrimitive(6, utf8Bytes(e.uri));
       return extension(OID.cRLDistributionPoints, false, seq(seq(explicit(0, implicitConstructed(0, uri)))));
     }
+    case 'certificatePolicies':
+      return extension(OID.certificatePolicies, false, seq(...e.oids.map((o) => seq(oid(o)))));
+    case 'caIssuers':
+      // AccessDescription { accessMethod id-ad-caIssuers, accessLocation [6] URI } (RFC 5280 §4.2.2.1)
+      return extension(OID.authorityInfoAccess, false, seq(seq(oid(OID.adCaIssuers), implicitPrimitive(6, utf8Bytes(e.uri)))));
+    case 'ctPoison':
+      // RFC 6962 §3.1: critical, extnValue holds an ASN.1 NULL, so no client accepts a precertificate
+      return extension(OID.ctPoison, true, Uint8Array.of(0x05, 0x00));
     case 'sctList':
       // RFC 6962 §3.3: the TLS-encoded list sits inside an OCTET STRING inside extnValue
       return extension(OID.ctSctList, false, octets(e.list));

@@ -66,6 +66,12 @@ function caExtensions(key: KeyPair, issuerKeyId: Bytes | null, opts: { pathLen?:
   return ext;
 }
 
+/** Extensions the Baseline Requirements add below the root: policy (MUST) and issuer location (SHOULD). */
+const webExtensions = (caIssuers: string): ExtSpec[] => [
+  { type: 'certificatePolicies', oids: [OID.cabfDomainValidated] },
+  { type: 'caIssuers', uri: caIssuers },
+];
+
 function makeRoot(alg: AlgId, name: DName, now: Date, altAlg?: AlgId, crlUri = ''): CaNode {
   const key = keygen(alg);
   const altKey = altAlg ? keygen(altAlg) : undefined;
@@ -81,12 +87,13 @@ function makeRoot(alg: AlgId, name: DName, now: Date, altAlg?: AlgId, crlUri = '
   return { key, altKey, name, der, cert: parseCertificate(der), keyId, crlUri, crlNumber: 1, revoked: [] };
 }
 
-function makeIntermediate(alg: AlgId, name: DName, parent: CaNode, now: Date, opts: { permitted?: string[]; altAlg?: AlgId; crlUri?: string }): CaNode {
+function makeIntermediate(alg: AlgId, name: DName, parent: CaNode, now: Date, opts: { permitted?: string[]; altAlg?: AlgId; crlUri?: string; caIssuers?: string }): CaNode {
   const key = keygen(alg);
   const altKey = opts.altAlg ? keygen(opts.altAlg) : undefined;
   const extensions = caExtensions(key, parent.keyId, { pathLen: 0, permitted: opts.permitted, serverAuthOnly: true });
   // the intermediate's own revocation status is published by the root
   if (parent.crlUri) extensions.push({ type: 'crlDistributionPoint', uri: parent.crlUri });
+  if (opts.caIssuers) extensions.push(...webExtensions(opts.caIssuers));
   if (altKey) extensions.push({ type: 'altPublicKey', alg: altKey.alg, publicKey: altKey.publicKey });
   const notAfter = new Date(Math.min(parent.cert.notAfter.getTime(), Date.UTC(now.getUTCFullYear() + 5, now.getUTCMonth(), now.getUTCDate())));
   const spec: CertSpec = {
@@ -128,12 +135,21 @@ export function crlUris(p: Profile) {
     : { root: 'http://crl.example.net/demo-web-root.crl', issuing: 'http://crl.example.net/demo-web-ca-r1.crl', sibling: 'http://crl.example.net/demo-web-ca-r2.crl' };
 }
 
+/** Where Web PKI certificates point to their issuer's certificate (authorityInfoAccess). */
+const WEB_CA_ISSUERS = { root: 'http://crt.example.net/demo-web-root.cer', issuing: 'http://crt.example.net/demo-web-ca-r1.cer' };
+
+/**
+ * Baseline Requirements §3.2.2.9: since December 15, 2026, at least five remote network
+ * perspectives must be used, and the corroborating ones must lie in at least two RIR regions.
+ */
+export const WEB_PERSPECTIVES = ['primary', 'remote1', 'remote2', 'remote3', 'remote4', 'remote5'];
+
 export function acmeCa(p: Profile): AcmeCa {
   return p.scope === 'private'
     // an internal ACME server; CAA is a rule for publicly trusted CAs only
     ? { directory: `https://pki.${PRIVATE_DOMAIN}/acme`, caaDomain: `pki.${PRIVATE_DOMAIN}`, checkCaa: false, perspectives: ['internal'] }
     // Baseline Requirements: domain control confirmed from several network perspectives, CAA checked
-    : { directory: 'https://acme.demo-web-ca.example', caaDomain: 'demo-web-ca.example', checkCaa: true, perspectives: ['primary', 'remote1', 'remote2'] };
+    : { directory: 'https://acme.demo-web-ca.example', caaDomain: 'demo-web-ca.example', checkCaa: true, perspectives: WEB_PERSPECTIVES };
 }
 
 export function createPki(profileId: ProfileId, now = new Date()): Pki {
@@ -160,7 +176,7 @@ export function createPki(profileId: ProfileId, now = new Date()): Pki {
     ? { C: 'DE', O: org, CN: `${org} TLS CA 1` }
     : { C: 'DE', O: org, CN: 'Demo Web CA R1' };
   const [issuing, intMs] = timed(() => makeIntermediate(profile.intermediate, intName, root, now,
-    { permitted: profile.scope === 'private' ? [PRIVATE_DOMAIN] : undefined, crlUri: uris.issuing }));
+    { permitted: profile.scope === 'private' ? [PRIVATE_DOMAIN] : undefined, crlUri: uris.issuing, caIssuers: profile.scope === 'web' ? WEB_CA_ISSUERS.root : undefined }));
   ceremonyMs.intermediate = intMs;
   const pki: Pki = { profile, now, host, root, issuing, extraCas: [], zone: emptyZone(), ceremonyMs };
   if (profile.ct) {
@@ -193,7 +209,9 @@ export interface LeafResult {
 
 export function leafSpec(pki: Pki, key: KeyPair, variant: Variant, dnsName: string, issuing: CaNode | undefined = pki.issuing): CertSpec {
   const now = pki.now;
-  const lifetime = 90 * DAY;            // within today's 200-day Baseline Requirements limit
+  // X.509: within today's 200-day Baseline Requirements limit. MTC: Chrome's root program
+  // allows 7 or 47 days depending on the CA key and recommends 7 (CQRP policy 1.0.0 §2.6.2).
+  const lifetime = (pki.profile.mtc ? 7 : 90) * DAY;
   const notBefore = variant === 'expired' ? new Date(now.getTime() - 120 * DAY) : new Date(now.getTime() - 60_000);
   const notAfter = variant === 'expired' ? new Date(now.getTime() - 30 * DAY) : new Date(notBefore.getTime() + lifetime);
   const extensions: ExtSpec[] = [
@@ -207,6 +225,10 @@ export function leafSpec(pki: Pki, key: KeyPair, variant: Variant, dnsName: stri
     extensions.push({ type: 'subjectKeyIdentifier', keyId: keyIdentifier(key.publicKey) });
     extensions.push({ type: 'authorityKeyIdentifier', keyId: issuing.keyId });
     extensions.push({ type: 'crlDistributionPoint', uri: issuing.crlUri });
+  }
+  if (pki.profile.scope === 'web') {
+    if (issuing) extensions.push(...webExtensions(WEB_CA_ISSUERS.issuing));
+    else extensions.push({ type: 'certificatePolicies', oids: [OID.cabfDomainValidated] });   // MTC: there is no issuer certificate
   }
   return {
     serial: randomSerial(),
@@ -250,7 +272,7 @@ export function issueLeaf(pki: Pki, variant: Variant = 'ok', mtcFill = 4095): Le
   if (variant === 'intermediateRevoked' && pki.root && pki.issuing) {
     const org = p.scope === 'private' ? ORG : WEB_ORG;
     const sibling = makeIntermediate(p.intermediate, { C: 'DE', O: org, CN: p.scope === 'private' ? `${org} TLS CA 2` : 'Demo Web CA R2' },
-      pki.root, pki.now, { permitted: p.scope === 'private' ? [PRIVATE_DOMAIN] : undefined, crlUri: crlUris(p).sibling });
+      pki.root, pki.now, { permitted: p.scope === 'private' ? [PRIVATE_DOMAIN] : undefined, crlUri: crlUris(p).sibling, caIssuers: p.scope === 'web' ? WEB_CA_ISSUERS.root : undefined });
     pki.root.revoked.push({ serial: serialBytes(sibling.cert.serial), date: pki.now, reason: 'keyCompromise' });
     pki.root.crlNumber++;
     pki.extraCas.push(sibling);
@@ -273,9 +295,10 @@ export function issueLeaf(pki: Pki, variant: Variant = 'ok', mtcFill = 4095): Le
   const ca = issuing!;
   const [der, issueMs] = timed(() => {
     if (pki.logs) {
-      // Precertificate flow, simplified: the logs sign the TBSCertificate without the SCT
-      // extension (RFC 6962 §3.2); the CA then embeds the SCTs and signs the final certificate.
-      const pre = parseCertificate(issueCertificate(spec, ca.key));
+      // Precertificate flow (RFC 6962 §3.1, §3.2): the CA signs a precertificate with the critical
+      // poison extension, the logs sign its TBSCertificate without that extension, and the CA
+      // then embeds the SCTs and signs the final certificate.
+      const pre = parseCertificate(issueCertificate({ ...spec, extensions: [...spec.extensions, { type: 'ctPoison' }] }, ca.key));
       const ts = pki.now.getTime();
       const scts = pki.logs.map((l) => createSct(l, precertTbsOf(pre), ca.cert.spkiDer, ts, [dnsName], ca.name.CN ?? ''));
       spec.extensions.push({ type: 'sctList', list: encodeSctList(scts) });
@@ -294,11 +317,18 @@ export function issueLeaf(pki: Pki, variant: Variant = 'ok', mtcFill = 4095): Le
   };
 }
 
-/** Mallory replaces the subject public key with her own bytes: the CA signature no longer matches. */
+const publicKeyOffset = (der: Bytes) => toHex(der).indexOf(toHex(parseCertificate(der).publicKey)) / 2;
+
+/** Mallory puts her own key of the same algorithm into a genuine certificate. */
+function swapPublicKey(der: Bytes, alg: AlgId): Bytes {
+  const out = der.slice();
+  out.set(keygen(alg).publicKey, publicKeyOffset(der));
+  return out;
+}
+
+/** Failure case: 16 bytes of the public key change, so the CA signature no longer matches. */
 function tamperPublicKey(der: Bytes): Bytes {
-  const c = parseCertificate(der);
-  const hex = toHex(der), pk = toHex(c.publicKey);
-  const at = hex.indexOf(pk) / 2;
+  const at = publicKeyOffset(der);
   const out = der.slice();
   for (let i = 0; i < 16; i++) out[at + 8 + i] ^= 0x5a;
   return out;
@@ -339,7 +369,7 @@ export function publishedCrls(pki: Pki, reachable: boolean): CrlOnNetwork[] {
 
 export interface Client { id: ClientId; policy: ClientPolicy; anchors: TrustAnchor[] }
 
-const ALL_ALGS: AlgId[] = ['ecdsa-p256', 'mldsa44', 'mldsa65', 'slhdsa192s', 'composite-mldsa65-p256'];
+const ALL_ALGS: AlgId[] = ['ecdsa-p256', 'mldsa44', 'mldsa65', 'slhdsa192s', 'composite-mldsa65-p384'];
 
 export function clientsFor(pki: Pki, crlReachable = true): { clients: Client[]; crls: CrlOnNetwork[] } {
   const crls = publishedCrls(pki, crlReachable);
@@ -441,9 +471,10 @@ export function runAttack(pki: Pki, attack: AttackId, crlBlocked = true): Attack
     const fake = createPki(pki.profile.id === 'web-mtc' ? 'web-classical' : pki.profile.id, pki.now);
     chain = issueLeaf(fake, 'ok').chain;
   } else if (attack === 'swapKey') {
-    const l = issueLeaf(pki, 'tampered');
+    const l = issueLeaf(pki, 'ok');
     // MTC: the standalone form, so every client checks the proof against cosignatures
-    chain = l.mtc ? [l.mtc.standalone] : l.chain;
+    const [genuine, ...rest] = l.mtc ? [l.mtc.standalone] : l.chain;
+    chain = [swapPublicKey(genuine, l.key.alg), ...rest];
   } else if (attack === 'stolenKey') {
     // The server's key leaked; the operator revoked the certificate. Mallory presents it
     // anyway and blocks the client's CRL download.
@@ -467,7 +498,18 @@ export function runAttack(pki: Pki, attack: AttackId, crlBlocked = true): Attack
 // ── Q-Day: who still accepts a forgery once Shor breaks the classical keys ────
 
 
-export interface QDayCell { client: 'legacy' | 'modern' | 'strict'; legit: boolean; forged: boolean; forgedChecks: ValidationResult }
+export interface QDayCell {
+  client: 'legacy' | 'modern' | 'strict';
+  legit: boolean;
+  /** accepts the chain Mallory forged with a broken CA key */
+  forged: boolean;
+  /**
+   * accepts Mallory with the genuine certificate and the server key she computed: TLS 1.3
+   * authenticates with the key in subjectPublicKeyInfo, so nothing has to be forged
+   */
+  impersonated: boolean;
+  forgedChecks: ValidationResult;
+}
 
 export interface QDayResult {
   deployment: QDayDeployment;
@@ -491,7 +533,7 @@ function hierarchy(alg: AlgId, label: string, now: Date, altAlg?: AlgId) {
   return { root, issuing, pki, anchor: { label: root.name.CN!, cert: root.cert } as TrustAnchor };
 }
 
-function leafFrom(issuing: CaNode, alg: AlgId, now: Date, opts: { related?: Bytes; catalyst?: boolean } = {}): Bytes {
+function leafFrom(issuing: CaNode, alg: AlgId, now: Date, opts: { related?: Bytes; catalyst?: boolean } = {}): { der: Bytes; key: KeyPair } {
   const key = keygen(alg);
   const extensions: ExtSpec[] = [
     { type: 'basicConstraints', ca: false },
@@ -506,57 +548,64 @@ function leafFrom(issuing: CaNode, alg: AlgId, now: Date, opts: { related?: Byte
     notBefore: new Date(now.getTime() - 60_000), notAfter: new Date(now.getTime() + 90 * DAY),
     subjectKey: { alg, publicKey: key.publicKey }, extensions,
   };
-  return opts.catalyst && issuing.altKey ? issueCatalystCertificate(spec, issuing.key, issuing.altKey) : issueCertificate(spec, issuing.key);
+  const der = opts.catalyst && issuing.altKey ? issueCatalystCertificate(spec, issuing.key, issuing.altKey) : issueCertificate(spec, issuing.key);
+  return { der, key };
 }
 
 /**
  * Shor's algorithm is simulated: the demo hands Mallory the private key that a
  * cryptographically relevant quantum computer could derive from the public key.
  */
-function shor(node: CaNode): KeyPair {
-  if (node.key.alg !== 'ecdsa-p256') throw new Error('Shor applies to the classical key only');
-  return node.key;
+function shor(key: KeyPair): KeyPair {
+  if (key.alg !== 'ecdsa-p256') throw new Error('Shor applies to the classical key only');
+  return key;
 }
 
-export function runQDay(deployment: QDayDeployment, now = new Date()): QDayResult {
+export async function runQDay(deployment: QDayDeployment, now = new Date()): Promise<QDayResult> {
   const brokenKeys: QDayResult['brokenKeys'] = [];
-  const recordBreak = (n: CaNode) => brokenKeys.push({
-    owner: n.name.CN!, alg: 'ECDSA P-256', publicKeyHex: toHex(n.key.publicKey), recoveredSecretHex: toHex(shor(n).secretKey),
+  const recordBreak = (owner: string, key: KeyPair) => brokenKeys.push({
+    owner, alg: 'ECDSA P-256', publicKeyHex: toHex(key.publicKey), recoveredSecretHex: toHex(shor(key).secretKey),
   });
 
   // Deployments: which chain the legitimate server presents to each client, which anchors each client trusts
   let anchors: Record<'legacy' | 'modern' | 'strict', TrustAnchor[]>;
   let legitChain: Record<'legacy' | 'modern' | 'strict', Bytes[]>;
   let forged: Bytes[];
+  // the server's genuine classical certificate and its key, which Mallory computes as well
+  let server: { chain: Bytes[]; key: KeyPair };
   let compositeForgeryRejected: boolean | undefined;
 
   if (deployment === 'catalyst') {
     // One hierarchy: ECDSA native keys, ML-DSA-65 alternative keys (X.509 §9.8)
     const h = hierarchy('ecdsa-p256', 'Hybrid', now, 'mldsa65');
-    const legit = [leafFrom(h.issuing, 'ecdsa-p256', now, { catalyst: true }), h.issuing.der];
+    const leaf = leafFrom(h.issuing, 'ecdsa-p256', now, { catalyst: true });
+    const legit = [leaf.der, h.issuing.der];
+    server = { chain: legit, key: leaf.key };
     anchors = { legacy: [h.anchor], modern: [h.anchor], strict: [h.anchor] };
     legitChain = { legacy: legit, modern: legit, strict: legit };
-    recordBreak(h.root); recordBreak(h.issuing);
+    recordBreak(h.root.name.CN!, h.root.key); recordBreak(h.issuing.name.CN!, h.issuing.key);
     // Mallory signs natively with the broken ECDSA key and simply leaves the alternative signature out
-    forged = [leafFrom({ ...h.issuing, key: shor(h.issuing), altKey: undefined }, 'ecdsa-p256', now), h.issuing.der];
+    forged = [leafFrom({ ...h.issuing, key: shor(h.issuing.key), altKey: undefined }, 'ecdsa-p256', now).der, h.issuing.der];
   } else {
     const classical = hierarchy('ecdsa-p256', 'Classic', now);
-    recordBreak(classical.root); recordBreak(classical.issuing);
-    const classicalLegit = [leafFrom(classical.issuing, 'ecdsa-p256', now), classical.issuing.der];
-    forged = [leafFrom({ ...classical.issuing, key: shor(classical.issuing) }, 'ecdsa-p256', now), classical.issuing.der];
+    recordBreak(classical.root.name.CN!, classical.root.key); recordBreak(classical.issuing.name.CN!, classical.issuing.key);
+    const leaf = leafFrom(classical.issuing, 'ecdsa-p256', now);
+    const classicalLegit = [leaf.der, classical.issuing.der];
+    server = { chain: classicalLegit, key: leaf.key };
+    forged = [leafFrom({ ...classical.issuing, key: shor(classical.issuing.key) }, 'ecdsa-p256', now).der, classical.issuing.der];
 
     if (deployment === 'classical') {
       anchors = { legacy: [classical.anchor], modern: [classical.anchor], strict: [classical.anchor] };
       legitChain = { legacy: classicalLegit, modern: classicalLegit, strict: classicalLegit };
     } else {
-      const pqAlg: AlgId = deployment === 'compositeParallel' ? 'composite-mldsa65-p256' : 'mldsa65';
+      const pqAlg: AlgId = deployment === 'compositeParallel' ? 'composite-mldsa65-p384' : 'mldsa65';
       const pq = hierarchy(pqAlg, deployment === 'compositeParallel' ? 'Composite' : 'PQC', now);
       let pqLeaf: Bytes;
       if (deployment === 'dual') {
         // RFC 9763: the PQ leaf references the classical leaf of the same server
-        pqLeaf = leafFrom(pq.issuing, 'mldsa65', now, { related: classicalLegit[0] });
+        pqLeaf = leafFrom(pq.issuing, 'mldsa65', now, { related: classicalLegit[0] }).der;
       } else {
-        pqLeaf = leafFrom(pq.issuing, pqAlg, now);
+        pqLeaf = leafFrom(pq.issuing, pqAlg, now).der;
       }
       const pqChain = [pqLeaf, pq.issuing.der];
       // Transition: old devices only know the classical root, current ones both, strict ones only the PQ root
@@ -567,7 +616,7 @@ export function runQDay(deployment: QDayDeployment, now = new Date()): QDayResul
         // Mallory knows the ECDSA half of the composite CA key, not the ML-DSA half: she can
         // only fill that half with a signature from a key of her own
         const ecSk = composite.ecdsaSecret(pq.issuing.key.secretKey);
-        brokenKeys.push({ owner: `${pq.issuing.name.CN} (ECDSA-Teil)`, alg: 'ECDSA P-256', publicKeyHex: toHex(pq.issuing.key.publicKey.subarray(1952)), recoveredSecretHex: toHex(ecSk) });
+        brokenKeys.push({ owner: `${pq.issuing.name.CN} (ECDSA-Teil)`, alg: 'ECDSA P-384', publicKeyHex: toHex(pq.issuing.key.publicKey.subarray(1952)), recoveredSecretHex: toHex(ecSk) });
         const attempt = forgeCompositeWithEcdsaHalf(pq.issuing, now);
         const r = validateChain([attempt, pq.issuing.der], PRIVATE_HOST, now, [pq.anchor], QDAY_POLICIES.modern);
         compositeForgeryRejected = !r.ok;
@@ -575,10 +624,16 @@ export function runQDay(deployment: QDayDeployment, now = new Date()): QDayResul
     }
   }
 
+  // Mallory answers as the server: genuine certificate, CertificateVerify with the computed key
+  recordBreak(PRIVATE_HOST, server.key);
+  const tls = await runHandshake(PRIVATE_HOST, server.chain, shor(server.key), server.key.publicKey, true);
+  const tlsOk = tls.clientChecks.certificateVerify === 'pass' && tls.clientChecks.serverFinished;
+
   const cells: QDayCell[] = (['legacy', 'modern', 'strict'] as const).map((c) => {
     const legit = validateChain(legitChain[c], PRIVATE_HOST, now, anchors[c], QDAY_POLICIES[c]);
     const forgedChecks = validateChain(forged, PRIVATE_HOST, now, anchors[c], QDAY_POLICIES[c]);
-    return { client: c, legit: legit.ok, forged: forgedChecks.ok, forgedChecks };
+    const impersonated = tlsOk && validateChain(server.chain, PRIVATE_HOST, now, anchors[c], QDAY_POLICIES[c]).ok;
+    return { client: c, legit: legit.ok, forged: forgedChecks.ok, impersonated, forgedChecks };
   });
   return { deployment, cells, brokenKeys, compositeForgeryRejected };
 }
@@ -587,12 +642,12 @@ function forgeCompositeWithEcdsaHalf(issuing: CaNode, now: Date): Bytes {
   const ownMl = keygen('mldsa65');
   const realEcSk = composite.ecdsaSecret(issuing.key.secretKey);
   // A composite "key" combining Mallory's ML-DSA key with the broken ECDSA scalar
-  const hybridSecret = new Uint8Array(32 + ownMl.secretKey.length + 32);
+  const hybridSecret = new Uint8Array(32 + ownMl.secretKey.length + realEcSk.length);
   hybridSecret.set(crypto.getRandomValues(new Uint8Array(32)), 0);
   hybridSecret.set(ownMl.secretKey, 32);
   hybridSecret.set(realEcSk, 32 + ownMl.secretKey.length);
-  const forger: CaNode = { ...issuing, key: { alg: 'composite-mldsa65-p256', publicKey: issuing.key.publicKey, secretKey: hybridSecret } };
-  return leafFrom(forger, 'mldsa65', now);
+  const forger: CaNode = { ...issuing, key: { alg: 'composite-mldsa65-p384', publicKey: issuing.key.publicKey, secretKey: hybridSecret } };
+  return leafFrom(forger, 'mldsa65', now).der;
 }
 
 // ── Benchmark ─────────────────────────────────────────────────────────────────

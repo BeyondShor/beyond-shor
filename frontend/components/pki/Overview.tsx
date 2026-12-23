@@ -41,27 +41,28 @@ const WIDE: Layout = {
     'aux>c1': [[532, 49], [632, 49], [632, 402], [336, 402], [336, 443]],
   },
 };
+// Drawn for phones: about one unit per CSS pixel, so text stays at 12 px and above.
 const NARROW: Layout = {
-  w: 360, h: 522,
+  w: 328, h: 660,
   nodes: {
-    root: [8, 8, 168, 66], dns: [184, 8, 168, 66],
-    issuing: [8, 96, 168, 66], ra: [184, 96, 168, 66],
-    aux: [8, 184, 168, 66], crl: [184, 184, 168, 66],
-    server: [96, 276, 168, 66], mallory: [96, 362, 168, 46],
-    c0: [8, 430, 110, 84], c1: [125, 430, 110, 84], c2: [242, 430, 110, 84],
+    root: [4, 4, 154, 104], dns: [170, 4, 154, 104],
+    issuing: [4, 124, 154, 104], ra: [170, 124, 154, 104],
+    aux: [4, 244, 154, 80], crl: [170, 244, 154, 80],
+    server: [87, 344, 154, 88], mallory: [87, 446, 154, 52],
+    c0: [4, 532, 102, 124], c1: [113, 532, 102, 124], c2: [222, 532, 102, 124],
   },
   routes: {
-    'server>ra': [[180, 309], [180, 173], [268, 173], [268, 129]],
-    'server>dns': [[180, 309], [180, 85], [268, 85], [268, 41]],
-    'issuing>server': [[92, 129], [180, 129], [180, 309]],
-    'root>server': [[92, 41], [180, 41], [180, 309]],
-    'server>c0': [[180, 309], [180, 416], [63, 416], [63, 472]],
-    'server>c1': [[180, 309], [180, 472]],
-    'server>c2': [[180, 309], [180, 416], [297, 416], [297, 472]],
-    'crl>c0': [[268, 217], [356, 217], [356, 423], [50, 423], [50, 472]],
-    'crl>c1': [[268, 217], [356, 217], [356, 423], [194, 423], [194, 472]],
-    'crl>c2': [[268, 217], [356, 217], [356, 423], [311, 423], [311, 472]],
-    'aux>c1': [[92, 217], [4, 217], [4, 423], [166, 423], [166, 472]],
+    'server>ra': [[164, 388], [164, 236], [247, 236], [247, 176]],
+    'server>dns': [[164, 388], [164, 116], [247, 116], [247, 56]],
+    'issuing>server': [[81, 176], [164, 176], [164, 388]],
+    'root>server': [[81, 56], [164, 56], [164, 388]],
+    'server>c0': [[164, 388], [164, 510], [55, 510], [55, 594]],
+    'server>c1': [[164, 388], [164, 594]],
+    'server>c2': [[164, 388], [164, 510], [273, 510], [273, 594]],
+    'crl>c0': [[247, 284], [326, 284], [326, 521], [40, 521], [40, 594]],
+    'crl>c1': [[247, 284], [326, 284], [326, 521], [180, 521], [180, 594]],
+    'crl>c2': [[247, 284], [326, 284], [326, 521], [288, 521], [288, 594]],
+    'aux>c1': [[81, 284], [2, 284], [2, 521], [148, 521], [148, 594]],
   },
 };
 
@@ -142,7 +143,7 @@ export default function Overview({ profileId, step, attacker, data, busy, onStar
 }) {
   const t = useTranslations('pkiLab');
   const f = useFormat();
-  const narrow = useMedia('(max-width: 639px)');
+  const narrow = useMedia('(max-width: 767px)');
   const reduced = useMedia('(prefers-reduced-motion: reduce)');
   const L = narrow ? NARROW : WIDE;
   const p = PROFILES[profileId];
@@ -262,7 +263,7 @@ export default function Overview({ profileId, step, attacker, data, busy, onStar
 
   return (
     <figure className="border border-[var(--color-glass-border)] bg-[var(--color-bg-surface)]/70 p-3 sm:p-4">
-      <svg viewBox={`0 0 ${L.w} ${L.h}`} className="w-full h-auto" role="img" aria-label={t('overview.aria')}>
+      <svg viewBox={`0 0 ${L.w} ${L.h}`} className={`mx-auto h-auto w-full ${narrow ? 'max-w-[27rem]' : ''}`} role="img" aria-label={t('overview.aria')}>
         {edges.map(([a, b]) => {
           const on = moves[phase].some((m) => (m.from === a && m.to === b) || (m.from === b && m.to === a));
           return <polyline key={`${a}-${b}`} points={route(L, a, b).map((q) => q.join(',')).join(' ')} fill="none"
@@ -281,13 +282,14 @@ export default function Overview({ profileId, step, attacker, data, busy, onStar
                 stroke={stroke} strokeWidth={active || v !== undefined ? 1.8 : 1} />
               {/* HTML inside the box: titles shrink to fit (or wrap), subtitles wrap — nothing is cut off */}
               <foreignObject x={x + 1} y={y + 1} width={w - 2} height={h - 2}>
-                <div className="flex h-full flex-col px-2 py-1.5 leading-tight">
+                <div className={`flex h-full flex-col leading-tight ${small ? 'px-1.5 py-1.5' : 'px-2 py-1.5'}`}>
                   <div className="flex items-start gap-1">
-                    <FitText text={title} base={small ? 10.5 : 12} min={9} refitKey={String(v)} className="font-semibold text-ink" />
-                    {v !== undefined && <span className={`shrink-0 font-bold ${v ? 'text-safe' : 'text-vult'}`}>{v ? '✓' : '✗'}</span>}
+                    <FitText text={title} base={narrow ? 13 : 12.5} min={narrow ? 12 : 11.5} refitKey={String(v)} className="font-semibold text-ink" />
+                    {v !== undefined && !small && <span className={`shrink-0 font-bold ${v ? 'text-safe' : 'text-vult'}`}>{v ? '✓' : '✗'}</span>}
                   </div>
-                  <span className="mt-0.5 text-mut" style={{ fontSize: small ? 9.5 : 10.5 }}>{sub}</span>
-                  {alg && <span className="mt-auto flex"><FitText text={alg} base={10.5} min={8.5} className="text-[var(--color-primary)]" /></span>}
+                  <span className="mt-0.5 text-mut" style={{ fontSize: narrow ? 12 : 11.5 }}>{sub}</span>
+                  {v !== undefined && small && <span className={`mt-auto font-bold ${v ? 'text-safe' : 'text-vult'}`} style={{ fontSize: 14 }}>{v ? '✓' : '✗'}</span>}
+                  {alg && <span className="mt-auto flex"><FitText text={alg} base={narrow ? 12 : 11.5} min={narrow ? 12 : 11} className="text-[var(--color-primary)]" /></span>}
                 </div>
               </foreignObject>
             </g>
@@ -297,12 +299,13 @@ export default function Overview({ profileId, step, attacker, data, busy, onStar
           const fr = (now - m.delay) / DURATION;
           if (fr < 0 || fr >= 1) return null;                      // not yet started, or arrived
           const e = fr < 0.5 ? 2 * fr * fr : 1 - (-2 * fr + 2) ** 2 / 2;   // ease in-out
-          const [x, y] = pointAt(route(L, m.from, m.to), e);
-          const w = Math.max(34, m.label.length * 7 + 14);
+          const [px, y] = pointAt(route(L, m.from, m.to), e);
+          const w = Math.max(34, m.label.length * (narrow ? 7.5 : 7) + 14);
+          const x = Math.min(L.w - w / 2, Math.max(w / 2, px));    // keep the label inside the drawing
           return (
             <g key={`${phase}-${i}`}>
               <rect x={x - w / 2} y={y - 10} width={w} height={20}  fill="var(--safe)" />
-              <text x={x} y={y + 4} textAnchor="middle" fill="var(--bg)" fontSize={11} fontFamily="inherit" fontWeight="700">{m.label}</text>
+              <text x={x} y={y + 4} textAnchor="middle" fill="var(--bg)" fontSize={narrow ? 12 : 11} fontFamily="inherit" fontWeight="700">{m.label}</text>
             </g>
           );
         })}

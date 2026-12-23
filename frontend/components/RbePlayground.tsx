@@ -127,14 +127,16 @@ function Mono({ children }: { children: ReactNode }) {
   return <code className="font-mono text-xs text-[var(--color-primary)]">{children}</code>;
 }
 
-// Display-mode KaTeX; the katex CSS is loaded globally in app/layout.tsx
-function Formula({ tex }: { tex: string }) {
-  const html = katex.renderToString(tex, { throwOnError: false, displayMode: true, output: 'html' });
+// Display-mode KaTeX; the katex CSS is loaded globally in app/layout.tsx.
+// One entry per equation: they share a line where there is room and stack on a phone.
+function Formula({ tex }: { tex: string[] }) {
   return (
-    <div
-      className="my-4 overflow-x-auto border border-[var(--color-glass-border)] bg-[var(--color-bg-base)] px-4 text-[var(--color-text-base)]"
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <div className="my-4 flex flex-wrap justify-center gap-x-10 border border-[var(--color-glass-border)] bg-[var(--color-bg-base)] px-3 py-3 text-sm text-[var(--color-text-base)] sm:px-4 sm:text-base">
+      {tex.map((x) => (
+        <div key={x} className="max-w-full overflow-x-auto [&_.katex-display]:my-1.5"
+          dangerouslySetInnerHTML={{ __html: katex.renderToString(x, { throwOnError: false, displayMode: true, output: 'html' }) }} />
+      ))}
+    </div>
   );
 }
 
@@ -435,7 +437,7 @@ export default function RbePlayground() {
       <Card active={!hasSetup} done={hasSetup}>
         <StepTitle n={0} title={t('step0Title')} done={hasSetup} doneLbl={t('stepDone')} />
         <p className="text-sm leading-relaxed">{rich('step0Text', { blocks: P.ell + 1 })}</p>
-        <Formula tex={`R_q = \\mathbb{Z}_q[X]/(X^{${P.nR}}+1),\\quad q = ${P.q.toLocaleString('en').replace(/,/g, '\\,')},\\qquad A = [A_0 \\mid \\dots \\mid A_{${P.ell}}] \\in R_q^{${P.n}\\times ${DV.width}}`} />
+        <Formula tex={[`R_q = \\mathbb{Z}_q[X]/(X^{${P.nR}}+1)`, `q = ${P.q.toLocaleString('en').replace(/,/g, '\\,')}`, `A = [A_0 \\mid \\dots \\mid A_{${P.ell}}] \\in R_q^{${P.n}\\times ${DV.width}}`]} />
         {hasSetup
           ? <DoneNote>{t('doneSetup')}</DoneNote>
           : <Btn variant="primary" onClick={doSetup} busy={s.busy} nextLabel={nx('setup')}>{t('step0Btn')}</Btn>}
@@ -456,7 +458,7 @@ export default function RbePlayground() {
             <p>{rich('step13Text1')}</p>
             <p>{rich('step13Text2', { ell: P.ell, d: DV.d })}</p>
           </div>
-          <Formula tex={'\\mathit{pk}_i = (B_i \\mid B_i s_i + e_i),\\qquad \\mathit{mpk} = \\sum_i A_{\\delta_i}\\, G^{-1}(\\mathit{pk}_i)'} />
+          <Formula tex={['\\mathit{pk}_i = (B_i \\mid B_i s_i + e_i)', '\\mathit{mpk} = \\sum_i A_{\\delta_i}\\, G^{-1}(\\mathit{pk}_i)']} />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {USER_NAMES.map((u) => (
               <div key={u} className="border border-[var(--color-glass-border)] p-4 space-y-3 bg-[var(--color-bg-base)]">
@@ -510,7 +512,7 @@ export default function RbePlayground() {
         <Card active={!bothCts} done={bothCts}>
           <StepTitle n={4} title={t('step4Title')} done={bothCts} doneLbl={t('stepDone')} />
           <p className="text-sm leading-relaxed">{rich('step4Text')}</p>
-          <Formula tex={'\\mathit{ct}_0 = r\\,(A - \\tilde{\\imath}\\otimes G) + e_0,\\qquad \\mathit{ct}_1 = r\\cdot\\mathit{mpk} + \\lfloor q/2\\rfloor\\,(0,\\ \\mathit{msg}) + e_1'} />
+          <Formula tex={['\\mathit{ct}_0 = r\\,(A - \\tilde{\\imath}\\otimes G) + e_0', '\\mathit{ct}_1 = r\\cdot\\mathit{mpk} + \\lfloor q/2\\rfloor\\,(0,\\ \\mathit{msg}) + e_1']} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {(['bob', 'alice'] as const).map((to) => {
               const used = utf8Length(s.msg[to]);
@@ -570,7 +572,7 @@ export default function RbePlayground() {
         <Card active={!bothDecoded} done={bothDecoded}>
           <StepTitle n={5} title={t('step5Title')} done={bothDecoded} doneLbl={t('stepDone')} />
           <p className="text-sm leading-relaxed">{rich('step5Text')}</p>
-          <Formula tex={'\\mathit{hsk}_i = \\sum_j H_{\\delta_j,i}\\, G^{-1}(\\mathit{pk}_j),\\qquad (A - \\tilde{\\imath}\\otimes G)\\cdot\\mathit{hsk}_i = \\mathit{mpk} - \\mathit{pk}_i'} />
+          <Formula tex={['\\mathit{hsk}_i = \\sum_j H_{\\delta_j,i}\\, G^{-1}(\\mathit{pk}_j)', '(A - \\tilde{\\imath}\\otimes G)\\cdot\\mathit{hsk}_i = \\mathit{mpk} - \\mathit{pk}_i']} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {(['bob', 'alice'] as const).map((to) => {
               const d = s.dec[to];

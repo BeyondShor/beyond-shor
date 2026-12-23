@@ -77,13 +77,14 @@ export function parseSctList(list: Bytes): ParsedSct[] {
 
 /**
  * Reconstruct the precertificate TBSCertificate a log signed: the final TBSCertificate
- * with the SCT list extension removed (RFC 6962 §3.2).
+ * with the SCT list extension removed, or the submitted precertificate with the poison
+ * extension removed (RFC 6962 §3.2). Both give the same bytes.
  */
 export function precertTbsOf(cert: ParsedCert): Bytes {
   const tbsN = parseStrict(cert.tbs);
   const fields = tbsN.children ?? [];
   const kept = fields.filter((f) => f.tag !== 0xa3).map((f) => raw(cert.tbs, f));
-  const exts = cert.extensions.filter((e) => e.oid !== OID.ctSctList).map((e) => cert.der.subarray(e.start, e.end));
+  const exts = cert.extensions.filter((e) => e.oid !== OID.ctSctList && e.oid !== OID.ctPoison).map((e) => cert.der.subarray(e.start, e.end));
   return seq(...kept, explicit(3, seq(...exts)));
 }
 

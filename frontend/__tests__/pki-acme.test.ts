@@ -52,11 +52,12 @@ describe('CAA (RFC 8659, RFC 8657)', () => {
 });
 
 describe('domain validation in issuance', () => {
-  it('Web PKI: three perspectives and CAA', () => {
+  it('Web PKI: primary plus five remote perspectives (BR §3.2.2.9) and CAA', () => {
     const pki = createPki('web-classical');
     const leaf = issueLeaf(pki);
     expect(leaf.acme).toMatchObject({ valid: true, orderJwsOk: true, finalizeJwsOk: true, caa: { checked: true, ok: true, owner: 'example.com' } });
-    expect(leaf.acme!.perspectives).toHaveLength(3);
+    expect(leaf.acme!.perspectives.map((p) => p.name)).toEqual(['primary', 'remote1', 'remote2', 'remote3', 'remote4', 'remote5']);
+    expect(leaf.acme!.perspectives.every((p) => p.ok)).toBe(true);
     expect(leaf.acme!.txtName).toBe('_acme-challenge.shop.example.com');
   });
 

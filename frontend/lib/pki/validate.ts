@@ -58,7 +58,7 @@ export interface ValidationResult {
 const KNOWN_EXTENSIONS = new Set<string>([
   OID.basicConstraints, OID.keyUsage, OID.extKeyUsage, OID.subjectAltName, OID.nameConstraints,
   OID.subjectKeyIdentifier, OID.authorityKeyIdentifier, OID.cRLDistributionPoints, OID.ctSctList,
-  OID.relatedCertificate, OID.subjectAltPublicKeyInfo, OID.altSignatureAlgorithm, OID.altSignatureValue,
+  OID.certificatePolicies, OID.authorityInfoAccess, OID.relatedCertificate, OID.subjectAltPublicKeyInfo, OID.altSignatureAlgorithm, OID.altSignatureValue,
 ]);
 
 const label = (c: ParsedCert) => c.subject.CN ?? c.san?.[0] ?? nameToString(c.subject);
@@ -96,7 +96,7 @@ export function validateChain(
   }
   const leaf = certs[0];
 
-  // ── Merkle Tree Certificate: proof instead of a CA signature (draft-08 §7.2) ──
+  // ── Merkle Tree Certificate: proof instead of a CA signature (draft-09 §7.2) ──
   if (leaf.sigAlgOid === OID.mtcProof) {
     if (!policy.mtc) {
       add({ id: 'algorithm', status: 'fail', cert: label(leaf), reason: 'mtcUnsupported' });

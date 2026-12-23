@@ -2,11 +2,11 @@
 // cbom: ml-dsa-44:pki-playground
 // cbom: ml-dsa-65:pki-playground
 // cbom: slh-dsa-sha2-192s:pki-playground
-// cbom: composite-mldsa65-ecdsa-p256-sha512:pki-playground
+// cbom: composite-mldsa65-ecdsa-p384-sha512:pki-playground
 //
 // Signature algorithms of the PKI playground: key generation, signing and
 // verification plus the X.509 encodings (AlgorithmIdentifier, public key).
-import { p256 } from '@noble/curves/nist.js';
+import { p256, p384 } from '@noble/curves/nist.js';
 import { ml_dsa44, ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
 import { slh_dsa_sha2_192s } from '@noble/post-quantum/slh-dsa.js';
 import { sha512 } from '@noble/hashes/sha2.js';
@@ -25,9 +25,10 @@ export interface KeyPair {
 
 // Composite constants (RFC 10073 §2.2, §6)
 const COMPOSITE_PREFIX = utf8Bytes('CompositeAlgorithmSignatures2025');
-const COMPOSITE_LABEL = utf8Bytes('COMPSIG-MLDSA65-ECDSA-P256-SHA512');
+const COMPOSITE_LABEL = utf8Bytes('COMPSIG-MLDSA65-ECDSA-P384-SHA512');
 const MLDSA65_PK = 1952;
 const MLDSA65_SIG = 3309;
+const P384_SCALAR = 48;
 
 // ── X.509 encodings ───────────────────────────────────────────────────────────
 
@@ -52,7 +53,7 @@ interface CompositeSecret { seed: Bytes; mldsaSk: Bytes; ecSk: Bytes }
 // which §3.1.1 explicitly allows.
 function packComposite(s: CompositeSecret): Bytes { return concat(s.seed, s.mldsaSk, s.ecSk); }
 function unpackComposite(sk: Bytes): CompositeSecret {
-  const mlLen = sk.length - 32 - 32;
+  const mlLen = sk.length - 32 - P384_SCALAR;
   return { seed: sk.subarray(0, 32), mldsaSk: sk.subarray(32, 32 + mlLen), ecSk: sk.subarray(32 + mlLen) };
 }
 
@@ -70,14 +71,14 @@ export function keygen(alg: AlgId): KeyPair {
     case 'mldsa44': { const k = ml_dsa44.keygen(); return { alg, ...k }; }
     case 'mldsa65': { const k = ml_dsa65.keygen(); return { alg, ...k }; }
     case 'slhdsa192s': { const k = slh_dsa_sha2_192s.keygen(); return { alg, ...k }; }
-    case 'composite-mldsa65-p256': {
+    case 'composite-mldsa65-p384': {
       // Both components freshly generated (RFC 10073 §3.1)
       const seed = randomBytes(32);
       const ml = ml_dsa65.keygen(seed);
-      const ecSk = p256.utils.randomSecretKey();
+      const ecSk = p384.utils.randomSecretKey();
       return {
         alg,
-        publicKey: concat(ml.publicKey, p256.getPublicKey(ecSk, false)),
+        publicKey: concat(ml.publicKey, p384.getPublicKey(ecSk, false)),
         secretKey: packComposite({ seed, mldsaSk: ml.secretKey, ecSk }),
       };
     }
@@ -92,11 +93,12 @@ export function sign(key: KeyPair, msg: Bytes): Bytes {
     case 'mldsa44': return ml_dsa44.sign(msg, key.secretKey);
     case 'mldsa65': return ml_dsa65.sign(msg, key.secretKey);
     case 'slhdsa192s': return slh_dsa_sha2_192s.sign(msg, key.secretKey);
-    case 'composite-mldsa65-p256': {
+    case 'composite-mldsa65-p384': {
       const { mldsaSk, ecSk } = unpackComposite(key.secretKey);
       const m = compositeMessage(msg);
       const mlSig = ml_dsa65.sign(m, mldsaSk, { context: COMPOSITE_LABEL });
-      const ecSig = p256.sign(m, ecSk, { format: 'der' });
+      // ecdsa-with-SHA384: noble hashes M' with SHA-384 (prehash default)
+      const ecSig = p384.sign(m, ecSk, { format: 'der' });
       return concat(mlSig, ecSig);
     }
   }
@@ -110,13 +112,13 @@ export function verify(alg: AlgId, publicKey: Bytes, msg: Bytes, sig: Bytes): bo
       case 'mldsa44': return ml_dsa44.verify(sig, msg, publicKey);
       case 'mldsa65': return ml_dsa65.verify(sig, msg, publicKey);
       case 'slhdsa192s': return slh_dsa_sha2_192s.verify(sig, msg, publicKey);
-      case 'composite-mldsa65-p256': {
+      case 'composite-mldsa65-p384': {
         // Valid only if every component signature is valid (RFC 10073 §3.3)
         if (publicKey.length <= MLDSA65_PK || sig.length <= MLDSA65_SIG) return false;
         const m = compositeMessage(msg);
         const mlOk = ml_dsa65.verify(sig.subarray(0, MLDSA65_SIG), m, publicKey.subarray(0, MLDSA65_PK), { context: COMPOSITE_LABEL });
         if (!mlOk) return false;
-        return p256.verify(sig.subarray(MLDSA65_SIG), m, publicKey.subarray(MLDSA65_PK), { format: 'der', lowS: false });
+        return p384.verify(sig.subarray(MLDSA65_SIG), m, publicKey.subarray(MLDSA65_PK), { format: 'der', lowS: false });
       }
     }
   } catch {

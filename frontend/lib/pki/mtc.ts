@@ -1,4 +1,4 @@
-// Merkle Tree Certificates following draft-ietf-plants-merkle-tree-certs-08.
+// Merkle Tree Certificates following draft-ietf-plants-merkle-tree-certs-09.
 // The CA certifies by logging, cosigners sign subtrees, the certificate carries an
 // inclusion proof instead of a CA signature.
 import { sha256 } from '@noble/hashes/sha2.js';

@@ -15,15 +15,15 @@ import RevocationLab from './RevocationLab';
 import MtcLab from './MtcLab';
 import RootClocks from './RootClocks';
 import PkiBenchmark from './PkiBenchmark';
-import { ArticleHint, Badge, Button, Collapsible, Note, Section, Verdict, useFormat } from './ui';
+import { ArticleHint, Badge, Button, Collapsible, Note, Section, Verdict, useFormat, type ArticleRef } from './ui';
 
-export interface ArticleRef { slug: string; title: string }
+export type { ArticleRef, ArticleTopic } from './ui';
 
 const PROFILE_BADGES: Record<ProfileId, { key: string; tone: 'safe' | 'warn' | 'danger' | 'violet' | 'neutral' }[]> = {
   classical: [{ key: 'notQuantumSafe', tone: 'danger' }],
   mldsa44: [{ key: 'quantumSafe', tone: 'safe' }, { key: 'notInTr', tone: 'warn' }],
   mldsa65: [{ key: 'quantumSafe', tone: 'safe' }, { key: 'notHybrid', tone: 'warn' }],
-  composite: [{ key: 'quantumSafe', tone: 'safe' }, { key: 'trConform', tone: 'safe' }, { key: 'draft', tone: 'violet' }],
+  composite: [{ key: 'quantumSafe', tone: 'safe' }, { key: 'trHybrid', tone: 'safe' }, { key: 'draft', tone: 'violet' }],
   mixed: [{ key: 'quantumSafe', tone: 'safe' }, { key: 'notHybridBelow', tone: 'warn' }],
   'web-classical': [{ key: 'today', tone: 'neutral' }, { key: 'notQuantumSafe', tone: 'danger' }],
   'web-mldsa44': [{ key: 'hypothetical', tone: 'warn' }],
@@ -35,7 +35,7 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
   const f = useFormat();
   const { call, cancel } = usePkiWorker();
   const [scope, setScope] = useState<Scope>('private');
-  const [profile, setProfile] = useState<ProfileId>('mldsa65');
+  const [profile, setProfile] = useState<ProfileId>('composite');
   const [pki, setPki] = useState<PkiView | null>(null);
   const [leaf, setLeaf] = useState<LeafView | null>(null);
   const [handshakes, setHandshakes] = useState<HandshakeView[] | null>(null);
@@ -82,7 +82,7 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
 
   function switchScope(s: Scope) {
     setScope(s);
-    choose(s === 'private' ? 'mldsa65' : 'web-classical');
+    choose(s === 'private' ? 'composite' : 'web-classical');
   }
 
   async function ceremony() {
@@ -155,6 +155,11 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
             })}
           </div>
         </fieldset>
+
+        <div className="flex flex-col gap-1.5">
+          <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">{t(`profiles.curveNote.${scope}`)}</p>
+          <ArticleHint topic="curves" articles={articles} />
+        </div>
       </div>
 
       <Overview profileId={profile} step={step} attacker={attacker} busy={tourBusy}
@@ -190,7 +195,7 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
             <p className="text-xs text-[var(--color-text-muted)] leading-relaxed">{t(p.scope === 'private' ? 'step1.hsmPrivate' : 'step1.hsmWeb')}</p>
           </div>
         )}
-        <ArticleHint slug="root-ca" articles={articles} />
+        <ArticleHint topic="rootCa" articles={articles} />
       </Section>
 
       {/* ── 02 Issuance ── */}
@@ -252,7 +257,7 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
             </Collapsible>
           </div>
         )}
-        <ArticleHint slug="pki" articles={articles} />
+        <ArticleHint topic="pki" articles={articles} />
       </Section>
 
       {/* ── 03 Handshake ── */}
@@ -286,7 +291,7 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
             <ByteBudget handshakes={handshakes} />
           </div>
         )}
-        <ArticleHint slug="pqc-zertifikate" articles={articles} />
+        <ArticleHint topic="mldsa" articles={articles} />
       </Section>
 
       {/* ── 04 Failure cases ── */}
@@ -297,25 +302,25 @@ export default function PkiLab({ articles }: { articles: ArticleRef[] }) {
       {/* ── 05 Attacker ── */}
       <Section id="attacker" number="5" title={t('attack.title')} intro={t('attack.intro')}>
         <AttackLab profileId={profile} call={call} ready={ready} attacker={attacker} onAttacker={setAttacker} />
-        <ArticleHint slug="pqc-zertifikatsarten" articles={articles} />
+        <ArticleHint topic="hybrid" articles={articles} />
       </Section>
 
       {/* ── 06 Revocation ── */}
       <Section id="revocation" number="6" title={t('revocation.title')} intro={t('revocation.intro')}>
         <RevocationLab call={call} crlAvailable={ready && !p.mtc} pkiKey={`${profile}-${pkiKey}`} />
-        <ArticleHint slug="pki" articles={articles} />
+        <ArticleHint topic="pki" articles={articles} />
       </Section>
 
       {/* ── 07 MTC ── */}
       <Section id="mtc" number="7" title={t('mtc.title')} intro={t('mtc.intro')}>
         <MtcLab call={call} />
-        <ArticleHint slug="pqc-zertifikate" articles={articles} />
+        <ArticleHint topic="mldsa" articles={articles} />
       </Section>
 
       {/* ── 08 Root clocks ── */}
       <Section id="clocks" number="8" title={t('clocks.title')} intro={t('clocks.intro')}>
         <RootClocks />
-        <ArticleHint slug="root-ca" articles={articles} />
+        <ArticleHint topic="rootCa" articles={articles} />
       </Section>
 
       {/* ── 09 Statistics ── */}

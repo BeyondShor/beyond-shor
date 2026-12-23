@@ -6,6 +6,7 @@ import en from '@/messages/en.json';
 import {
   ATTACKS, FAILURE_VARIANTS, PRIVATE_CLIENTS, PRIVATE_PROFILES, QDAY_DEPLOYMENTS, WEB_CLIENTS, WEB_PROFILES,
 } from '@/lib/pki/meta';
+import { WEB_PERSPECTIVES } from '@/lib/pki/engine';
 
 const root = path.join(__dirname, '..');
 type Tree = { [k: string]: string | Tree };
@@ -64,18 +65,19 @@ function dynamicKeys(): string[] {
     ...['d398', 'd200', 'd100', 'd47', 'h160'].map((p) => `revocation.life.${p}`),
     ...['local', 'online', 'softBlocked', 'none'].map((p) => `revocation.behavior.${p}`),
     ...['leafKeygen', 'csrSign', 'popCheck', 'validation', 'issue', 'validate', 'cvSign', 'cvVerify', 'handshake'].map((p) => `bench.metric.${p}`),
-    ...['primary', 'remote1', 'remote2', 'internal'].map((p) => `acme.perspective.${p}`),
+    ...[...WEB_PERSPECTIVES, 'internal'].map((p) => `acme.perspective.${p}`),
     ...['ServerHello', 'ChangeCipherSpec', 'encrypted'].map((p) => `budget.record.${p}`),
     ...['ceremony', 'request', 'validate', 'issue', 'handshake'].flatMap((ph) => ['short', 'private', 'web', 'mtc'].map((k) => `overview.phase.${ph}.${k}`)),
     'overview.phase.verdict.short',
     ...['caaOk', 'caaBad', 'caaPrivate'].map((k) => `overview.fact.${k}`),
-    ...['notQuantumSafe', 'quantumSafe', 'notInTr', 'notHybrid', 'trConform', 'draft', 'notHybridBelow', 'today', 'hypothetical', 'planned'].map((b) => `badges.${b}`),
+    ...['notQuantumSafe', 'quantumSafe', 'notInTr', 'notHybrid', 'trHybrid', 'draft', 'notHybridBelow', 'today', 'hypothetical', 'planned'].map((b) => `badges.${b}`),
     ...['ca', 'ra', 'subscriber', 'relyingParty'].flatMap((r) => [`basics.${r}.name`, `basics.${r}.desc`]),
     ...['trust', 'algorithms', 'transparency', 'lifetime', 'pq'].flatMap((k) => ['label', 'private', 'web'].map((x) => `compare.${k}.${x}`)),
     ...['real', 'tls', 'acme', 'interop', 'composite', 'catalyst', 'mtc', 'simplified', 'shor'].map((k) => `impl.${k}`),
     ...['s1', 's2', 's3', 's4'].map((k) => `mtc.${k}`),
     ...['cert', 'store', 'deadline'].map((k) => `clocks.${k}`),
     ...['private', 'web', 'privateDesc', 'webDesc'].map((k) => `scope.${k}`),
+    ...['private', 'web'].map((k) => `profiles.curveNote.${k}`),
   ];
 }
 

@@ -26,6 +26,7 @@ docker run --rm -v "$OUT":/w:ro alpine:3.22 sh -c '
   check "composite: parse root/int/leaf/CSR/CRLs" "openssl x509 -in /w/composite/root.pem -noout && openssl x509 -in /w/composite/leaf.pem -noout && openssl req -in /w/composite/csr.pem -noout && openssl crl -in /w/composite/crl.pem -noout && openssl crl -in /w/composite/arl.pem -noout"
   check "MTC: parse landmark-relative + standalone" "openssl x509 -in /w/web-mtc/leaf.pem -noout -text >/dev/null && openssl x509 -in /w/web-mtc/standalone.pem -noout"
   check "catalyst: parse" "openssl x509 -in /w/catalyst/leaf.pem -noout -text >/dev/null"
+  check "web: policy and issuer location decode" "openssl x509 -in /w/web-classical/leaf.pem -noout -text | grep -q \"Policy: 2.23.140.1.2.1\" && openssl x509 -in /w/web-classical/leaf.pem -noout -text | grep -q \"CA Issuers - URI:http://crt.example.net/demo-web-ca-r1.cer\""
   check "web: SCT list decodes" "openssl x509 -in /w/web-classical/leaf.pem -noout -text | grep -q \"Signed Certificate Timestamp\""
   exit $fail
 '

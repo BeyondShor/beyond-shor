@@ -57,7 +57,7 @@ export default function RootClocks() {
         </fieldset>
       </div>
 
-      <div className="flex flex-col gap-2" role="img" aria-label={t('clocks.aria', { horizon: String(horizon) })}>
+      <div className="flex flex-col gap-2 pr-8" role="img" aria-label={t('clocks.aria', { horizon: String(horizon) })}>
         {clocks.map((c) => (
           <div key={c.key} className="grid grid-cols-[minmax(0,9rem)_1fr] items-center gap-3 text-xs">
             <span className="text-[var(--color-text-muted)]">{t(`clocks.${c.key}`)}</span>

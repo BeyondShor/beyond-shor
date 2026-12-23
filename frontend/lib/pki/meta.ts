@@ -3,7 +3,7 @@
 // libraries stay in the worker bundle.
 import { OID } from './oids';
 
-export type AlgId = 'ecdsa-p256' | 'mldsa44' | 'mldsa65' | 'slhdsa192s' | 'composite-mldsa65-p256';
+export type AlgId = 'ecdsa-p256' | 'mldsa44' | 'mldsa65' | 'slhdsa192s' | 'composite-mldsa65-p384';
 
 export interface AlgInfo {
   id:          AlgId;
@@ -17,7 +17,7 @@ export interface AlgInfo {
   classical:   boolean;
   standard:    string;
   pkBytes:     number;
-  /** Signature size; for ECDSA the DER maximum (70–72 bytes in practice). */
+  /** Signature size; for ECDSA the DER maximum (a few bytes less in practice). */
   sigBytes:    number;
 }
 
@@ -38,11 +38,11 @@ export const ALGS: Record<AlgId, AlgInfo> = {
     id: 'slhdsa192s', name: 'SLH-DSA-SHA2-192s', short: 'SLH-DSA-SHA2-192s', oid: OID.slhDsaSha2_192s,
     quantumSafe: true, classical: false, standard: 'FIPS 205 / RFC 9909', pkBytes: 48, sigBytes: 16224,
   },
-  'composite-mldsa65-p256': {
-    id: 'composite-mldsa65-p256', name: 'Composite ML-DSA-65 + ECDSA P-256', short: 'Composite ML-DSA-65/P-256', oid: OID.compMlDsa65EcdsaP256,
-    // EUF-CMA holds while either component holds (draft §9), so a CRQC alone does not break it
+  'composite-mldsa65-p384': {
+    id: 'composite-mldsa65-p384', name: 'Composite ML-DSA-65 + ECDSA P-384', short: 'Composite ML-DSA-65/P-384', oid: OID.compMlDsa65EcdsaP384,
+    // EUF-CMA holds while either component holds (RFC 10073 §9), so a CRQC alone does not break it
     quantumSafe: true, classical: true, standard: 'RFC 10073',
-    pkBytes: 1952 + 65, sigBytes: 3309 + 72,
+    pkBytes: 1952 + 97, sigBytes: 3309 + 104,
   },
 };
 
@@ -72,7 +72,7 @@ export const PROFILES: Record<ProfileId, Profile> = {
   classical:       { id: 'classical', scope: 'private', root: 'ecdsa-p256', intermediate: 'ecdsa-p256', leaf: 'ecdsa-p256' },
   mldsa44:         { id: 'mldsa44', scope: 'private', root: 'mldsa44', intermediate: 'mldsa44', leaf: 'mldsa44' },
   mldsa65:         { id: 'mldsa65', scope: 'private', root: 'mldsa65', intermediate: 'mldsa65', leaf: 'mldsa65' },
-  composite:       { id: 'composite', scope: 'private', root: 'composite-mldsa65-p256', intermediate: 'composite-mldsa65-p256', leaf: 'composite-mldsa65-p256' },
+  composite:       { id: 'composite', scope: 'private', root: 'composite-mldsa65-p384', intermediate: 'composite-mldsa65-p384', leaf: 'composite-mldsa65-p384' },
   mixed:           { id: 'mixed', scope: 'private', root: 'slhdsa192s', intermediate: 'mldsa65', leaf: 'mldsa65' },
   'web-classical': { id: 'web-classical', scope: 'web', root: 'ecdsa-p256', intermediate: 'ecdsa-p256', leaf: 'ecdsa-p256', ct: 'ecdsa-p256' },
   'web-mldsa44':   { id: 'web-mldsa44', scope: 'web', root: 'mldsa44', intermediate: 'mldsa44', leaf: 'mldsa44', ct: 'mldsa44', hypothetical: true },

@@ -46,7 +46,7 @@ describe('private PKI profiles: who accepts the legitimate chain', () => {
   });
 });
 
-describe('failure cases fail exactly where RFC 5280 says', () => {
+describe('failure cases fail exactly at the step meant to catch them', () => {
   const expected: [Variant, string][] = [
     ['expired', 'validity'], ['wrongHost', 'hostname'], ['missingIntermediate', 'path'],
     ['nameConstraints', 'nameConstraints'], ['wrongEku', 'eku'], ['revoked', 'revocation'], ['intermediateRevoked', 'revocation'],
@@ -69,6 +69,22 @@ describe('Web PKI profiles', () => {
     expect(r.validation.checks.find((c) => c.id === 'scts')?.params).toEqual({ valid: 2, required: 2 });
     // empty subject → subjectAltName critical (RFC 5280 §4.2.1.6)
     expect(leaf.cert.extensions.find((e) => e.oid === OID.subjectAltName)?.critical).toBe(true);
+  });
+
+  it('classical: certificates carry the CA/Browser Forum policy and the issuer location', () => {
+    const pki = createPki('web-classical');
+    for (const c of [issueLeaf(pki).cert, pki.issuing!.cert]) {
+      const ext = (id: string) => c.extensions.find((e) => e.oid === id);
+      expect(ext(OID.certificatePolicies)).toMatchObject({ critical: false });
+      expect(ext(OID.authorityInfoAccess)).toMatchObject({ critical: false });
+      expect(ext(OID.ctPoison)).toBeUndefined();       // only the precertificate has it
+    }
+  });
+
+  it('MTC certificates live 7 days, as Chrome recommends; X.509 ones 90', () => {
+    const days = (p: ProfileId) => { const c = issueLeaf(createPki(p)).cert; return Math.round((c.notAfter.getTime() - c.notBefore.getTime()) / 864e5); };
+    expect(days('web-mtc')).toBe(7);
+    expect(days('web-classical')).toBe(90);
   });
 
   it('hypothetical ML-DSA-44 X.509: no public root store holds such a root', async () => {
@@ -141,25 +157,27 @@ describe('attacks without a quantum computer', () => {
 });
 
 describe('Q-Day: protection only comes from rejecting classical chains', () => {
-  const expectations: Record<string, { legit: boolean[]; forged: boolean[] }> = {
-    classical:         { legit: [true, true, false], forged: [true, true, false] },
-    pqParallel:        { legit: [true, true, true], forged: [true, true, false] },
-    compositeParallel: { legit: [true, true, true], forged: [true, true, false] },
-    catalyst:          { legit: [true, true, true], forged: [true, true, false] },
-    dual:              { legit: [true, true, true], forged: [true, true, false] },
+  const expectations: Record<string, { legit: boolean[]; forged: boolean[]; impersonated: boolean[] }> = {
+    classical:         { legit: [true, true, false], forged: [true, true, false], impersonated: [true, true, false] },
+    pqParallel:        { legit: [true, true, true], forged: [true, true, false], impersonated: [true, true, false] },
+    compositeParallel: { legit: [true, true, true], forged: [true, true, false], impersonated: [true, true, false] },
+    // ITU-T: even the strict client accepts the genuine certificate with the computed server key
+    catalyst:          { legit: [true, true, true], forged: [true, true, false], impersonated: [true, true, true] },
+    dual:              { legit: [true, true, true], forged: [true, true, false], impersonated: [true, true, false] },
   };
   for (const d of QDAY_DEPLOYMENTS) {
-    it(d, () => {
-      const r = runQDay(d);
+    it(d, async () => {
+      const r = await runQDay(d);
       expect(r.cells.map((c) => c.legit)).toEqual(expectations[d].legit);
       expect(r.cells.map((c) => c.forged)).toEqual(expectations[d].forged);
+      expect(r.cells.map((c) => c.impersonated)).toEqual(expectations[d].impersonated);
       expect(r.brokenKeys.length).toBeGreaterThan(0);
       if (d === 'compositeParallel') expect(r.compositeForgeryRejected).toBe(true);
     });
   }
 
   it('catalyst: the strict client rejects the forgery for the missing alternative signature', async () => {
-    const strict = runQDay('catalyst').cells[2];
+    const strict = (await runQDay('catalyst')).cells[2];
     const leafCheck = strict.forgedChecks.checks.find((c) => c.id === 'altSignature' && c.cert === 'portal.muster.example');
     expect(leafCheck).toMatchObject({ status: 'fail', reason: 'missing' });
   });

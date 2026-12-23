@@ -1,5 +1,5 @@
-// TLS presentation-language helpers (RFC 8446 §3): fixed-width integers and
-// length-prefixed vectors, as used by CT (RFC 6962) and MTC (draft-08).
+// TLS presentation-language helpers (RFC 9846 §3): fixed-width integers and
+// length-prefixed vectors, as used by CT (RFC 6962) and MTC (draft-09).
 import { concat, type Bytes } from './der';
 
 export function uint(value: number | bigint, width: number): Bytes {

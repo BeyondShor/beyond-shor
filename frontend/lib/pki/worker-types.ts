@@ -50,7 +50,7 @@ export interface AttackView {
 
 export interface QDayView {
   deployment: QDayDeployment;
-  cells:      { client: 'legacy' | 'modern' | 'strict'; legit: boolean; forged: boolean; forgedChecks: ValidationResult }[];
+  cells:      { client: 'legacy' | 'modern' | 'strict'; legit: boolean; forged: boolean; impersonated: boolean; forgedChecks: ValidationResult }[];
   brokenKeys: { owner: string; alg: string; publicKeyHex: string; recoveredSecretHex: string }[];
   compositeForgeryRejected?: boolean;
 }

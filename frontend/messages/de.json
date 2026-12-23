@@ -573,7 +573,8 @@
     "mldsa65ImplProse": "Reines TypeScript ohne WASM. ML-DSA-65 ist in NIST FIPS 204 standardisiert und geht auf CRYSTALS-Dilithium zurück. Die Bibliothek hasht die Nachricht intern mit SHAKE-256 (FIPS 204, Abschnitt 5.2), selbst hashen muss man nicht. Auch hier braucht der Import-Pfad die Endung .js, selbst in TypeScript-Projekten.",
     "slhdsa128sImplProse": "SLH-DSA-SHA2-128s (NIST FIPS 205) ist ein hash-basiertes Signaturverfahren. Es braucht weder Gitter noch elliptische Kurven, angenommen wird nur die Sicherheit von SHA-2. Das „s“ steht für „small“: winzige Schlüssel (32 Byte öffentlich, 64 Byte privat) und die kleinere Signatur, aber sehr langsames Signieren, auf einem aktuellen Laptop rund 2,5 Sekunden. Gegenüber SLH-DSA-SHA2-128f ist die Signatur knapp halb so groß (7.856 statt 17.088 Byte), das Signieren dauert dafür rund zwanzigmal so lange. Das Paket wird erst bei Bedarf aus @noble/post-quantum nachgeladen.",
     "slhdsa128fImplProse": "SLH-DSA-SHA2-128f (NIST FIPS 205) ist ein hash-basiertes Signaturverfahren. Das „f“ steht für „fast“: Signieren geht rund zwanzigmal schneller als bei SLH-DSA-SHA2-128s, auf einem aktuellen Laptop in etwa 0,1 Sekunden. Dafür ist die Signatur mit 17.088 Byte gut doppelt so groß, bei gleich großen Schlüsseln. Am Vergleich der beiden Varianten sieht man gut, wie man innerhalb eines Verfahrens Geschwindigkeit gegen Größe tauscht. Das Paket wird erst bei Bedarf aus @noble/post-quantum nachgeladen.",
-    "sigImplArticleComingSoonEcdsa": "Ein ausführlicher Artikel zu ECDSA P-256 ist in Arbeit.",
+    "sigImplArticleEcdsa": "Warum P-256 seit Dezember 2026 unter Verdacht steht, geschwächt zu sein:",
+    "sigImplArticleEcdsaTitle": "RSA und Curve25519: Ein echter Fund, aber kein Grund zur Panik",
     "sigImplArticleComingSoonMlDsa65": "Ein Artikel dazu, wie ML-DSA-65 intern funktioniert, ist in Arbeit.",
     "sigImplArticleComingSoonSlhDsa128s": "Ein ausführlicher Artikel zu SLH-DSA ist in Arbeit.",
     "sigImplArticleComingSoonSlhDsa128f": "Ein ausführlicher Artikel zu SLH-DSA ist in Arbeit.",
@@ -756,6 +757,7 @@
       "aes-gcm": "Authentifizierte Verschlüsselung mit AES-GCM; die Schlüssellänge (128/192/256) ist statisch nicht bestimmbar.",
       "classic-mceliece": "Codebasierter Post-Quanten-KEM mit sehr großen öffentlichen Schlüsseln. Neue strukturelle Angriffe von 2026 drücken die geschätzte Sicherheit unter die beanspruchten Stufen, das BSI rät seit dem 1. Oktober 2026 von neuen Einsätzen ab. Im Playground bleibt es nur zum Vergleich.",
       "ec-p256": "ECDSA über der NIST-Kurve P-256 (Signieren und Prüfen im Signatur-Playground); durch Shors Algorithmus gebrochen.",
+      "ec-p384": "ECDSA über der NIST-Kurve P-384 als klassische Hälfte der Composite-Zertifikate im PKI-Playground; durch Shors Algorithmus gebrochen, die ML-DSA-Hälfte nicht.",
       "frodokem-1344-aes": "Konservativer gitterbasierter Post-Quantum-KEM auf LWE, Parametersatz 1344 mit AES als interner PRF; NIST-Level 5.",
       "hkdf": "HMAC-basierte Schlüsselableitung (RFC 5869); für Eingaben mit hoher Entropie solide.",
       "hmac": "Die Sicherheit hängt am zugrunde liegenden Hash; mit SHA-2 oder SHA-3 unbedenklich.",
@@ -988,17 +990,17 @@
       }
     },
     "labTitle": "Ausprobieren",
-    "labIntro": "Wählen Sie, ob Sie eine interne oder eine öffentliche PKI aufbauen, und ein Profil. Die Schritte 01 bis 05 bauen aufeinander auf, ab Schritt 06 folgen Vertiefungen, die für sich funktionieren. Alle Zertifikate sind echt und lassen sich als PEM herunterladen.",
+    "labIntro": "Wählen Sie, ob Sie eine interne oder eine öffentliche PKI aufbauen, und ein Profil. Die Schritte 1 bis 5 bauen aufeinander auf, ab Schritt 6 folgen Vertiefungen, die für sich funktionieren. Alle Zertifikate sind echt und lassen sich als PEM herunterladen.",
     "impl": {
       "title": "Wie der Playground gebaut ist",
       "real": "Zertifikate, Anträge nach PKCS #10, Sperrlisten und der TLS-Handshake entstehen im Browser in einem Web Worker, mit echten Schlüsseln (@noble/curves, @noble/post-quantum, WebCrypto). Kein Server ist beteiligt.",
       "interop": "Gegengeprüft mit OpenSSL 3.5: Die Ketten mit ECDSA, ML-DSA-44, ML-DSA-65 und SLH-DSA-Root bestehen eine strenge Prüfung samt Servername, Zweck und Sperrliste. Anträge und Sperrlisten verifizieren, gesperrte Zertifikate werden abgelehnt.",
       "composite": "Composite ML-DSA folgt RFC 10073 und ist gegen dessen Testvektoren geprüft.",
       "catalyst": "Die ITU-T-Erweiterungen folgen X.509 (10/2019), Abschnitt 9.8. Die Spezifikation lässt einige Punkte offen, die Demo folgt hier der Umsetzung in Bouncy Castle.",
-      "mtc": "Merkle Tree Certificates folgen draft-ietf-plants-merkle-tree-certs-08: Log-Einträge, Inklusionsbeweise, Cosignaturen und die Prüfung nach Abschnitt 7.2. Für Post-Quanten-SCTs gibt es noch keinen festgelegten Codepoint, die Demo verwendet den TLS-Codepoint von ML-DSA-44.",
-      "simplified": "Simuliert ist nur, was sich im Browser nicht echt herstellen lässt: das DNS, die Übertragung im Netz (die QUIC-Pakete werden nach RFC 9000 berechnet, nicht gesendet) und Shors Algorithmus.",
+      "mtc": "Merkle Tree Certificates folgen draft-ietf-plants-merkle-tree-certs-09: Log-Einträge, Inklusionsbeweise, Cosignaturen und die Prüfung nach Abschnitt 7.2. Für Post-Quanten-SCTs gibt es noch keinen festgelegten Codepoint, die Demo verwendet den TLS-Codepoint von ML-DSA-44.",
+      "simplified": "Simuliert ist nur, was sich im Browser nicht echt herstellen lässt: das DNS, die Übertragung im Netz (die QUIC-Pakete werden nach RFC 9000 berechnet, nicht gesendet) und Shors Algorithmus. Vereinfacht sind die CT-Logs: Sie signieren ihre SCTs echt, prüfen das eingereichte Vorzertifikat aber nicht und führen keinen Merkle-Baum.",
       "shor": "Shors Algorithmus ist simuliert: Kein heutiger Quantencomputer kann ECDSA brechen. Fälschungen und Prüfungen sind dagegen echt.",
-      "tls": "Der Handshake folgt RFC 8446 mit der hybriden Schlüsseleinigung X25519MLKEM768 nach RFC 10024. Schlüsselableitung, Finished und Record-Verschlüsselung sind byte-genau gegen die Beispiel-Handshakes aus RFC 8448 geprüft.",
+      "tls": "Der Handshake folgt RFC 9846 mit der hybriden Schlüsseleinigung X25519MLKEM768 nach RFC 10024. Schlüsselableitung, Finished und Record-Verschlüsselung sind byte-genau gegen die Beispiel-Handshakes aus RFC 8448 geprüft.",
       "acme": "Die Domainprüfung folgt ACME (RFC 8555) mit dns-01 und CAA (RFC 8659, RFC 8657). Alle kryptografischen Schritte sind echt, simuliert ist nur das DNS."
     },
     "series": {
@@ -1035,9 +1037,9 @@
         "desc": "Ein Parametersatz aus der TR-02102-1, hier allein eingesetzt. Das BSI empfiehlt ML-DSA grundsätzlich nur in Kombination mit einem klassischen Verfahren."
       },
       "composite": {
-        "name": "Composite ML-DSA-65 + ECDSA P-256",
+        "name": "Composite ML-DSA-65 + ECDSA P-384",
         "short": "Composite",
-        "desc": "Ein Schlüssel, eine Signatur, gültig nur, wenn beide Teile stimmen. Das kommt der hybriden Kombination am nächsten, die die TR-02102-1 beschreibt. Ältere Software kann solche Zertifikate nicht prüfen."
+        "desc": "Ein Schlüssel, eine Signatur, gültig nur, wenn beide Teile stimmen. Das kommt der hybriden Kombination am nächsten, die die TR-02102-1 beschreibt. Für die klassische Hälfte nennt sie Brainpool-Kurven, die TR-02102-2 führt für TLS auch P-384. Ältere Software kann solche Zertifikate nicht prüfen."
       },
       "mixed": {
         "name": "Rollenmix: SLH-DSA-Root, ML-DSA darunter",
@@ -1058,6 +1060,10 @@
         "name": "Geplant: Merkle Tree Certificates",
         "short": "Web MTC",
         "desc": "Die CA signiert keine einzelnen Zertifikate mehr, sondern trägt sie in ein Log ein. CA und ein Spiegel cosignieren Teilbäume mit ML-DSA-44, das Zertifikat trägt einen Inklusionsbeweis statt einer CA-Signatur."
+      },
+      "curveNote": {
+        "private": "P-256 steht hier für den heutigen Bestand und ist keine Empfehlung. Seit Dezember 2026 deuten Hinweise auf Fortschritte KI-gestützter Kryptoanalyse gegen 256-Bit-Kurven, vor allem P-256. Offiziell bestätigt ist nicht, welches Verfahren betroffen ist. Composite verwendet deshalb P-384.",
+        "web": "P-256 steht hier für den heutigen Bestand und ist keine Empfehlung. Chrome und Edge wollen CA-Schlüssel mit P-256 ab dem 15. März 2027 nicht mehr akzeptieren. Hintergrund sind Hinweise auf Fortschritte KI-gestützter Kryptoanalyse gegen 256-Bit-Kurven."
       }
     },
     "badges": {
@@ -1065,7 +1071,7 @@
       "quantumSafe": "quantensicher",
       "notInTr": "nicht in TR-02102-1",
       "notHybrid": "nicht hybrid",
-      "trConform": "TR-02102-1-konform",
+      "trHybrid": "hybrid nach TR-02102-1",
       "draft": "RFC 10073",
       "notHybridBelow": "ML-DSA nicht hybrid",
       "today": "heute üblich",
@@ -1141,7 +1147,7 @@
       "issuing": "Ausstellende CA",
       "logs": "CT-Logs: {names}, signieren mit {alg}.",
       "cosigners": "CA-Cosigner und Spiegel signieren mit {alg}, je {bytes} Byte öffentlicher Schlüssel.",
-      "hsmPrivate": "Empfehlenswert ist, den Root-Schlüssel in einem HSM nach FIPS 140-3 Stufe 3 oder Common Criteria EAL 4+ unter Mehrpersonenkontrolle zu erzeugen, wie es die Baseline Requirements für öffentliche CAs verlangen. Klassische Roots enden in dieser Demo Ende 2035, quantensichere nach 20 Jahren. Warum, zeigen die drei Uhren in Schritt 08.",
+      "hsmPrivate": "Empfehlenswert ist, den Root-Schlüssel in einem HSM nach FIPS 140-3 Stufe 3 oder Common Criteria EAL 4+ unter Mehrpersonenkontrolle zu erzeugen, wie es die Baseline Requirements für öffentliche CAs verlangen. Klassische Roots enden in dieser Demo Ende 2035, quantensichere nach 20 Jahren. Warum, zeigen die drei Uhren in Schritt 8.",
       "hsmWeb": "Öffentliche Roots entstehen in einer protokollierten Schlüsselzeremonie und kommen erst nach Audits in die Root Stores. Die Demo-Root steht in keinem echten Root Store."
     },
     "step2": {
@@ -1154,10 +1160,10 @@
       "csr": "Antrag nach PKCS #10, {bytes} Byte, signiert mit dem neuen privaten Schlüssel:",
       "pop": "Besitznachweis geprüft",
       "raPrivate": "Domainprüfung über den internen ACME-Server ({ms}): Der Server legt einen TXT-Eintrag in die interne DNS-Zone, die CA prüft ihn. Zusätzlich gilt die Regel der Vorlage: nur Namen unter muster.example, Zweck serverAuth.",
-      "raWeb": "Domainprüfung per ACME dns-01 ({ms}): Der Server legt einen TXT-Eintrag ins DNS, die CA prüft ihn aus drei Netzwerkstandorten und fragt den CAA-Eintrag der Domain ab.",
+      "raWeb": "Domainprüfung per ACME dns-01 ({ms}): Der Server legt einen TXT-Eintrag ins DNS, die CA prüft ihn vom Primärstandort und von fünf entfernten Netzwerkstandorten aus und fragt den CAA-Eintrag der Domain ab.",
       "issuePrivate": "Die ausstellende CA signiert das Serverzertifikat ({ms}). Laufzeit: 90 Tage.",
       "issueWeb": "Die CA legt ein Vorzertifikat zwei CT-Logs vor, bettet deren SCTs ein und signiert das endgültige Zertifikat ({ms}). Laufzeit: 90 Tage.",
-      "issueMtc": "Die CA trägt das Zertifikat in ein Log mit {size} Einträgen ein, CA und Spiegel cosignieren den Teilbaum ({ms}). Es entstehen zwei Formen: landmark-relativ und standalone.",
+      "issueMtc": "Die CA trägt das Zertifikat in ein Log mit {size} Einträgen ein, CA und Spiegel cosignieren den Teilbaum ({ms}). Laufzeit: 7 Tage. Es entstehen zwei Formen: landmark-relativ und standalone.",
       "leaf": "Serverzertifikat",
       "csrPem": "Antrag (PEM)"
     },
@@ -1210,7 +1216,7 @@
       "details": "Aufschlüsselung",
       "loadTitle": "Schlüssel und Signaturen",
       "flightTitle": "Handshake-Nachrichten",
-      "method": "Alle Werte sind gemessen. Der Handshake läuft vollständig nach RFC 8446 mit X25519MLKEM768 und TLS_AES_128_GCM_SHA256: echte Schlüsselableitung, verschlüsselte Records, CertificateVerify über das tatsächliche Transkript und Finished. Für QUIC werden die gemessenen Handshake-Nachrichten nach RFC 9000 in Pakete und Datagramme von 1.200 Byte verpackt, mit 8 Byte langen Connection-IDs.",
+      "method": "Alle Werte sind gemessen. Der Handshake läuft vollständig nach RFC 9846 mit X25519MLKEM768 und TLS_AES_128_GCM_SHA256: echte Schlüsselableitung, verschlüsselte Records, CertificateVerify über das tatsächliche Transkript und Finished. Für QUIC werden die gemessenen Handshake-Nachrichten nach RFC 9000 in Pakete und Datagramme von 1.200 Byte verpackt, mit 8 Byte langen Connection-IDs.",
       "overTcp": "Der erste Server-Flug passt nicht mehr ins erste TCP-Fenster. Der Server muss auf Bestätigungen warten, das kostet eine zusätzliche Umlaufzeit.",
       "explain": "Der erste Server-Flug passt ins erste TCP-Fenster und unter die QUIC-Verstärkungsgrenze.",
       "records": "TLS-Records des Server-Flugs",
@@ -1219,7 +1225,7 @@
         "ChangeCipherSpec": "ChangeCipherSpec (Kompatibilitätsmodus)",
         "encrypted": "verschlüsselter Record"
       },
-      "privateScheme": "Für diesen Signaturalgorithmus ist in TLS noch kein Codepoint vergeben. Die Demo nutzt einen Wert aus dem Bereich für private Nutzung (RFC 8446), echte Gegenstellen würden ihn nicht kennen.",
+      "privateScheme": "Für diesen Signaturalgorithmus ist in TLS noch kein Codepoint vergeben. Die Demo nutzt einen Wert aus dem Bereich für private Nutzung (RFC 9846), echte Gegenstellen würden ihn nicht kennen.",
       "overQuic": "Der erste Server-Flug passt ins erste TCP-Fenster, überschreitet aber die QUIC-Verstärkungsgrenze. Der Server muss warten, bis der Client seine Adresse bestätigt hat, das kostet eine zusätzliche Umlaufzeit."
     },
     "cert": {
@@ -1321,11 +1327,11 @@
     },
     "failures": {
       "title": "Was die Prüfung abfängt",
-      "intro": "Hier stellt die CA absichtlich fehlerhafte Zertifikate aus, und die Clients prüfen sie wie zuvor. Jeder Fall scheitert an genau dem Prüfschritt, den RFC 5280 dafür vorsieht.",
+      "intro": "Hier stellt die CA absichtlich fehlerhafte Zertifikate aus, und die Clients prüfen sie wie zuvor. Jeder Fall scheitert an genau dem Schritt, der dafür vorgesehen ist: beim Servernamen nach RFC 9525, sonst nach RFC 5280.",
       "pick": "Störfall wählen",
       "needPki": "Bauen Sie zuerst oben eine PKI auf.",
       "noFailure": "Keine Prüfung schlägt fehl.",
-      "mtcNote": "Für Merkle Tree Certificates gibt es diese klassischen Störfälle so nicht. Was eine Manipulation bewirkt, zeigt Schritt 05.",
+      "mtcNote": "Für Merkle Tree Certificates gibt es diese klassischen Störfälle so nicht. Was eine Manipulation bewirkt, zeigt Schritt 5.",
       "expired": {
         "label": "Abgelaufen",
         "what": "Die CA stellt ein Zertifikat aus, dessen Gültigkeit vor 30 Tagen endete.",
@@ -1370,10 +1376,10 @@
     },
     "attack": {
       "title": "Angreifersicht",
-      "intro": "Mallory sitzt zwischen Server und Clients. Sie sieht alles, was übertragen wird, auch die Zertifikate, denn die sind öffentlich. Was ihr fehlt, sind die privaten Schlüssel. Hier sehen Sie, womit sie es trotzdem versucht und wann ihr ein Quantencomputer hilft.",
+      "intro": "Mallory sitzt zwischen Server und Clients und kann Nachrichten lesen, zurückhalten und verändern. Das Zertifikat ist in TLS 1.3 beim Übertragen verschlüsselt, geheim ist es aber nicht: Mallory ruft es ab, indem sie selbst eine Verbindung zum Server aufbaut. Was ihr fehlt, sind die privaten Schlüssel. Hier sehen Sie, womit sie es trotzdem versucht und wann ihr ein Quantencomputer hilft.",
       "toggle": "Angreifer-Ansicht",
       "quantumToggle": "Quantencomputer (Shor)",
-      "sees": "Mallory sieht die komplette Zertifikatskette, die Signatur in CertificateVerify und die Sperrlisten. Die privaten Schlüssel von CA und Server sieht sie nicht. Wählen Sie einen Angriff:",
+      "sees": "Mallory kennt die Zertifikatskette und die Sperrlisten, denn beides kann jeder abrufen. In fremden Verbindungen sieht sie von Zertifikat und CertificateVerify nur verschlüsselte Bytes. Die privaten Schlüssel von CA und Server hat sie nicht. Wählen Sie einen Angriff:",
       "run": "Angriff ausführen",
       "fooled": "getäuscht",
       "blocked": "abgewehrt",
@@ -1402,7 +1408,7 @@
       }
     },
     "qday": {
-      "intro": "Angenommen, ein kryptografisch relevanter Quantencomputer existiert. Mallory berechnet mit Shors Algorithmus aus jedem klassischen öffentlichen Schlüssel den privaten und fälscht damit eine Kette für portal.muster.example. Die Demo simuliert diesen Schritt, indem sie Mallory die echten privaten ECDSA-Schlüssel übergibt. Fälschung und Prüfungen sind echt. Szenario: eine private PKI im Übergang, fünf Arten, sie zu betreiben.",
+      "intro": "Angenommen, ein kryptografisch relevanter Quantencomputer existiert. Mallory berechnet mit Shors Algorithmus aus jedem klassischen öffentlichen Schlüssel den privaten. Damit fälscht sie eine Kette für portal.muster.example und versucht außerdem, mit dem echten Zertifikat und dem berechneten Serverschlüssel als Server aufzutreten. Die Demo simuliert die Berechnung, indem sie Mallory die echten privaten ECDSA-Schlüssel übergibt. Fälschung, Handshake und Prüfungen sind echt. Szenario: eine private PKI im Übergang, fünf Arten, sie zu betreiben.",
       "run": "Q-Day durchspielen",
       "deployment": "Betriebsart",
       "classical": {
@@ -1428,8 +1434,9 @@
       "legit": "echte Kette",
       "forgedAccepted": "Fälschung akzeptiert",
       "forgedRejected": "Fälschung abgelehnt",
+      "impersonated": "echtes Zertifikat mit berechnetem Schlüssel akzeptiert",
       "compositeAttempt": "Zusätzlich hat Mallory versucht, eine Composite-Signatur zu fälschen. Den ECDSA-Teil kann sie berechnen, den ML-DSA-Teil nicht, und die Composite-Prüfung verlangt beide.",
-      "lesson": "Kein Format schützt für sich allein. Bei ML-DSA, Composite und doppelten Zertifikaten legt Mallory einfach eine rein klassische Kette vor, bei den ITU-T-Erweiterungen lässt sie die alternative Signatur weg. Sicher ist nur der Client, der klassische Ketten ablehnt und die alternative Signatur verlangt. Erst dieser Schritt bringt den Sicherheitsgewinn.",
+      "lesson": "Kein Format schützt für sich allein. Bei ML-DSA, Composite und doppelten Zertifikaten legt Mallory eine rein klassische Kette vor, und sicher ist nur der Client, der solche Ketten ablehnt. Bei den ITU-T-Erweiterungen genügt es auch nicht, die alternative Signatur der CA zu verlangen: Der Server weist sich in TLS 1.3 weiter mit seinem klassischen Schlüssel aus. Mallory berechnet ihn und verwendet das echte Zertifikat. Dagegen hilft, die alternative Signatur auch im Handshake zu verlangen, wie es X9.146 vorsieht.",
       "brokenKeys": "Welche Schlüssel Mallory berechnet hat",
       "simulated": "Simuliert: Einen Quantencomputer dieser Größe gibt es nicht. Die Demo übergibt die privaten Schlüssel, die er aus den öffentlichen berechnen könnte.",
       "whyStrict": "Warum der strikte Client die ITU-T-Fälschung ablehnt"
@@ -1452,7 +1459,7 @@
         "softBlocked": "Soft-Fail, Angreifer blockiert die Abfrage",
         "none": "Keine Sperrprüfung"
       },
-      "formula": "Expositionsfenster = min(notAfter, wirksame Sperrung) − Kompromittierung. Annahme: Die Sperrung wirkt 24 Stunden nach der Kompromittierung, das ist die Frist der Baseline Requirements bei kompromittierten Schlüsseln. Kommt sie nie an, zählt die gesamte Restlaufzeit.",
+      "formula": "Expositionsfenster = min(notAfter, wirksame Sperrung) − Kompromittierung. Die Grafik zeigt den günstigsten Fall, in dem die Sperrung 24 Stunden nach der Kompromittierung wirkt. Die Baseline Requirements zählen anders: Die CA muss binnen 24 Stunden sperren, nachdem sie einen Nachweis der Kompromittierung hat, und danach binnen weiterer 24 Stunden eine neue Sperrliste veröffentlichen. Bleibt der Diebstahl unbemerkt oder kommt die Sperrung nie an, zählt die gesamte Restlaufzeit.",
       "shortLived": "Kurzlebige Zertifikate mit höchstens sieben Tagen Laufzeit müssen nach den Baseline Requirements nicht gesperrt werden. Die kurze Laufzeit ersetzt die Sperrung.",
       "crlSize": "Die aktuelle Sperrliste der ausstellenden CA ist {bytes} Byte groß, davon {sig} Byte Signatur, mit {revoked, plural, one {# gesperrten Eintrag} other {# gesperrten Einträgen}}. Auch Sperrlisten wachsen mit Post-Quanten-Signaturen.",
       "hours": "{n} Stunden",
@@ -1472,7 +1479,7 @@
       "standaloneCert": "Standalone-Zertifikat",
       "webScale": "Web-Maßstab (rund 5,4 Mio. pro Stunde)",
       "compare": "Zum Vergleich: Eine herkömmliche X.509-Kette mit ML-DSA-44 überträgt im öffentlichen Web fünf Signaturen und zwei Schlüssel, zusammen {x509} Byte. Mit Landmark bleiben CertificateVerify, der Serverschlüssel und der Beweis, rund {landmark} Byte.",
-      "limits": "Grenzen: MTC setzt voraus, dass Clients aktuelle Landmarks haben, ohne Update-Kanal bleibt das größere Standalone-Zertifikat. Die Zertifikate gelten nur Tage, Ausstellung und Erneuerung müssen also vollständig automatisiert sein. Bis zum RFC kann sich das Format noch ändern."
+      "limits": "Grenzen: MTC setzt voraus, dass Clients aktuelle Landmarks haben, ohne Update-Kanal bleibt das größere Standalone-Zertifikat. Chrome erlaubt je nach CA-Schlüssel höchstens 7 oder 47 Tage Laufzeit und empfiehlt 7, Ausstellung und Erneuerung müssen also vollständig automatisiert sein. Bis zum RFC kann sich das Format noch ändern."
     },
     "clocks": {
       "title": "Die drei Uhren einer Root",
@@ -1489,7 +1496,7 @@
       "aria": "Zeitleiste der Fristen, Planungshorizont {horizon}",
       "result": "Planungshorizont: {horizon}. Nutzbar ab etwa {from}, also {years, plural, one {rund # Jahr} other {rund # Jahre}} echter Einsatz.",
       "noteClassical": "Chrome entfernt Roots, deren Schlüssel vor mehr als 15 Jahren erzeugt wurde, Mozilla ebenso für Websites (für S/MIME nach 18 Jahren). Das BSI empfiehlt klassische Signaturverfahren nach der TR-02102-1 voraussichtlich nur bis Ende 2035, NIST IR 8547 untersagt sie nach 2035.",
-      "notePq": "Für quantensichere Roots gilt die Frist für klassische Verfahren nicht, es bleiben Zertifikatslaufzeit und Root-Programme. In Chromes geplantem quantenresistentem Root Store bleibt ein CA-Schlüssel laut Entwurf höchstens sechs Jahre nach der Aufnahme vertrauenswürdig."
+      "notePq": "Für quantensichere Roots gilt die Frist für klassische Verfahren nicht, es bleiben Zertifikatslaufzeit und Root-Programme. In Chromes geplantem quantenresistentem Root Store bleibt ein CA-Schlüssel nach Version 1.0.0 der Richtlinie höchstens 2.280 Tage nach der Aufnahme vertrauenswürdig, also gut sechs Jahre."
     },
     "bench": {
       "title": "Statistik",
@@ -1527,14 +1534,17 @@
       "perspectives": "Geprüft von",
       "perspective": {
         "primary": "Primärstandort",
-        "remote1": "Zweitstandort 1",
-        "remote2": "Zweitstandort 2",
+        "remote1": "entfernter Standort 1 (RIPE NCC)",
+        "remote2": "entfernter Standort 2 (ARIN)",
+        "remote3": "entfernter Standort 3 (APNIC)",
+        "remote4": "entfernter Standort 4 (LACNIC)",
+        "remote5": "entfernter Standort 5 (AFRINIC)",
         "internal": "interner Resolver"
       },
       "caa": "CAA",
       "caaNone": "kein CAA-Eintrag, jede CA darf ausstellen",
       "caaPrivate": "nicht vorgeschrieben (private CA)",
-      "note": "Echt sind Kontoschlüssel, signierte Anfragen, Token, Fingerabdruck (RFC 7638) und TXT-Wert (RFC 8555). Simuliert ist nur das DNS, eine Zone im Arbeitsspeicher, weil die Demo keine echte Domain kontrolliert. Die drei Standorte fragen deshalb dieselbe Zone ab."
+      "note": "Echt sind Kontoschlüssel, signierte Anfragen, Token, Fingerabdruck (RFC 7638) und TXT-Wert (RFC 8555). Simuliert ist nur das DNS, eine Zone im Arbeitsspeicher, weil die Demo keine echte Domain kontrolliert. Alle Standorte fragen deshalb dieselbe Zone ab. Für öffentliche CAs verlangen die Baseline Requirements seit dem 15. Dezember 2026 mindestens fünf entfernte Standorte, die bestätigenden müssen in mindestens zwei Regionen der Internet-Registrys liegen."
     },
     "overview": {
       "aria": "Schaubild der PKI mit Beteiligten und Datenflüssen",
@@ -1542,7 +1552,7 @@
       "start": "Start",
       "toDetails": "↓ Zu den Details",
       "idleText": "Start führt Sie Schritt für Schritt durch die PKI des gewählten Profils: Schlüsselzeremonie, Antrag, Domainprüfung, Ausstellung, Handshake und Ergebnis. Jeder Schritt läuft wirklich und zeigt seine echten Werte. Mit Weiter geht es zum nächsten Schritt, mit Zurück zum vorherigen. Alle Details stehen darunter.",
-      "verdictText": "{accepted} von {total} Clients akzeptieren die Verbindung. Warum, steht unten in Schritt 03.",
+      "verdictText": "{accepted} von {total} Clients akzeptieren die Verbindung. Warum, steht unten in Schritt 3.",
       "node": {
         "ra": "Registrierungsstelle",
         "dns": "DNS",
@@ -1555,7 +1565,7 @@
         "raWeb": "ACME, CAA",
         "crl": "für CA- und Serverzertifikate",
         "noCrl": "über gesperrte Seriennummernbereiche",
-        "mallory": "liest im Netz mit"
+        "mallory": "kontrolliert das Netz"
       },
       "pkt": {
         "cosignerKey": "Schlüssel",
@@ -1585,8 +1595,8 @@
         "validate": {
           "short": "Domainprüfung",
           "private": "Über den internen ACME-Server: Der Server legt einen TXT-Eintrag in die interne DNS-Zone, die Registrierungsstelle prüft ihn.",
-          "web": "Per ACME dns-01: Der Server legt einen TXT-Eintrag ins DNS, die CA prüft ihn aus drei Netzwerkstandorten und fragt den CAA-Eintrag ab.",
-          "mtc": "Per ACME dns-01: Der Server legt einen TXT-Eintrag ins DNS, die CA prüft ihn aus drei Netzwerkstandorten und fragt den CAA-Eintrag ab."
+          "web": "Per ACME dns-01: Der Server legt einen TXT-Eintrag ins DNS, die CA prüft ihn vom Primärstandort und von fünf entfernten Netzwerkstandorten aus und fragt den CAA-Eintrag ab.",
+          "mtc": "Per ACME dns-01: Der Server legt einen TXT-Eintrag ins DNS, die CA prüft ihn vom Primärstandort und von fünf entfernten Netzwerkstandorten aus und fragt den CAA-Eintrag ab."
         },
         "issue": {
           "short": "Ausstellung",

@@ -3,7 +3,8 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import VisibilityIcon from '@/components/VisibilityIcon';
 import { createPortal } from 'react-dom';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { AttackerContext, useAttackerContext } from '@/lib/playground-attacker-context';
 import type {
   DsaAlgorithm,
@@ -184,11 +185,12 @@ interface ImplInfoPanelProps {
   snippetHtml:    string;
   prose:          string;
   articleComingSoon: string;
+  article?:       { slug: string; title: string };
 }
 
 function ImplInfoPanel({
   toggleLabel, packageLabel, snippetLabel, packageName, packageUrl,
-  snippetHtml, prose, articleComingSoon,
+  snippetHtml, prose, articleComingSoon, article,
 }: ImplInfoPanelProps) {
   const [open, setOpen] = useState(false);
   return (
@@ -213,6 +215,12 @@ function ImplInfoPanel({
           <p className="text-sm leading-relaxed">{prose}</p>
           <p className="text-sm leading-relaxed">
             <span className="text-[var(--color-text-muted)]">{articleComingSoon}</span>
+            {article && (
+              <>
+                {' '}
+                <Link href={{ pathname: '/blog/[slug]', params: { slug: article.slug } }} className="text-[var(--color-primary)] hover:underline">{article.title}</Link>
+              </>
+            )}
           </p>
         </div>
       )}
@@ -1329,15 +1337,21 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
     setBenchmarkActive(false);
   }, [message, t]);
 
+  const locale = useLocale();
+
   // ImplInfo per algorithm
   const implMeta: Record<DsaAlgorithm, {
-    packageName: string; packageUrl: string; prose: string; comingSoon: string;
+    packageName: string; packageUrl: string; prose: string; comingSoon: string; article?: { slug: string; title: string };
   }> = {
     ecdsa: {
       packageName: '@noble/curves',
       packageUrl:  'https://github.com/paulmillr/noble-curves',
       prose:       t('ecdsaImplProse'),
-      comingSoon:  t('sigImplArticleComingSoonEcdsa'),
+      comingSoon:  t('sigImplArticleEcdsa'),
+      article: {
+        slug:  locale === 'en' ? 'ai-cryptanalysis-curve25519-rsa' : 'ki-kryptoanalyse-curve25519-rsa',
+        title: t('sigImplArticleEcdsaTitle'),
+      },
     },
     mldsa65: {
       packageName: '@noble/post-quantum',
@@ -1409,6 +1423,7 @@ export default function SignaturePlayground({ snippetHtmls, realWorldItems, init
               snippetHtml={snippetHtmls[dsa]}
               prose={currentImpl.prose}
               articleComingSoon={currentImpl.comingSoon}
+              article={currentImpl.article}
             />
 
             {/* Message input */}

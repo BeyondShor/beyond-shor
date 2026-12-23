@@ -1,5 +1,5 @@
 // Merkle trees as in RFC 9162 §2.1 (Certificate Transparency v2), also the basis
-// of Merkle Tree Certificates (draft-ietf-plants-merkle-tree-certs-08 §4).
+// of Merkle Tree Certificates (draft-ietf-plants-merkle-tree-certs-09 §4).
 import { sha256 } from '@noble/hashes/sha2.js';
 import { concat, equalBytes, type Bytes } from './der';
 
@@ -57,14 +57,14 @@ function bitCeil(x: number): number {
   return p;
 }
 
-/** draft-ietf-plants-merkle-tree-certs-08 §4.1 */
+/** draft-ietf-plants-merkle-tree-certs-09 §4.1 */
 export function isValidSubtree(start: number, end: number): boolean {
   if (start > end) return false;
   return start % bitCeil(end - start) === 0;
 }
 
 /**
- * Evaluate a subtree inclusion proof (draft-08 §4.3.2, same as RFC 9162 §2.1.3.2):
+ * Evaluate a subtree inclusion proof (draft-09 §4.3.2, same as RFC 9162 §2.1.3.2):
  * returns the expected subtree hash, or null if the proof is malformed.
  */
 export function evaluateInclusionProof(proof: Bytes[], index: number, entryHash: Bytes, start: number, end: number): Bytes | null {

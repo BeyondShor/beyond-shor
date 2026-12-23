@@ -58,13 +58,13 @@ describe('DER', () => {
 
 describe('signature algorithms', () => {
   const msg = utf8Bytes('Beyond Shor PKI playground');
-  for (const alg of ['ecdsa-p256', 'mldsa44', 'mldsa65', 'composite-mldsa65-p256'] as AlgId[]) {
+  for (const alg of ['ecdsa-p256', 'mldsa44', 'mldsa65', 'composite-mldsa65-p384'] as AlgId[]) {
     it(`${alg}: sign/verify, sizes, tamper detection`, () => {
       const k = keygen(alg);
       expect(k.publicKey.length).toBe(ALGS[alg].pkBytes);
       const s = sign(k, msg);
       if (alg === 'ecdsa-p256') expect(s.length).toBeLessThanOrEqual(72);
-      else if (alg === 'composite-mldsa65-p256') expect(s.length).toBeLessThanOrEqual(ALGS[alg].sigBytes);
+      else if (alg === 'composite-mldsa65-p384') expect(s.length).toBeLessThanOrEqual(ALGS[alg].sigBytes);
       else expect(s.length).toBe(ALGS[alg].sigBytes);
       expect(verify(alg, k.publicKey, msg, s)).toBe(true);
       const bad = s.slice(); bad[bad.length >> 1] ^= 1;
@@ -74,48 +74,44 @@ describe('signature algorithms', () => {
   }
 
   it('composite rejects a signature whose ML-DSA half was swapped out (AND rule)', () => {
-    const a = keygen('composite-mldsa65-p256'), b = keygen('composite-mldsa65-p256');
+    const a = keygen('composite-mldsa65-p384'), b = keygen('composite-mldsa65-p384');
     const sa = sign(a, msg), sb = sign(b, msg);
     const mixed = concat(composite.splitSignature(sb).mldsa, composite.splitSignature(sa).ecdsa);
-    expect(verify('composite-mldsa65-p256', a.publicKey, msg, mixed)).toBe(false);
+    expect(verify('composite-mldsa65-p384', a.publicKey, msg, mixed)).toBe(false);
   });
 });
 
-describe('Composite ML-DSA test vector (RFC 10073, Appendix E)', () => {
+describe('Composite ML-DSA test vector (RFC 10073, Appendix E: id-MLDSA65-ECDSA-P384-SHA512)', () => {
   const v = JSON.parse(readFileSync(path.join(__dirname, 'fixtures/composite-rfc10073.json'), 'utf8'));
-  const bytes = (x: string) => new Uint8Array(Buffer.from(x, 'base64'));
-  it('accepts the published signature and rejects a changed message', () => {
-    const m = bytes(v.m);
-    expect(verify('composite-mldsa65-p256', bytes(v.pk), m, bytes(v.s))).toBe(true);
-    m[0] ^= 1;
-    expect(verify('composite-mldsa65-p256', bytes(v.pk), m, bytes(v.s))).toBe(false);
-  });
-});
-
-describe('Composite ML-DSA test vectors (draft-ietf-lamps-pq-composite-sigs-19, Appendix E)', () => {
-  const v = JSON.parse(readFileSync(path.join(__dirname, 'fixtures/composite-sigs-19.json'), 'utf8'));
   const m = fromBase64(v.m);
-  const tc = v.tests.find((t: { tcId: string }) => t.tcId === 'id-MLDSA65-ECDSA-P256-SHA512');
 
-  it('verifies the published signature over m with an empty context', () => {
-    expect(verify('composite-mldsa65-p256', fromBase64(tc.pk), m, fromBase64(tc.s))).toBe(true);
+  it('accepts the published signature and rejects a changed message', () => {
+    expect(v.tcId).toBe('id-MLDSA65-ECDSA-P384-SHA512');
+    expect(verify('composite-mldsa65-p384', fromBase64(v.pk), m, fromBase64(v.s))).toBe(true);
+    const changed = m.slice(); changed[0] ^= 1;
+    expect(verify('composite-mldsa65-p384', fromBase64(v.pk), changed, fromBase64(v.s))).toBe(false);
   });
 
   it('builds M′ exactly as specified', () => {
     const mp = composite.message(m);
     expect(new TextDecoder().decode(mp.subarray(0, 32))).toBe('CompositeAlgorithmSignatures2025');
-    expect(new TextDecoder().decode(mp.subarray(32, 32 + 33))).toBe('COMPSIG-MLDSA65-ECDSA-P256-SHA512');
+    expect(new TextDecoder().decode(mp.subarray(32, 32 + 33))).toBe('COMPSIG-MLDSA65-ECDSA-P384-SHA512');
     expect(mp[65]).toBe(0);                                           // len(ctx)
     expect(toHex(mp.subarray(66))).toBe(toHex(sha512(m)));
   });
 
   it('parses and validates the self-signed x5c certificate', () => {
-    const cert = parseCertificate(fromBase64(tc.x5c));
-    expect(cert.sigAlgOid).toBe(OID.compMlDsa65EcdsaP256);
-    expect(cert.keyAlg).toBe('composite-mldsa65-p256');
-    expect(toHex(cert.publicKey)).toBe(toHex(fromBase64(tc.pk)));
-    expect(verifyCertSignature(cert, 'composite-mldsa65-p256', cert.publicKey)).toBe(true);
+    const cert = parseCertificate(fromBase64(v.x5c));
+    expect(cert.sigAlgOid).toBe(OID.compMlDsa65EcdsaP384);
+    expect(cert.keyAlg).toBe('composite-mldsa65-p384');
+    expect(toHex(cert.publicKey)).toBe(toHex(fromBase64(v.pk)));
+    expect(verifyCertSignature(cert, 'composite-mldsa65-p384', cert.publicKey)).toBe(true);
   });
+});
+
+describe('ML-DSA-65 test vector (RFC 10073, Appendix E)', () => {
+  const v = JSON.parse(readFileSync(path.join(__dirname, 'fixtures/composite-sigs-19.json'), 'utf8'));
+  const m = fromBase64(v.m);
 
   it('also parses and validates the pure ML-DSA-65 vector certificate (RFC 9881 encoding)', () => {
     const t65 = v.tests.find((t: { tcId: string }) => t.tcId === 'id-ML-DSA-65');
@@ -127,7 +123,7 @@ describe('Composite ML-DSA test vectors (draft-ietf-lamps-pq-composite-sigs-19, 
 });
 
 describe('X.509 certificates', () => {
-  for (const alg of ['ecdsa-p256', 'mldsa44', 'mldsa65', 'composite-mldsa65-p256'] as AlgId[]) {
+  for (const alg of ['ecdsa-p256', 'mldsa44', 'mldsa65', 'composite-mldsa65-p384'] as AlgId[]) {
     it(`${alg}: issue, parse, verify, detect tampering`, () => {
       const caKey = keygen(alg), leafKey = keygen(alg);
       const caSpec = spec('Test CA', 'Test CA', caKey, true);
@@ -172,7 +168,7 @@ describe('X.509 certificates', () => {
     expect(verifyAltSignature(c, 'mldsa65', keygen('mldsa65').publicKey)).toBe(false);
   });
 
-  it('encodes a trust anchor ID name as in draft-ietf-tls-trust-anchor-ids-07 §4.1', () => {
+  it('encodes a trust anchor ID name as in draft-ietf-tls-trust-anchor-ids-08 §4.1', () => {
     // 1.3.6.1.5.5.7.25.3=#0d0481fd5901
     expect(toHex(encodeName({ trustAnchorId: '32473.1' }))).toBe('30143112301006082b06010505071903' + '0d0481fd5901');
   });
@@ -219,7 +215,7 @@ describe('Certificate Transparency (RFC 6962)', () => {
   });
 });
 
-describe('Merkle trees (RFC 9162) and subtrees (draft-ietf-plants-merkle-tree-certs-08 §4)', () => {
+describe('Merkle trees (RFC 9162) and subtrees (draft-ietf-plants-merkle-tree-certs-09 §4)', () => {
   it('inclusion proofs verify for every index of trees with 1–40 leaves', () => {
     for (let n = 1; n <= 40; n++) {
       const leaves = Array.from({ length: n }, (_, i) => leafHash(Uint8Array.of(i)));

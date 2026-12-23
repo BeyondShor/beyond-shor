@@ -2,7 +2,7 @@
 // cbom: x25519:pki-playground
 // cbom: aes-128-gcm:pki-playground
 //
-// A real TLS 1.3 handshake (RFC 8446) between an in-memory client and server:
+// A real TLS 1.3 handshake (RFC 9846) between an in-memory client and server:
 // X25519MLKEM768 key exchange (RFC 10024), TLS_AES_128_GCM_SHA256, the key schedule,
 // encrypted records, CertificateVerify over the actual transcript and both Finished
 // messages. Nothing goes over a network; every byte is the byte a real stack would send.
@@ -20,19 +20,19 @@ import { Reader, uint, vec } from './tls-encoding';
 export const GROUP_X25519MLKEM768 = 0x11ec;                // RFC 10024
 const CIPHER_AES128_GCM_SHA256 = 0x1301;
 
-/** SignatureScheme per algorithm (RFC 8446; ML-DSA: draft-ietf-tls-mldsa). */
+/** SignatureScheme per algorithm (RFC 9846; ML-DSA: draft-ietf-tls-mldsa). */
 export const SIGNATURE_SCHEME: Record<AlgId, number> = {
   'ecdsa-p256': 0x0403,                 // ecdsa_secp256r1_sha256
   mldsa44: 0x0904,
   mldsa65: 0x0905,
-  // No assigned code points yet (draft-reddy-tls-composite-mldsa only has placeholders,
-  // SLH-DSA has none): the demo uses values from the private-use range (RFC 8446 §4.2.3)
-  'composite-mldsa65-p256': 0xfe00,
+  // No assigned code points yet (draft-ietf-tls-composite-mldsa-01 only proposes some,
+  // SLH-DSA has none): the demo uses values from the private-use range (RFC 9846 §4.3.3)
+  'composite-mldsa65-p384': 0xfe00,
   slhdsa192s: 0xfe01,
 };
 export const PRIVATE_USE_SCHEMES = new Set([0xfe00, 0xfe01]);
 
-// ── Key schedule (RFC 8446 §7.1) ──────────────────────────────────────────────
+// ── Key schedule (RFC 9846 §7.1) ──────────────────────────────────────────────
 
 const H = 32;
 const zeros = new Uint8Array(H);
@@ -45,7 +45,7 @@ export function expandLabel(secret: Bytes, label: string, context: Bytes, length
 export const deriveSecret = (secret: Bytes, label: string, transcriptHash: Bytes) => expandLabel(secret, label, transcriptHash, H);
 
 export function handshakeSecrets(sharedSecret: Bytes, helloHash: Bytes) {
-  // noble's signature is extract(hash, ikm, salt) — HKDF-Extract(salt, IKM) in RFC 8446 terms
+  // noble's signature is extract(hash, ikm, salt) — HKDF-Extract(salt, IKM) in RFC 9846 terms
   const early = hkdfExtract(sha256, zeros, zeros);
   const derived = deriveSecret(early, 'derived', sha256(new Uint8Array()));
   const handshake = hkdfExtract(sha256, sharedSecret, derived);
@@ -63,7 +63,7 @@ export function finishedVerifyData(baseSecret: Bytes, transcriptHash: Bytes): By
   return hmac(sha256, expandLabel(baseSecret, 'finished', new Uint8Array(), H), transcriptHash);
 }
 
-// ── Records (RFC 8446 §5) ─────────────────────────────────────────────────────
+// ── Records (RFC 9846 §5) ─────────────────────────────────────────────────────
 
 const CT_CHANGE_CIPHER_SPEC = 20, CT_HANDSHAKE = 22, CT_APPLICATION_DATA = 23;
 const MAX_FRAGMENT = 16_384;
@@ -110,7 +110,7 @@ function splitRecords(stream: Bytes): Bytes[] {
   return out;
 }
 
-// ── Handshake messages (RFC 8446 §4) ──────────────────────────────────────────
+// ── Handshake messages (RFC 9846 §4) ──────────────────────────────────────────
 
 const msg = (type: number, body: Bytes) => concat(Uint8Array.of(type), uint(body.length, 3), body);
 const ext = (type: number, data: Bytes) => concat(uint(type, 2), vec(data, 2));
@@ -119,7 +119,7 @@ export interface ClientHelloInfo { message: Bytes; random: Bytes; sessionId: Byt
 
 export function clientHello(serverName: string, schemes: number[]): ClientHelloInfo {
   const random = crypto.getRandomValues(new Uint8Array(32));
-  // 32-byte legacy_session_id: middlebox compatibility mode, as browsers send it (RFC 8446 §D.4)
+  // 32-byte legacy_session_id: middlebox compatibility mode, as browsers send it (RFC 9846 §E.4)
   const sessionId = crypto.getRandomValues(new Uint8Array(32));
   const kem = ml_kem768.keygen();
   const xSk = x25519.utils.randomSecretKey();

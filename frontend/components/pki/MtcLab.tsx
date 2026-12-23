@@ -35,8 +35,8 @@ export default function MtcLab({ call }: { call: Call }) {
       <div><Button onClick={run} busy={busy}>{t('mtc.run')}</Button></div>
       {error && <Note tone="danger">{error}</Note>}
       {rows && (
-        <div className="overflow-x-auto border border-[var(--color-border-dim)]">
-          <table className="w-full min-w-[560px] text-xs">
+        <div className="overflow-x-auto sm:border sm:border-[var(--color-border-dim)]">
+          <table className="stack-table w-full text-xs sm:min-w-[560px]">
             <thead>
               <tr className="border-b border-[var(--color-border-dim)] bg-[var(--color-bg-base)] text-left text-[var(--color-text-muted)]">
                 <th className="px-3 py-2 font-normal">{t('mtc.logSize')}</th>
@@ -48,17 +48,17 @@ export default function MtcLab({ call }: { call: Call }) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.logSize} className="border-b border-[var(--color-border-dim)]/60">
-                  <td className="px-3 py-1.5 tabular-nums">{f.n(r.logSize)}</td>
-                  <td className="px-3 py-1.5 tabular-nums">{r.proofHashes} × 32 = {f.bytes(r.proofHashes * 32)}</td>
-                  <td className="px-3 py-1.5 tabular-nums text-[var(--color-primary)]">{f.bytes(SIG44 + PK44 + r.proofHashes * 32)}</td>
-                  <td className="px-3 py-1.5 tabular-nums">{f.bytes(r.standaloneBytes)}</td>
+                  <td className="px-3 py-1.5 tabular-nums"><span className="sm:hidden">{t('mtc.logSize')}: </span>{f.n(r.logSize)}</td>
+                  <td data-label={t('mtc.proof')} className="px-3 py-1.5 tabular-nums">{r.proofHashes} × 32 = {f.bytes(r.proofHashes * 32)}</td>
+                  <td data-label={t('mtc.landmarkLoad')} className="px-3 py-1.5 tabular-nums text-[var(--color-primary)]">{f.bytes(SIG44 + PK44 + r.proofHashes * 32)}</td>
+                  <td data-label={t('mtc.standaloneCert')} className="px-3 py-1.5 tabular-nums">{f.bytes(r.standaloneBytes)}</td>
                 </tr>
               ))}
               <tr className="text-[var(--color-text-muted)]">
                 <td className="px-3 py-1.5">{t('mtc.webScale')}</td>
-                <td className="px-3 py-1.5 tabular-nums">23 × 32 = {f.bytes(736)}</td>
-                <td className="px-3 py-1.5 tabular-nums">{f.bytes(SIG44 + PK44 + 736)}</td>
-                <td className="px-3 py-1.5">—</td>
+                <td data-label={t('mtc.proof')} className="px-3 py-1.5 tabular-nums">23 × 32 = {f.bytes(736)}</td>
+                <td data-label={t('mtc.landmarkLoad')} className="px-3 py-1.5 tabular-nums">{f.bytes(SIG44 + PK44 + 736)}</td>
+                <td data-label={t('mtc.standaloneCert')} className="px-3 py-1.5">—</td>
               </tr>
             </tbody>
           </table>

@@ -6,6 +6,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { CheckStatus } from '@/lib/pki/validate';
 
+/** Topics of the article series; the slug differs per locale. */
+export type ArticleTopic = 'pki' | 'mldsa' | 'hybrid' | 'rootCa' | 'curves';
+export interface ArticleRef { topic: ArticleTopic; slug: string; title: string }
+
 export function useFormat() {
   const locale = useLocale();
   const nf = new Intl.NumberFormat(locale === 'de' ? 'de-DE' : 'en-US');
@@ -111,9 +115,9 @@ export function Collapsible({ summary, children, defaultOpen = false }: { summar
 }
 
 /** "More in the article" link, shown only for published articles. */
-export function ArticleHint({ slug, articles }: { slug: string; articles: { slug: string; title: string }[] }) {
+export function ArticleHint({ topic, articles }: { topic: ArticleTopic; articles: ArticleRef[] }) {
   const t = useTranslations('pkiLab');
-  const a = articles.find((x) => x.slug === slug);
+  const a = articles.find((x) => x.topic === topic);
   if (!a) return null;
   return (
     <p className="text-xs text-[var(--color-text-muted)]">

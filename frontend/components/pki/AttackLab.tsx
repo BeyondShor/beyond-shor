@@ -94,8 +94,8 @@ export default function AttackLab({ profileId, call, ready, attacker, onAttacker
           <Note tone="danger">{t('qday.intro')}</Note>
           <div><Button tone="danger" onClick={runQDay} busy={busy === 'qday'}>{t('qday.run')}</Button></div>
           {Object.keys(qday).length > 0 && (
-            <div className="overflow-x-auto border border-[var(--color-border-dim)]">
-              <table className="w-full min-w-[560px] text-xs">
+            <div className="overflow-x-auto sm:border sm:border-[var(--color-border-dim)]">
+              <table className="stack-table w-full text-xs sm:min-w-[560px]">
                 <thead>
                   <tr className="border-b border-[var(--color-border-dim)] bg-[var(--color-bg-base)]">
                     <th className="px-3 py-2 text-left mono-label text-[var(--color-text-muted)]">{t('qday.deployment')}</th>
@@ -115,9 +115,9 @@ export default function AttackLab({ profileId, call, ready, attacker, onAttacker
                         </td>
                         {(['legacy', 'modern', 'strict'] as const).map((c) => {
                           const cell = r?.cells.find((x) => x.client === c);
-                          if (!cell) return <td key={c} className="px-3 py-2 text-[var(--color-text-muted)]">…</td>;
+                          if (!cell) return <td key={c} data-label={t(`clients.${c}.name`)} className="px-3 py-2 text-[var(--color-text-muted)]">…</td>;
                           return (
-                            <td key={c} className="px-3 py-2">
+                            <td key={c} data-label={t(`clients.${c}.name`)} className="px-3 py-2">
                               <div className="flex flex-col gap-1">
                                 <span className={cell.legit ? 'text-safe' : 'text-[var(--color-text-muted)]'}>
                                   {cell.legit ? '✓' : '✗'} {t('qday.legit')}
@@ -125,6 +125,8 @@ export default function AttackLab({ profileId, call, ready, attacker, onAttacker
                                 <span className={cell.forged ? 'text-vult' : 'text-safe'}>
                                   {cell.forged ? `⚠ ${t('qday.forgedAccepted')}` : `✓ ${t('qday.forgedRejected')}`}
                                 </span>
+                                {/* only where the forgery failed: the genuine certificate with the computed server key */}
+                                {!cell.forged && cell.impersonated && <span className="text-vult">⚠ {t('qday.impersonated')}</span>}
                               </div>
                             </td>
                           );
