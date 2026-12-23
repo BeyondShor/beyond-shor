@@ -1,16 +1,16 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:ef2aab7f-1a42-49ec-bf43-a2676f7ddc5b",
+  "serialNumber": "urn:uuid:587c76f3-53b9-4835-85d6-aa5c54ec83a8",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-22T22:03:31.450194+00:00",
+    "timestamp": "2026-12-23T07:41:01.425043+00:00",
     "tools": {
       "components": [
         {
           "type": "application",
           "name": "shorsight",
-          "version": "0.3.0"
+          "version": "0.5.0"
         }
       ]
     },
@@ -34,7 +34,11 @@
       },
       {
         "name": "crypto:provenance",
-        "value": "{\"label\": \"beyond-shor\", \"webUrl\": \"https://github.com/BeyondShor/beyond-shor\", \"host\": \"github\", \"commit\": \"3073d82995089c9ee90acb600c471d69179eb8dd\", \"pathPrefix\": \"\"}"
+        "value": "{\"label\": \"beyond-shor\", \"webUrl\": \"https://github.com/BeyondShor/beyond-shor\", \"host\": \"github\", \"commit\": \"b561558e69c7e3c9b45259603c4fc9dd17c146b2\", \"pathPrefix\": \"\"}"
+      },
+      {
+        "name": "crypto:coverage",
+        "value": "{\"source\": \"beyond-shor\", \"parsed\": {\"javascript\": 268, \"python\": 1}, \"heuristic\": {}, \"skipped\": {}}"
       },
       {
         "name": "crypto:sink",
@@ -106,31 +110,31 @@
       },
       {
         "name": "crypto:sink",
-        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 355}"
+        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 359}"
       },
       {
         "name": "crypto:sink",
-        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 349}"
+        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 353}"
       },
       {
         "name": "crypto:sink",
-        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 291}"
+        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 295}"
       },
       {
         "name": "crypto:sink",
-        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 276}"
+        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 280}"
       },
       {
         "name": "crypto:sink",
-        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 222}"
+        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 226}"
       },
       {
         "name": "crypto:sink",
-        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 140}"
+        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 144}"
       },
       {
         "name": "crypto:sink",
-        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 43}"
+        "value": "{\"symbol\": \"fetch\", \"library\": \"fetch\", \"source\": \"beyond-shor\", \"location\": \"frontend/components/SignatureVerifier.tsx\", \"line\": 47}"
       },
       {
         "name": "crypto:sink",
@@ -564,6 +568,10 @@
         {
           "name": "crypto:source",
           "value": "beyond-shor"
+        },
+        {
+          "name": "crypto:usage",
+          "value": "{\"source\": \"beyond-shor\", \"functions\": [\"sign\", \"verify\"]}"
         }
       ]
     },
@@ -1044,25 +1052,25 @@
           },
           {
             "location": "beyond-shor::frontend/components/SignatureVerifier.tsx",
-            "line": 368,
+            "line": 372,
             "additionalContext": "const valid = ml_dsa65.verify(hexToBytes(sigHex), dataBuf, hexToBytes(lagebildPublicKey));",
             "symbol": "@noble/post-quantum/ml-dsa.js.ml_dsa65.verify"
           },
           {
             "location": "beyond-shor::frontend/components/SignatureVerifier.tsx",
-            "line": 319,
+            "line": 323,
             "additionalContext": "const valid     = ml_dsa65.verify(sigBytes, msgBytes, publicKey);",
             "symbol": "@noble/post-quantum/ml-dsa.js.ml_dsa65.verify"
           },
           {
             "location": "beyond-shor::frontend/components/SignatureVerifier.tsx",
-            "line": 253,
+            "line": 257,
             "additionalContext": "const valid = ml_dsa65.verify(hexToBytes(sigClean), rawBytes, hexToBytes(PUBLIC_KEY_HEX));",
             "symbol": "@noble/post-quantum/ml-dsa.js.ml_dsa65.verify"
           },
           {
             "location": "beyond-shor::frontend/components/SignatureVerifier.tsx",
-            "line": 191,
+            "line": 195,
             "additionalContext": "const valid     = ml_dsa65.verify(sigBytes, rawBytes, publicKey);",
             "symbol": "@noble/post-quantum/ml-dsa.js.ml_dsa65.verify"
           }
@@ -1469,7 +1477,7 @@
           },
           {
             "location": "beyond-shor::frontend/components/SignatureVerifier.tsx",
-            "line": 46,
+            "line": 50,
             "additionalContext": "const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);",
             "symbol": "crypto.subtle.digest"
           }
@@ -1534,7 +1542,7 @@
         "occurrences": [
           {
             "location": "beyond-shor::frontend/lib/signature-pattern.ts",
-            "line": 28,
+            "line": 29,
             "additionalContext": "return sha512(bytes);",
             "symbol": "@noble/hashes/sha2.js.sha512"
           },
@@ -1996,9 +2004,11 @@
           }
         ]
       },
-      "version": "2.0.1",
-      "purl": "pkg:npm/@noble/curves@2.0.1",
       "properties": [
+        {
+          "name": "crypto:source",
+          "value": "beyond-shor"
+        },
         {
           "name": "crypto:dependencyScope",
           "value": "direct"
@@ -2011,7 +2021,9 @@
           "name": "crypto:cveStatus",
           "value": "unaffected"
         }
-      ]
+      ],
+      "version": "2.0.1",
+      "purl": "pkg:npm/@noble/curves@2.0.1"
     },
     {
       "type": "library",
@@ -2051,9 +2063,11 @@
           }
         ]
       },
-      "version": "2.0.1",
-      "purl": "pkg:npm/@noble/hashes@2.0.1",
       "properties": [
+        {
+          "name": "crypto:source",
+          "value": "beyond-shor"
+        },
         {
           "name": "crypto:dependencyScope",
           "value": "direct"
@@ -2066,7 +2080,9 @@
           "name": "crypto:cveStatus",
           "value": "unaffected"
         }
-      ]
+      ],
+      "version": "2.0.1",
+      "purl": "pkg:npm/@noble/hashes@2.0.1"
     },
     {
       "type": "library",
@@ -2112,9 +2128,11 @@
           }
         ]
       },
-      "version": "0.5.4",
-      "purl": "pkg:npm/@noble/post-quantum@0.5.4",
       "properties": [
+        {
+          "name": "crypto:source",
+          "value": "beyond-shor"
+        },
         {
           "name": "crypto:dependencyScope",
           "value": "direct"
@@ -2127,7 +2145,9 @@
           "name": "crypto:cveStatus",
           "value": "unaffected"
         }
-      ]
+      ],
+      "version": "0.5.4",
+      "purl": "pkg:npm/@noble/post-quantum@0.5.4"
     },
     {
       "type": "library",
@@ -2178,6 +2198,10 @@
       },
       "properties": [
         {
+          "name": "crypto:source",
+          "value": "beyond-shor"
+        },
+        {
           "name": "crypto:dependencyScope",
           "value": "direct"
         },
@@ -2202,9 +2226,11 @@
           }
         ]
       },
-      "version": "0.15.1",
-      "purl": "pkg:npm/@oqs/liboqs-js@0.15.1",
       "properties": [
+        {
+          "name": "crypto:source",
+          "value": "beyond-shor"
+        },
         {
           "name": "crypto:dependencyScope",
           "value": "direct"
@@ -2217,7 +2243,9 @@
           "name": "crypto:cveStatus",
           "value": "unknown"
         }
-      ]
+      ],
+      "version": "0.15.1",
+      "purl": "pkg:npm/@oqs/liboqs-js@0.15.1"
     },
     {
       "type": "library",
@@ -2230,9 +2258,11 @@
           }
         ]
       },
-      "version": "5.0.4",
-      "purl": "pkg:npm/mceliece@5.0.4",
       "properties": [
+        {
+          "name": "crypto:source",
+          "value": "beyond-shor"
+        },
         {
           "name": "crypto:dependencyScope",
           "value": "direct"
@@ -2245,7 +2275,9 @@
           "name": "crypto:cveStatus",
           "value": "unknown"
         }
-      ]
+      ],
+      "version": "5.0.4",
+      "purl": "pkg:npm/mceliece@5.0.4"
     }
   ],
   "dependencies": [
