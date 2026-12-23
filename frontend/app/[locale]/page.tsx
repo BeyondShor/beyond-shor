@@ -73,6 +73,7 @@ export default async function HomePage({ params }: PageProps) {
           <h1 id="hero-heading" className="text-[clamp(2.6rem,6.2vw,4.9rem)] leading-none tracking-[-0.035em]">{t('heroTitle')}</h1>
           <div className="flex flex-col gap-[22px]">
             <p className="text-[1.25rem]">{t('heroSubtitle')}</p>
+            <p>{t.rich('heroAuthor', { about: (c) => <Link href="/about" className="link">{c}</Link> })}</p>
             <div className="flex flex-wrap gap-3">
               <Link href="/blog" className="btn">{t('ctaBlog')}</Link>
               <Link href="/pqc-lagebild" className="btn btn-outline">{t('ctaLagebild')}</Link>

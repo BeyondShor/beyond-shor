@@ -69,9 +69,9 @@ Stand der Recherche: 22. Dezember 2026.
 ---
 
 ### 2022 (Juli)
-**Titel:** SIKE in einer Stunde gebrochen
+**Titel:** SIKE auf einem Prozessorkern gebrochen
 **Kategorie:** HISTORY
-**Beschreibung:** Wenige Wochen nach der NIST-Auswahl brechen Wouter Castryck und Thomas Decru SIKE, einen Kandidaten der vierten Runde, auf einem gewöhnlichen Rechner in rund einer Stunde. Zusammen mit Rainbow ist das ein gutes Argument dafür, neue Verfahren zunächst hybrid mit klassischen zu kombinieren.
+**Beschreibung:** Wenige Wochen nach der NIST-Auswahl brechen Wouter Castryck und Thomas Decru SIKE, einen Kandidaten der vierten Runde, auf einem gewöhnlichen Rechner. Für den Parametersatz SIKEp434 brauchen sie anfangs rund eine Stunde auf einem Prozessorkern, in der Fassung für die Eurocrypt 2023 noch etwa zehn Minuten. Zusammen mit Rainbow ist das ein gutes Argument dafür, neue Verfahren zunächst hybrid mit klassischen zu kombinieren.
 
 ---
 

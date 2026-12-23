@@ -69,9 +69,9 @@ Research as of December 22, 2026.
 ---
 
 ### 2022 (July)
-**Title:** SIKE Broken in an Hour
+**Title:** SIKE Broken on a Single Core
 **Category:** HISTORY
-**Description:** A few weeks after NIST's selection, Wouter Castryck and Thomas Decru break SIKE, a round-four candidate, in about an hour on an ordinary computer. Together with Rainbow, it makes a good case for combining new schemes with classical ones in hybrid mode at first.
+**Description:** A few weeks after NIST's selection, Wouter Castryck and Thomas Decru break SIKE, a round-four candidate, on an ordinary computer. For the SIKEp434 parameter set, they initially need about an hour on a single core, and about ten minutes in the version published at Eurocrypt 2023. Together with Rainbow, it makes a good case for combining new schemes with classical ones in hybrid mode at first.
 
 ---
 

@@ -32,13 +32,14 @@
     "metaTitle": "Beyond Shor: Post-Quantum Cryptography",
     "heroTitle": "Cryptography for the World After Shor",
     "heroSubtitle": "How quantum-safe algorithms work, what the standards require, and what a migration looks like in practice.",
+    "heroAuthor": "A blog by <about>Marvin Sprey</about>",
     "ctaBlog": "Read the articles",
     "latestArticles": "New articles",
     "viewAll": "All articles by topic",
     "noArticlesDesc": "The articles can't be loaded right now. Please try again in a few minutes.",
     "metaDescription": "How post-quantum cryptography works, what the NIST standards require and how to plan the migration. For CISOs and developers.",
     "ctaLagebild": "See the monitor",
-    "sealNote": "The pattern is computed from the article's ML-DSA signature: a flat slice through a lattice with 6 to 17 dimensions. If the text changes, so does the pattern.",
+    "sealNote": "The pattern is computed from the article's ML-DSA signature: a flat slice through a lattice with 6 to 17 dimensions. When the text is changed and signed again, a new pattern appears as well.",
     "keys": {
       "title": "Public keys to scale: one square is one byte.",
       "vulnerable": "broken by Shor",
@@ -73,7 +74,7 @@
         "text": "ML-KEM, FrodoKEM and Classic McEliece in a hybrid handshake, plus signatures side by side."
       },
       "pki": {
-        "title": "PKI lab",
+        "title": "PKI playground",
         "text": "Inspect certificates, validate paths, and play through revocation and attacks."
       },
       "rbe": {
@@ -985,7 +986,7 @@
         "web": "Via Merkle Tree Certificates. Chrome plans a separate root store just for them starting in the third quarter of 2027."
       }
     },
-    "labTitle": "The lab",
+    "labTitle": "Try it yourself",
     "labIntro": "Choose whether to build an internal or a public PKI, and pick a profile. Steps 01 to 05 build on each other; from step 06 on, deep dives work on their own. All certificates are real and can be downloaded as PEM.",
     "impl": {
       "title": "How the playground is built",
@@ -1888,7 +1889,7 @@
     "captchaLabel": "Spam protection",
     "captchaLoading": "loading …",
     "captchaPlaceholder": "Result",
-    "consentPrefix": "I would like to receive the monthly Beyond Shor newsletter (Marvin Sprey) by email: the PQC Monitor, new articles, news on post-quantum cryptography and occasional notes on PQC-related offerings by Marvin Sprey. I can withdraw my consent at any time via the link in every issue. Details are in the",
+    "consentPrefix": "I would like to receive the monthly Beyond Shor newsletter (Marvin Sprey) by email: the PQC Monitor, new articles, news on post-quantum cryptography and occasional notes on Beyond Shor publications and events about PQC and crypto-agility. I can withdraw my consent at any time via the link in every issue. Details are in the",
     "consentLink": "privacy policy",
     "consentSuffix": ".",
     "submit": "Subscribe",

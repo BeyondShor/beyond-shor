@@ -305,12 +305,12 @@ function SortableTh({ sortKey, sort, onSort, align, extra, children }: {
     <th
       scope="col"
       aria-sort={active ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}
-      className={`px-4 py-2.5 ${align === 'right' ? 'text-right' : ''}`}
+      className={`px-4 ${align === 'right' ? 'text-right' : ''}`}
     >
       <button
         type="button"
         onClick={() => onSort({ key: sortKey, dir: active && sort.dir === 1 ? -1 : 1 })}
-        className={`inline-flex items-center gap-1 text-xs hover:text-[var(--color-primary)] ${
+        className={`inline-flex min-h-11 items-center gap-1 text-xs hover:text-[var(--color-primary)] ${
           active ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-muted)]'
         }`}
       >

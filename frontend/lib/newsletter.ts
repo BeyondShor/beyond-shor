@@ -12,7 +12,7 @@ export type NewsletterLang = 'de' | 'en';
 export const isNewsletterLang = (v: unknown): v is NewsletterLang => v === 'de' || v === 'en';
 
 /** Bump when the consent wording in messages/*.json (newsletter.consent*) changes. */
-export const NEWSLETTER_CONSENT_VERSION = '2026-12-05';
+export const NEWSLETTER_CONSENT_VERSION = '2026-12-23';
 
 /** Where a sign-up came from, stored with the subscriber (no tracking beyond that). */
 export const NEWSLETTER_SOURCES = ['home', 'article', 'lagebild', 'playground', 'archive'] as const;

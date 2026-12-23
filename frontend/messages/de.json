@@ -32,19 +32,20 @@
     "metaTitle": "Beyond Shor: Post-Quanten-Kryptografie",
     "heroTitle": "Kryptografie für die Zeit nach Shor",
     "heroSubtitle": "Wie quantensichere Verfahren funktionieren, was die Standards verlangen und wie eine Migration in der Praxis abläuft.",
+    "heroAuthor": "Ein Blog von <about>Marvin Sprey</about>",
     "ctaBlog": "Artikel lesen",
     "latestArticles": "Neue Artikel",
     "viewAll": "Alle Artikel nach Thema",
     "noArticlesDesc": "Die Artikel lassen sich gerade nicht laden. Bitte versuchen Sie es in ein paar Minuten noch einmal.",
     "metaDescription": "Wie Post-Quanten-Kryptografie funktioniert, was die NIST-Standards verlangen und wie die Migration gelingt. Für CISOs und Entwickler.",
     "ctaLagebild": "Zum Lagebild",
-    "sealNote": "Das Muster ist aus der ML-DSA-Signatur des Artikels berechnet: ein ebener Schnitt durch ein Gitter mit 6 bis 17 Dimensionen. Ändert sich der Text, ändert sich auch das Muster.",
+    "sealNote": "Das Muster ist aus der ML-DSA-Signatur des Artikels berechnet: ein ebener Schnitt durch ein Gitter mit 6 bis 17 Dimensionen. Wird der Text geändert und neu signiert, entsteht auch ein neues Muster.",
     "keys": {
       "title": "Öffentliche Schlüssel im Maßstab: Ein Quadrat ist ein Byte.",
       "vulnerable": "bricht mit Shor",
       "safe": "hält stand",
-      "bytes": "{n, number} Bytes",
-      "aria": "{name}: {bytes, number} Bytes, {verdict}",
+      "bytes": "{n, number} Byte",
+      "aria": "{name}: {bytes, number} Byte, {verdict}",
       "ariaSafe": "hält Shors Algorithmus nach heutigem Stand stand",
       "ariaVulnerable": "mit Shors Algorithmus zu brechen",
       "note": {
@@ -53,7 +54,7 @@
         "mlkem": "NIST-Standard FIPS 203",
         "frodo": "ohne algebraische Struktur"
       },
-      "mceliece": "Classic McEliece passt nicht ins Bild. Der kleinste Parametersatz hat einen Schlüssel von 261.120 Bytes, das wäre fast 17-mal die Fläche von FrodoKEM-976."
+      "mceliece": "Classic McEliece passt nicht ins Bild. Der kleinste Parametersatz hat einen Schlüssel von 261.120 Byte, das wäre fast 17-mal die Fläche von FrodoKEM-976."
     },
     "report": {
       "title": "{n} von 100 Websites sind so weit",
@@ -73,7 +74,7 @@
         "text": "ML-KEM, FrodoKEM und Classic McEliece im hybriden Handshake, dazu Signaturen im direkten Vergleich."
       },
       "pki": {
-        "title": "PKI-Labor",
+        "title": "PKI-Playground",
         "text": "Zertifikate ansehen, Pfade prüfen, Sperrungen und Angriffe durchspielen."
       },
       "rbe": {
@@ -116,7 +117,7 @@
     "toc": "Inhalt",
     "tocShow": "Inhalt anzeigen",
     "signatureTitle": "Signatur dieses Artikels",
-    "signatureText": "Signiert mit ML-DSA-65 (FIPS 204). Die Signatur ist {n, number} Bytes lang und beginnt so:",
+    "signatureText": "Signiert mit ML-DSA-65 (FIPS 204). Die Signatur ist {n, number} Byte lang und beginnt so:",
     "signatureVerify": "Im Browser prüfen",
     "signatureCopy": "Signatur kopieren",
     "signatureCopied": "Kopiert",
@@ -985,7 +986,7 @@
         "web": "Über Merkle Tree Certificates. Chrome plant ab dem dritten Quartal 2027 einen eigenen Root Store nur dafür."
       }
     },
-    "labTitle": "Das Labor",
+    "labTitle": "Ausprobieren",
     "labIntro": "Wählen Sie, ob Sie eine interne oder eine öffentliche PKI aufbauen, und ein Profil. Die Schritte 01 bis 05 bauen aufeinander auf, ab Schritt 06 folgen Vertiefungen, die für sich funktionieren. Alle Zertifikate sind echt und lassen sich als PEM herunterladen.",
     "impl": {
       "title": "Wie der Playground gebaut ist",
@@ -1888,7 +1889,7 @@
     "captchaLabel": "Spam-Schutz",
     "captchaLoading": "wird geladen …",
     "captchaPlaceholder": "Ergebnis",
-    "consentPrefix": "Ich möchte den monatlichen Newsletter von Beyond Shor (Marvin Sprey) per E-Mail erhalten: PQC-Lagebild, neue Artikel, Neuigkeiten zur Post-Quanten-Kryptografie und gelegentlich Hinweise auf Angebote von Marvin Sprey rund um PQC. Meine Einwilligung kann ich jederzeit über den Link in jeder Ausgabe widerrufen. Details stehen in der",
+    "consentPrefix": "Ich möchte den monatlichen Newsletter von Beyond Shor (Marvin Sprey) per E-Mail erhalten: PQC-Lagebild, neue Artikel, Neuigkeiten zur Post-Quanten-Kryptografie sowie gelegentlich Hinweise auf Publikationen und Veranstaltungen von Beyond Shor rund um PQC und Krypto-Agilität. Meine Einwilligung kann ich jederzeit über den Link in jeder Ausgabe widerrufen. Details stehen in der",
     "consentLink": "Datenschutzerklärung",
     "consentSuffix": ".",
     "submit": "Abonnieren",
@@ -1981,14 +1982,14 @@
     "keygen": "KeyGen erzeugt <k>ek</k> und <k>dk</k>. Alice schickt <k>ek</k> an Bob.",
     "encaps": "Encaps erzeugt aus <k>ek</k> den Schlüssel <k>K</k> und den Ciphertext <k>c</k>. Bob schickt <k>c</k> zurück.",
     "decaps": "Decaps berechnet aus <k>c</k> und <k>dk</k> denselben Schlüssel <k>K</k>.",
-    "bytes": "{name}, {n, number} Bytes",
+    "bytes": "{name}, {n, number} Byte",
     "caption": "Ablauf mit ML-KEM-768. Ein Quadrat ist ein Byte."
   },
   "packetFit": {
     "fits": "{name} passt",
     "exceeds": "{name} passt nicht",
-    "aria": "Ciphertext mit {n} Bytes, verglichen mit der Paketgröße von {mtu} Bytes",
-    "ciphertext": "Ciphertext mit {n} Bytes",
-    "caption": "Ein Quadrat ist ein Byte. Die Linie liegt bei {mtu} Bytes, der üblichen MTU. Header brauchen zusätzlich Platz, für den Ciphertext bleibt also noch weniger."
+    "aria": "Ciphertext mit {n} Byte, verglichen mit der Paketgröße von {mtu} Byte",
+    "ciphertext": "Ciphertext mit {n} Byte",
+    "caption": "Ein Quadrat ist ein Byte. Die Linie liegt bei {mtu} Byte, der üblichen MTU. Header brauchen zusätzlich Platz, für den Ciphertext bleibt also noch weniger."
   }
 }

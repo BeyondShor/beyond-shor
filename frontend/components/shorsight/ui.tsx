@@ -26,11 +26,12 @@ export const STATUS_FILL: Record<string, string> = {
   unknown: 'var(--mut)',
 };
 
-/** Evidence grade → tint. `literal` (an exact API call) is the strongest. */
+/** Evidence grade → ink, not a status colour: it says how sure the finding is, not
+    whether the algorithm is safe. `literal` (an exact API call) is the strongest. */
 export const CONFIDENCE_STYLE: Record<string, string> = {
-  literal:     STATUS_STYLE.safe,
-  resolved:    STATUS_STYLE.unknown,
-  'name-only': STATUS_STYLE.weak,
+  literal:     'border-ink bg-pan text-ink',
+  resolved:    'border-ln bg-pan text-mut',
+  'name-only': 'border-dashed border-mut text-mut',
 };
 
 /* ─── primitives ──────────────────────────────────────────────────────────── */
@@ -223,7 +224,7 @@ export function Chip({ active, onClick, children }: {
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`border px-2.5 py-0.5 text-sm ${
+      className={`min-h-11 border px-2.5 py-0.5 text-sm sm:min-h-0 ${
         active
           ? 'border-[var(--color-primary)] bg-[var(--color-primary-glow)] text-[var(--color-primary)]'
           : 'border-[var(--color-border)] text-[var(--color-text-muted)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
