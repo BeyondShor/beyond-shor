@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:05706361-c4ea-4011-8dab-989fe773cf56",
+  "serialNumber": "urn:uuid:88c55ecf-f20b-4d96-b8d0-e9a498ccf480",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-23T13:35:50.234325+00:00",
+    "timestamp": "2026-12-23T16:09:05.134440+00:00",
     "tools": {
       "components": [
         {
@@ -34,11 +34,11 @@
       },
       {
         "name": "crypto:provenance",
-        "value": "{\"label\": \"beyond-shor\", \"webUrl\": \"https://github.com/BeyondShor/beyond-shor\", \"host\": \"github\", \"commit\": \"244aefee707eb4a3a40554326781b1ca1c7dc35a\", \"pathPrefix\": \"\"}"
+        "value": "{\"label\": \"beyond-shor\", \"webUrl\": \"https://github.com/BeyondShor/beyond-shor\", \"host\": \"github\", \"commit\": \"5ded67a15cada4b64ccf6fb4665486ca2a3a7933\", \"pathPrefix\": \"\"}"
       },
       {
         "name": "crypto:coverage",
-        "value": "{\"source\": \"beyond-shor\", \"parsed\": {\"javascript\": 268, \"python\": 1}, \"heuristic\": {}, \"skipped\": {}}"
+        "value": "{\"source\": \"beyond-shor\", \"parsed\": {\"javascript\": 269, \"python\": 1}, \"heuristic\": {}, \"skipped\": {}}"
       },
       {
         "name": "crypto:sink",
@@ -180,14 +180,14 @@
       "evidence": {
         "occurrences": [
           {
-            "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 56,
+            "location": "beyond-shor::frontend/lib/playground-kdf.ts",
+            "line": 49,
             "additionalContext": "{ name: 'AES-GCM', length: 256 },",
             "symbol": "WebCrypto:AES-GCM"
           },
           {
-            "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 53,
+            "location": "beyond-shor::frontend/lib/playground-kdf.ts",
+            "line": 46,
             "additionalContext": "return crypto.subtle.deriveKey(",
             "symbol": "crypto.subtle.deriveKey"
           }
@@ -248,31 +248,31 @@
         "occurrences": [
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 259,
+            "line": 250,
             "additionalContext": "await crypto.subtle.decrypt({ name: 'AES-GCM', iv: asBuf(bytes) }, combinedKeyServer, asBuf(ciphertext));",
             "symbol": "WebCrypto:AES-GCM"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 257,
+            "line": 248,
             "additionalContext": "await crypto.subtle.decrypt({ name: 'AES-GCM', iv: asBuf(iv) }, combinedKeyServer, asBuf(bytes));",
             "symbol": "WebCrypto:AES-GCM"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 244,
+            "line": 235,
             "additionalContext": "await crypto.subtle.decrypt({ name: 'AES-GCM', iv: asBuf(iv) }, wrongKeyObj, asBuf(ciphertext));",
             "symbol": "WebCrypto:AES-GCM"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 194,
+            "line": 183,
             "additionalContext": "const decryptedBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: asBuf(iv) }, combinedKeyServerObj, asBuf(ciphertext));",
             "symbol": "WebCrypto:AES-GCM"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 186,
+            "line": 175,
             "additionalContext": "const ciphertextBuf  = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: asBuf(iv) }, combinedKeyObj, asBuf(plaintextBytes));",
             "symbol": "WebCrypto:AES-GCM"
           },
@@ -343,31 +343,31 @@
         "occurrences": [
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 224,
+            "line": 213,
             "additionalContext": "wrongKemSecret = await mceliece.decrypt(bytes, kemServerPriv);",
             "symbol": "mceliece.mceliece.decrypt"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 117,
+            "line": 102,
             "additionalContext": "kemSecretServer = await mceliece.decrypt(cyphertext, privateKey);",
             "symbol": "mceliece.mceliece.decrypt"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 111,
+            "line": 96,
             "additionalContext": "const { cyphertext, secret } = await mceliece.encrypt(kemServerPub);",
             "symbol": "mceliece.mceliece.encrypt"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 105,
+            "line": 90,
             "additionalContext": "const { publicKey, privateKey } = await mceliece.keyPair();",
             "symbol": "mceliece.mceliece.keyPair"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 103,
+            "line": 88,
             "additionalContext": "await mceliece.publicKeyBytes;",
             "symbol": "mceliece.mceliece.publicKeyBytes"
           }
@@ -653,19 +653,19 @@
         "occurrences": [
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 227,
+            "line": 216,
             "additionalContext": "const f = await createFrodoKEM1344AES();",
             "symbol": "@oqs/liboqs-js.createFrodoKEM1344AES"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 125,
+            "line": 110,
             "additionalContext": "const bobFrodo   = await createFrodoKEM1344AES();",
             "symbol": "@oqs/liboqs-js.createFrodoKEM1344AES"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 124,
+            "line": 109,
             "additionalContext": "const aliceFrodo = await createFrodoKEM1344AES();",
             "symbol": "@oqs/liboqs-js.createFrodoKEM1344AES"
           }
@@ -723,21 +723,21 @@
       "evidence": {
         "occurrences": [
           {
-            "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 54,
-            "additionalContext": "{ name: 'HKDF', hash: 'SHA-256', salt: asBuf(salt), info: new TextEncoder().encode('hybrid-pqc-playground-v1') },",
+            "location": "beyond-shor::frontend/lib/playground-kdf.ts",
+            "line": 47,
+            "additionalContext": "{ name: 'HKDF', hash: 'SHA-256', salt: concat(salt), info: concat(label, context) },",
             "symbol": "WebCrypto:HKDF"
           },
           {
-            "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 53,
+            "location": "beyond-shor::frontend/lib/playground-kdf.ts",
+            "line": 46,
             "additionalContext": "return crypto.subtle.deriveKey(",
             "symbol": "crypto.subtle.deriveKey"
           },
           {
-            "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 52,
-            "additionalContext": "const ikmKey = await crypto.subtle.importKey('raw', asBuf(ikm), 'HKDF', false, ['deriveKey']);",
+            "location": "beyond-shor::frontend/lib/playground-kdf.ts",
+            "line": 45,
+            "additionalContext": "const ikm = await crypto.subtle.importKey('raw', concat(x25519Secret, kemSecret), 'HKDF', false, ['deriveKey']);",
             "symbol": "crypto.subtle.importKey"
           },
           {
@@ -1193,25 +1193,25 @@
         "occurrences": [
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 221,
+            "line": 210,
             "additionalContext": "wrongKemSecret = ml_kem1024.decapsulate(bytes, kemServerPriv);",
             "symbol": "@noble/post-quantum/ml-kem.js.ml_kem1024.decapsulate"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 97,
+            "line": 82,
             "additionalContext": "kemSecretServer = ml_kem1024.decapsulate(cipherText, secretKey);",
             "symbol": "@noble/post-quantum/ml-kem.js.ml_kem1024.decapsulate"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 91,
+            "line": 76,
             "additionalContext": "const { cipherText, sharedSecret } = ml_kem1024.encapsulate(kemServerPub);",
             "symbol": "@noble/post-quantum/ml-kem.js.ml_kem1024.encapsulate"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 85,
+            "line": 70,
             "additionalContext": "const { publicKey, secretKey } = ml_kem1024.keygen();",
             "symbol": "@noble/post-quantum/ml-kem.js.ml_kem1024.keygen"
           }
@@ -1397,16 +1397,22 @@
             "symbol": "crypto.subtle.digest"
           },
           {
-            "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 53,
-            "additionalContext": "return crypto.subtle.deriveKey(",
-            "symbol": "crypto.subtle.deriveKey"
-          },
-          {
             "location": "beyond-shor::frontend/lib/spam.ts",
             "line": 30,
             "additionalContext": "return crypto",
             "symbol": "node:crypto.createHmac"
+          },
+          {
+            "location": "beyond-shor::frontend/lib/playground-kdf.ts",
+            "line": 46,
+            "additionalContext": "return crypto.subtle.deriveKey(",
+            "symbol": "crypto.subtle.deriveKey"
+          },
+          {
+            "location": "beyond-shor::frontend/lib/playground-kdf.ts",
+            "line": 33,
+            "additionalContext": "return new Uint8Array(await crypto.subtle.digest('SHA-256', all));",
+            "symbol": "crypto.subtle.digest"
           },
           {
             "location": "beyond-shor::frontend/lib/pki/x509.ts",
@@ -1933,37 +1939,37 @@
         "occurrences": [
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 157,
+            "line": 142,
             "additionalContext": "const x25519SecretServer = x25519.getSharedSecret(serverX25519Priv, clientX25519Pub);",
             "symbol": "@noble/curves/ed25519.js.x25519.getSharedSecret"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 156,
+            "line": 141,
             "additionalContext": "const x25519Secret       = x25519.getSharedSecret(clientX25519Priv, serverX25519Pub);",
             "symbol": "@noble/curves/ed25519.js.x25519.getSharedSecret"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 72,
+            "line": 57,
             "additionalContext": "const serverX25519Pub  = x25519.getPublicKey(serverX25519Priv);",
             "symbol": "@noble/curves/ed25519.js.x25519.getPublicKey"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 71,
+            "line": 56,
             "additionalContext": "const serverX25519Priv = x25519.utils.randomSecretKey();",
             "symbol": "@noble/curves/ed25519.js.x25519.utils.randomSecretKey"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 70,
+            "line": 55,
             "additionalContext": "const clientX25519Pub  = x25519.getPublicKey(clientX25519Priv);",
             "symbol": "@noble/curves/ed25519.js.x25519.getPublicKey"
           },
           {
             "location": "beyond-shor::frontend/workers/playground-worker.ts",
-            "line": 69,
+            "line": 54,
             "additionalContext": "const clientX25519Priv = x25519.utils.randomSecretKey();",
             "symbol": "@noble/curves/ed25519.js.x25519.utils.randomSecretKey"
           },
