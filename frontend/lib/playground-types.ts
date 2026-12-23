@@ -29,6 +29,7 @@ export interface Step3Data {
 
 export interface Step4Data {
   hkdfSalt:           Uint8Array; // shared over the wire with the ciphertext
+  context?:           Uint8Array; // SHA-256 over all exchanged values; missing in runs shared before it existed
   combinedKey:        Uint8Array; // client side
   combinedKeyServer:  Uint8Array; // server side — must equal combinedKey
 }
@@ -76,7 +77,7 @@ export type WorkerOutMessage =
   | { type: 'step6'; data: Step6Data }
   // Tamper replay — emitted step-by-step so the UI shows the cascade
   | { type: 'tamper-step3'; kemSecretServer: Uint8Array }
-  | { type: 'tamper-step4'; combinedKeyServer: Uint8Array }
+  | { type: 'tamper-step4'; context: Uint8Array; combinedKeyServer: Uint8Array }
   | { type: 'tamper-step6'; errorKey: string }
   | { type: 'error'; message: string };
 

@@ -19,7 +19,7 @@ export interface KemRunShareState {
   };
   s2: { secret: string };
   s3: { ct: string; kemSecret: string; encapMs: number; decapMs: number };
-  s4: { salt: string; key: string };
+  s4: { salt: string; ctx?: string; key: string }; // links from before 2027 carry no ctx
   s5: { iv: string; ct: string; plaintext: string };
   s6: { decrypted: string };
 }

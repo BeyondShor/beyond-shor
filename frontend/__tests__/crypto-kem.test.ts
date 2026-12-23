@@ -14,6 +14,7 @@
 import { describe, it, expect } from 'vitest';
 import { x25519 } from '@noble/curves/ed25519.js';
 import { ml_kem1024 } from '@noble/post-quantum/ml-kem.js';
+import { deriveHybridKey, kdfContext } from '@/lib/playground-kdf';
 
 // ── ML-KEM-1024 ───────────────────────────────────────────────────────────────
 
@@ -104,21 +105,11 @@ describe('X25519', () => {
 });
 
 // ── HKDF-SHA256 + AES-256-GCM ────────────────────────────────────────────────
-// Mirrors the deriveKey + encrypt/decrypt flow in playground-worker.ts
+// The derivation the worker uses, with a context that is irrelevant for the case at hand
 
-async function deriveKey(x25519S: Uint8Array, kemS: Uint8Array, salt: Uint8Array): Promise<CryptoKey> {
-  const ikm = new Uint8Array(x25519S.length + kemS.length);
-  ikm.set(x25519S, 0);
-  ikm.set(kemS, x25519S.length);
-  const ikmKey = await globalThis.crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveKey']);
-  return globalThis.crypto.subtle.deriveKey(
-    { name: 'HKDF', hash: 'SHA-256', salt: salt.slice(), info: new TextEncoder().encode('hybrid-pqc-playground-v1') },
-    ikmKey,
-    { name: 'AES-GCM', length: 256 },
-    true,
-    ['encrypt', 'decrypt'],
-  );
-}
+const CONTEXT = new Uint8Array(32).fill(9);
+const deriveKey = (x25519S: Uint8Array, kemS: Uint8Array, salt: Uint8Array, context = CONTEXT) =>
+  deriveHybridKey('mlkem', x25519S, kemS, salt, context);
 
 describe('HKDF-SHA256 + AES-256-GCM (hybrid key derivation)', () => {
   it('client and server derive the same key from matching shared secrets', async () => {
@@ -236,5 +227,35 @@ describe('sizes quoted in the playground', () => {
     } finally {
       kem.destroy();
     }
+  });
+});
+
+// ── The KDF context binds everything that was exchanged ──────────────────────
+
+describe('hybrid KDF context', () => {
+  const exchanged = {
+    clientX25519Pub: new Uint8Array(32).fill(1),
+    serverX25519Pub: new Uint8Array(32).fill(2),
+    kemServerPub:    new Uint8Array(1568).fill(3),
+    kemCiphertext:   new Uint8Array(1568).fill(4),
+  };
+  const raw = async (context: Uint8Array, kem: 'mlkem' | 'frodokem' = 'mlkem') => {
+    const secret = new Uint8Array(32).fill(5);
+    const key = await deriveHybridKey(kem, secret, secret, secret, context);
+    return Buffer.from(await globalThis.crypto.subtle.exportKey('raw', key)).toString('hex');
+  };
+
+  it.each(Object.keys(exchanged) as (keyof typeof exchanged)[])(
+    'one flipped bit in %s changes the key although both secrets stay the same', async (field) => {
+      const changed = exchanged[field].slice();
+      changed[changed.length - 1] ^= 0x80;   // the bit X25519 ignores (RFC 7748, section 5)
+      const original = await raw(await kdfContext(exchanged));
+      expect(await raw(await kdfContext({ ...exchanged, [field]: changed }))).not.toBe(original);
+      expect(await raw(await kdfContext({ ...exchanged }))).toBe(original);
+    });
+
+  it('separates the KEMs', async () => {
+    const context = await kdfContext(exchanged);
+    expect(await raw(context, 'mlkem')).not.toBe(await raw(context, 'frodokem'));
   });
 });

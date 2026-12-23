@@ -34,7 +34,7 @@ type Phase = 'idle' | 'running' | 'done' | 'error';
 interface TamperReplay {
   field:    TamperField;
   step3?:   { kemSecretServer: Uint8Array };
-  step4?:   { combinedKeyServer: Uint8Array };
+  step4?:   { context: Uint8Array; combinedKeyServer: Uint8Array };
   step6Error?: string; // i18n key
 }
 
@@ -1064,6 +1064,7 @@ function stepsFromShare(shared: KemRunShareState): PlaygroundSteps {
     } satisfies Step3Data,
     4: {
       hkdfSalt:          fromHex(shared.s4.salt),
+      context:           shared.s4.ctx ? fromHex(shared.s4.ctx) : undefined,
       combinedKey:       fromHex(shared.s4.key),
       combinedKeyServer: fromHex(shared.s4.key),
     } satisfies Step4Data,
@@ -1161,7 +1162,7 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
         return;
       }
       if (msg.type === 'tamper-step4') {
-        setTamperReplay(prev => prev ? { ...prev, step4: { combinedKeyServer: msg.combinedKeyServer } } : prev);
+        setTamperReplay(prev => prev ? { ...prev, step4: { context: msg.context, combinedKeyServer: msg.combinedKeyServer } } : prev);
         return;
       }
       if (msg.type === 'tamper-step6') {
@@ -1318,7 +1319,11 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
         encapMs:   steps[3].encapMs,
         decapMs:   steps[3].decapMs,
       },
-      s4: { salt: toHex(steps[4].hkdfSalt), key: toHex(steps[4].combinedKey) },
+      s4: {
+        salt: toHex(steps[4].hkdfSalt),
+        ctx:  steps[4].context && toHex(steps[4].context),
+        key:  toHex(steps[4].combinedKey),
+      },
       s5: { iv: toHex(steps[5].iv), ct: toHex(steps[5].ciphertext), plaintext: steps[5].plaintextUsed },
       s6: { decrypted: steps[6].decrypted },
     };
@@ -1773,6 +1778,10 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
                       </div>
                     )}
                     <HexField label={t('hkdfSalt')}          bytes={s4.hkdfSalt}    isPrivate={false} alwaysExpanded />
+                    {s4.context && (
+                      <HexField label={t('kdfContextClient')} bytes={s4.context} isPrivate={false}
+                        hint={t('kdfContextHint')} alwaysExpanded />
+                    )}
                     <HexField label={t('combinedKeyClient')}  bytes={s4.combinedKey} isPrivate={true}  alwaysExpanded />
                   </>
                 }
@@ -1783,11 +1792,21 @@ export default function HybridPlayground({ snippetHtmls, realWorldItems, initial
                         <span className="text-xs text-vult border-b border-vul pb-1.5">
                           {t('tamperStep4WrongNote')}
                         </span>
+                        <HexField label={t('kdfContextServer')} bytes={tamperReplay.step4.context}
+                          isPrivate={false} alwaysExpanded variant="wrong" />
                         <HexField label={t('combinedKeyServer')} bytes={tamperReplay.step4.combinedKeyServer}
                           isPrivate={true} alwaysExpanded variant="wrong" />
                       </div>
                     )
-                    : <HexField label={t('combinedKeyServer')} bytes={s4.combinedKeyServer} isPrivate={true} alwaysExpanded />
+                    : (
+                      <>
+                        {s4.context && (
+                          <HexField label={t('kdfContextServer')} bytes={s4.context} isPrivate={false}
+                            hint={t('kdfContextHint')} alwaysExpanded />
+                        )}
+                        <HexField label={t('combinedKeyServer')} bytes={s4.combinedKeyServer} isPrivate={true} alwaysExpanded />
+                      </>
+                    )
                 }
               />
             )}

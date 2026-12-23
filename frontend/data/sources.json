@@ -55,6 +55,10 @@
     "publisher": "Cloudflare",
     "title": "Addressing the unauthorized issuance of multiple TLS certificates for 1.1.1.1"
   },
+  "https://blog.github.com/changelog/2026-12-03-sha-256-git-repositories-are-now-in-public-preview/": {
+    "publisher": "GitHub",
+    "title": "SHA-256 Git repositories are now in public preview"
+  },
   "https://blog.google/security/cultivating-a-robust-and-efficient-quantum-safe-https/": {
     "publisher": "Google",
     "title": "Cultivating a robust and efficient quantum-safe HTTPS"
@@ -99,6 +103,14 @@
     "publisher": "CIRG",
     "title": "Initial Assessment of Anthropic’s Findings on Lattice Cryptography"
   },
+  "https://classic.mceliece.org/impl.html": {
+    "publisher": "Classic McEliece",
+    "title": "Implementation"
+  },
+  "https://classic.mceliece.org/iso.html": {
+    "publisher": "Classic McEliece",
+    "title": "ISO"
+  },
   "https://cognition.com/blog/factoring-rsa-260": {
     "publisher": "Cognition",
     "title": "Factoring RSA-260"
@@ -122,6 +134,14 @@
   "https://csrc.nist.gov/pubs/fips/203/final": {
     "publisher": "NIST",
     "title": "FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard"
+  },
+  "https://csrc.nist.gov/pubs/ir/8413/upd1/final": {
+    "publisher": "NIST",
+    "title": "IR 8413: Status Report on the Third Round of the NIST Post-Quantum Cryptography Standardization Process"
+  },
+  "https://csrc.nist.gov/pubs/ir/8545/final": {
+    "publisher": "NIST",
+    "title": "IR 8545: Status Report on the Fourth Round of the NIST Post-Quantum Cryptography Standardization Process"
   },
   "https://csrc.nist.gov/pubs/ir/8547/final": {
     "publisher": "NIST",
@@ -187,6 +207,14 @@
     "publisher": "Elliptic News",
     "title": "Subexponential-time elliptic curve discrete logarithms"
   },
+  "https://eprint.iacr.org/2001/090": {
+    "publisher": "IACR ePrint 2001/090",
+    "title": "Identity Based Encryption From the Weil Pairing"
+  },
+  "https://eprint.iacr.org/2007/432": {
+    "publisher": "IACR ePrint 2007/432",
+    "title": "Trapdoors for Hard Lattices and New Cryptographic Constructions"
+  },
   "https://eprint.iacr.org/2008/318": {
     "publisher": "IACR ePrint 2008/318",
     "title": "Attacking and defending the McEliece cryptosystem"
@@ -195,13 +223,25 @@
     "publisher": "IACR ePrint 2012/318",
     "title": "Non-uniform cracks in the concrete: the power of free precomputation"
   },
+  "https://eprint.iacr.org/2013/340": {
+    "publisher": "IACR ePrint 2013/340",
+    "title": "Homomorphic Encryption from Learning with Errors: Conceptually-Simpler, Asymptotically-Faster, Attribute-Based"
+  },
   "https://eprint.iacr.org/2015/1075": {
     "publisher": "IACR ePrint 2015/1075",
     "title": "Cybersecurity in an era with quantum computers: will we be ready?"
   },
+  "https://eprint.iacr.org/2017/190": {
+    "publisher": "IACR ePrint 2017/190",
+    "title": "The first collision for full SHA-1"
+  },
   "https://eprint.iacr.org/2017/314": {
     "publisher": "IACR ePrint 2017/314",
     "title": "Post-quantum cryptography – dealing with the fallout of physics success"
+  },
+  "https://eprint.iacr.org/2018/919": {
+    "publisher": "IACR ePrint 2018/919",
+    "title": "Registration-Based Encryption: Removing Private-Key Generator from IBE"
   },
   "https://eprint.iacr.org/2020/379": {
     "publisher": "IACR ePrint 2020/379",
@@ -215,25 +255,53 @@
     "publisher": "IACR ePrint 2022/1225",
     "title": "Hybrid Post-Quantum Signatures in Hardware Security Keys"
   },
+  "https://eprint.iacr.org/2022/975": {
+    "publisher": "IACR ePrint 2022/975",
+    "title": "An efficient key recovery attack on SIDH"
+  },
   "https://eprint.iacr.org/2023/1572": {
     "publisher": "IACR ePrint 2023/1572",
     "title": "Faulting Winternitz One-Time Signatures to forge LMS, XMSS, or SPHINCS+ signatures"
+  },
+  "https://eprint.iacr.org/2023/404": {
+    "publisher": "IACR ePrint 2023/404",
+    "title": "Efficient Laconic Cryptography from Learning With Errors"
   },
   "https://eprint.iacr.org/2024/1049": {
     "publisher": "IACR ePrint 2024/1049",
     "title": "KyberSlash: Exploiting secret-dependent division timings in Kyber implementations"
   },
+  "https://eprint.iacr.org/2024/1193": {
+    "publisher": "IACR ePrint 2024/1193",
+    "title": "The syzygy distinguisher"
+  },
+  "https://eprint.iacr.org/2024/1416": {
+    "publisher": "IACR ePrint 2024/1416",
+    "title": "Circuit ABE with poly(depth, λ)-sized Ciphertexts and Keys from Lattices"
+  },
   "https://eprint.iacr.org/2024/555": {
     "publisher": "IACR ePrint 2024/555",
     "title": "Quantum Algorithms for Lattice Problems"
+  },
+  "https://eprint.iacr.org/2025/1861": {
+    "publisher": "IACR ePrint 2025/1861",
+    "title": "FrodoKEM: A CCA-Secure Learning With Errors Key Encapsulation Mechanism"
   },
   "https://eprint.iacr.org/2026/1630": {
     "publisher": "IACR ePrint 2026/1630",
     "title": "Quasipolynomial Cryptanalysis of the McEliece Cryptosystem (or: PIR Meets McEliece)"
   },
+  "https://eprint.iacr.org/2026/1747": {
+    "publisher": "IACR ePrint 2026/1747",
+    "title": "Extending Distinguishing to Key Recovery for Subfield Subcodes of GRS codes"
+  },
   "https://eprint.iacr.org/2026/1786": {
     "publisher": "IACR ePrint 2026/1786",
     "title": "Bit Operation Cost of “Holdout” Key-Recovery Attacks Against Classic McEliece"
+  },
+  "https://eprint.iacr.org/2026/1810": {
+    "publisher": "IACR ePrint 2026/1810",
+    "title": "An Algebraic-Geometry Lower Bound against the ePrint:2026/1747 McEliece Key-Recovery Attack"
   },
   "https://eprint.iacr.org/2026/192": {
     "publisher": "IACR ePrint 2026/192",
@@ -278,6 +346,10 @@
   "https://frodokem.org/files/FrodoKEM-specification-20210604.pdf": {
     "publisher": "FrodoKEM",
     "title": "Algorithm Specifications and Supporting Documentation, June 2021"
+  },
+  "https://frodokem.org/files/FrodoKEM_standard_proposal_20250929.pdf": {
+    "publisher": "FrodoKEM",
+    "title": "Preliminary Standardization Proposal, September 2025"
   },
   "https://git-scm.com/docs/hash-function-transition": {
     "publisher": "Git",
@@ -331,6 +403,10 @@
     "publisher": "EPFL",
     "title": "The Magic Words Are Squeamish Ossifrage"
   },
+  "https://ipnpr.jpl.nasa.gov/progress_report2/42-44/44N.PDF": {
+    "publisher": "JPL DSN Progress Report 42-44",
+    "title": "A Public-Key Cryptosystem Based On Algebraic Coding Theory"
+  },
   "https://letsencrypt.org/2026/12/03/crypto-algorithms": {
     "publisher": "Let’s Encrypt",
     "title": "Cryptographic Algorithm Plans and Recommendations"
@@ -339,6 +415,10 @@
     "publisher": "WireGuard",
     "title": "Post Quantum WireGuard, WireGuard v2, ongoing AI discoveries, and so forth"
   },
+  "https://lwn.net/Articles/1094575/": {
+    "publisher": "LWN",
+    "title": "Looking forward to Git 2.56 — and 3.0"
+  },
   "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF": {
     "publisher": "NSA",
     "title": "The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ"
@@ -346,6 +426,10 @@
   "https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF": {
     "publisher": "NSA",
     "title": "Cybersecurity Advisory: Immediate Actions, Push Toward PQC"
+  },
+  "https://messervices.cyber.gouv.fr/guides/en-follow-position-paper-post-quantum-cryptography": {
+    "publisher": "ANSSI",
+    "title": "Views on the Post-Quantum Cryptography transition (2023 follow up)"
   },
   "https://neilmadden.blog/2026/12/04/is-elliptic-curve-crypto-broken/": {
     "publisher": "Neil Madden",
@@ -422,6 +506,10 @@
     "publisher": "Ryan Hurst",
     "title": "Why the NSA wants you to hurry"
   },
+  "https://weakdh.org/": {
+    "publisher": "weakdh.org",
+    "title": "Weak Diffie-Hellman and the Logjam Attack"
+  },
   "https://words.filippo.io/128-bits/": {
     "publisher": "Filippo Valsorda",
     "title": "Quantum Computers Are Not a Threat to 128-bit Symmetric Keys"
@@ -485,6 +573,10 @@
   "https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Crypto/Notes_Classic_McEliece.pdf?__blob=publicationFile&v=2": {
     "publisher": "BSI",
     "title": "Notes on recent developments concerning Classic McEliece"
+  },
+  "https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Crypto/PQC-joint-statement.pdf": {
+    "publisher": "BSI",
+    "title": "Securing Tomorrow, Today: Transitioning to Post-Quantum Cryptography"
   },
   "https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Crypto/Quantum_Positionspapier.html": {
     "publisher": "BSI",
@@ -601,6 +693,10 @@
     "publisher": "IETF",
     "title": "RFC 8554: Leighton-Micali Hash-Based Signatures"
   },
+  "https://www.rfc-editor.org/rfc/rfc8725": {
+    "publisher": "IETF",
+    "title": "RFC 8725: JSON Web Token Best Current Practices"
+  },
   "https://www.rfc-editor.org/rfc/rfc8900.html": {
     "publisher": "IETF",
     "title": "RFC 8900: IP Fragmentation Considered Fragile"
@@ -636,6 +732,10 @@
   "https://www.usenix.org/conference/usenixsecurity25/presentation/zohaib": {
     "publisher": "USENIX Security 2025",
     "title": "Exposing and Circumventing SNI-based QUIC Censorship of the Great Firewall of China"
+  },
+  "https://www.wireguard.com/papers/wireguard.pdf": {
+    "publisher": "WireGuard",
+    "title": "WireGuard: Next Generation Kernel Network Tunnel"
   },
   "https://x.com/eastdakota/status/2128329678633287903": {
     "publisher": "X",

@@ -6,6 +6,7 @@
 
 import { x25519 } from '@noble/curves/ed25519.js';
 import { ml_kem1024 } from '@noble/post-quantum/ml-kem.js';
+import { deriveHybridKey, kdfContext, type Exchanged } from '@/lib/playground-kdf';
 import type {
   KemAlgorithm,
   Step1Data,
@@ -38,26 +39,10 @@ interface TamperState {
   combinedKeyServer:  CryptoKey;  // pre-derived, valid key for fast AES tamper
   iv:                 Uint8Array;
   ciphertext:         Uint8Array; // original AES ciphertext
-  kemCiphertext:      Uint8Array; // original KEM ciphertext
+  exchanged:          Exchanged;  // public values the server feeds into the KDF context
 }
 
 let tamperState: TamperState | null = null;
-
-// ── HKDF helper ─────────────────────────────────────────────────────────────
-
-async function deriveKey(x25519S: Uint8Array, kemS: Uint8Array, salt: Uint8Array): Promise<CryptoKey> {
-  const ikm = new Uint8Array(x25519S.length + kemS.length);
-  ikm.set(x25519S, 0);
-  ikm.set(kemS, x25519S.length);
-  const ikmKey = await crypto.subtle.importKey('raw', asBuf(ikm), 'HKDF', false, ['deriveKey']);
-  return crypto.subtle.deriveKey(
-    { name: 'HKDF', hash: 'SHA-256', salt: asBuf(salt), info: new TextEncoder().encode('hybrid-pqc-playground-v1') },
-    ikmKey,
-    { name: 'AES-GCM', length: 256 },
-    true,
-    ['encrypt', 'decrypt'],
-  );
-}
 
 // ── Main run ────────────────────────────────────────────────────────────────
 
@@ -168,15 +153,19 @@ async function run(plaintext: string, kem: KemAlgorithm) {
 
   const hkdfSalt = crypto.getRandomValues(new Uint8Array(32));
 
+  // Without manipulation both sides saw the same bytes, so one context serves both
+  const exchanged: Exchanged = { clientX25519Pub, serverX25519Pub, kemServerPub, kemCiphertext };
+  const context = await kdfContext(exchanged);
+
   const [combinedKeyObj, combinedKeyServerObj] = await Promise.all([
-    deriveKey(x25519Secret, kemSecret, hkdfSalt),
-    deriveKey(x25519SecretServer, kemSecretServer, hkdfSalt),
+    deriveHybridKey(kem, x25519Secret, kemSecret, hkdfSalt, context),
+    deriveHybridKey(kem, x25519SecretServer, kemSecretServer, hkdfSalt, context),
   ]);
 
   const combinedKey       = new Uint8Array(await crypto.subtle.exportKey('raw', combinedKeyObj));
   const combinedKeyServer = new Uint8Array(await crypto.subtle.exportKey('raw', combinedKeyServerObj));
 
-  const step4: Step4Data = { hkdfSalt, combinedKey, combinedKeyServer };
+  const step4: Step4Data = { hkdfSalt, context, combinedKey, combinedKeyServer };
   post({ type: 'step4', data: step4 });
 
   // ── Step 5: AES-256-GCM encrypt (client) ────────────────────────────────
@@ -201,7 +190,7 @@ async function run(plaintext: string, kem: KemAlgorithm) {
   tamperState = {
     kem, kemServerPriv, x25519SecretServer,
     hkdfSalt, combinedKeyServer: combinedKeyServerObj,
-    iv, ciphertext, kemCiphertext,
+    iv, ciphertext, exchanged,
   };
 }
 
@@ -212,7 +201,7 @@ async function handleTamper(field: TamperField, bytes: Uint8Array) {
   if (!tamperState) return;
 
   const { kem, kemServerPriv, x25519SecretServer, hkdfSalt,
-          combinedKeyServer, iv, ciphertext } = tamperState;
+          combinedKeyServer, iv, ciphertext, exchanged } = tamperState;
 
   if (field === 'kemCiphertext') {
     // ── Step 3: re-decapsulate with modified ciphertext → wrong KEM secret ──
@@ -230,10 +219,12 @@ async function handleTamper(field: TamperField, bytes: Uint8Array) {
     }
     post({ type: 'tamper-step3', kemSecretServer: wrongKemSecret });
 
-    // ── Step 4: HKDF with wrong KEM secret → wrong combined key ─────────────
-    const wrongKeyObj = await deriveKey(x25519SecretServer, wrongKemSecret, hkdfSalt);
+    // ── Step 4: HKDF with wrong KEM secret and the modified ciphertext in the
+    // context → wrong combined key ─────────────────────────────────────────────
+    const context = await kdfContext({ ...exchanged, kemCiphertext: bytes });
+    const wrongKeyObj = await deriveHybridKey(kem, x25519SecretServer, wrongKemSecret, hkdfSalt, context);
     const wrongKeyBytes = new Uint8Array(await crypto.subtle.exportKey('raw', wrongKeyObj));
-    post({ type: 'tamper-step4', combinedKeyServer: wrongKeyBytes });
+    post({ type: 'tamper-step4', context, combinedKeyServer: wrongKeyBytes });
 
     // ── Step 6: AES-GCM decrypt with wrong key → tag mismatch ───────────────
     // Both branches post the same error key: the try path handles the (theoretical)
