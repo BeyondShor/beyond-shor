@@ -43,6 +43,10 @@
     "publisher": "Cloudflare",
     "title": "Automatic Key Exchange: faster, post-quantum secure origin handshakes for 45 billion daily connections (and counting)"
   },
+  "https://blog.cloudflare.com/post-quantum-authentication-to-origins/": {
+    "publisher": "Cloudflare",
+    "title": "Post-quantum authentication to origins is now supported"
+  },
   "https://blog.cloudflare.com/project-quantum-leap/": {
     "publisher": "Cloudflare",
     "title": "Cloudflare will be fully post-quantum in 2027"
@@ -115,6 +119,14 @@
     "publisher": "Cognition",
     "title": "Factoring RSA-260"
   },
+  "https://community.letsencrypt.org/t/feedback-merkle-tree-certificates-in-staging/254760": {
+    "publisher": "Let’s Encrypt",
+    "title": "Feedback: Merkle Tree Certificates in Staging"
+  },
+  "https://community.letsencrypt.org/t/merkle-tree-certificates-in-staging/254759": {
+    "publisher": "Let’s Encrypt",
+    "title": "Merkle Tree Certificates in Staging"
+  },
   "https://csrc.nist.gov/Projects/post-quantum-cryptography/faqs": {
     "publisher": "NIST",
     "title": "Post-Quantum Cryptography: FAQs"
@@ -167,9 +179,29 @@
     "publisher": "IETF Internet-Draft",
     "title": "Commercial National Security Algorithm (CNSA) Suite 2.0 Profile for TLS 1.3"
   },
+  "https://datatracker.ietf.org/doc/draft-elkins-plants-enterprise-mtc-deployment/": {
+    "publisher": "IETF Internet-Draft",
+    "title": "Enterprise Deployment Considerations for Post-Quantum TLS Server Authentication in the Public Web PKI"
+  },
+  "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-downgrade-prevention/": {
+    "publisher": "IETF Internet-Draft",
+    "title": "Downgrade Prevention for the Internet Key Exchange Protocol Version 2 (IKEv2)"
+  },
+  "https://datatracker.ietf.org/doc/draft-ietf-ipsecme-ikev2-pqc-auth/": {
+    "publisher": "IETF Internet-Draft",
+    "title": "Signature Authentication in the Internet Key Exchange Version 2 (IKEv2) using PQC"
+  },
   "https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/": {
     "publisher": "IETF Internet-Draft",
     "title": "Merkle Tree Certificates"
+  },
+  "https://datatracker.ietf.org/doc/draft-ietf-plants-mtc-deploy-use-cases/": {
+    "publisher": "IETF Internet-Draft",
+    "title": "Merkle Tree Certificates Deployment Use Cases"
+  },
+  "https://datatracker.ietf.org/doc/draft-ietf-plants-mtc-ldp/": {
+    "publisher": "IETF Internet-Draft",
+    "title": "Landmark Distribution Point Fetching for Merkle Tree Certificates"
   },
   "https://datatracker.ietf.org/doc/draft-ietf-pquip-pqc-hsm-constrained/": {
     "publisher": "IETF Internet-Draft",
@@ -179,9 +211,17 @@
     "publisher": "IETF",
     "title": "Use of Composite ML-DSA in TLS 1.3"
   },
+  "https://datatracker.ietf.org/doc/draft-ietf-tls-trust-anchor-ids/": {
+    "publisher": "IETF Internet-Draft",
+    "title": "TLS Trust Anchor Identifiers"
+  },
   "https://datatracker.ietf.org/doc/rfc10073/": {
     "publisher": "IETF",
     "title": "RFC 10073: Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure"
+  },
+  "https://datatracker.ietf.org/doc/slides-pqws-s46/": {
+    "publisher": "David Benjamin",
+    "title": "Post-Quantum Authentication for the Web"
   },
   "https://decrypt.co/384540/your-coins-are-fine-openai-and-anthropic-havent-broken-rsa-encryption": {
     "publisher": "Decrypt",
@@ -194,6 +234,14 @@
   "https://digitaltrends.com/computing/your-passwords-and-private-chats-are-why-the-us-wants-post-quantum-encryption-sooner": {
     "publisher": "Digital Trends",
     "title": "Big Tech joins the NSA in pushing post-quantum encryption after AI math breakthroughs"
+  },
+  "https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/": {
+    "publisher": "OpenSSL",
+    "title": "SSL_CONF_cmd"
+  },
+  "https://docs.strongswan.org/docs/latest/swanctl/swanctlConf.html": {
+    "publisher": "strongSwan",
+    "title": "swanctl.conf"
   },
   "https://doi.org/10.6028/NIST.SP.800-227": {
     "publisher": "NIST",
@@ -359,6 +407,10 @@
     "publisher": "Anthropic",
     "title": "formal-math/lattices"
   },
+  "https://github.com/apple/apple-root-program/commit/cd39a393402bfaab4c14a982fffab7a03e223b62": {
+    "publisher": "Apple",
+    "title": "Commit cd39a39: Revise Apple Root Program Policy to version 2.1"
+  },
   "https://github.com/bochum-crypto/subexponential-ecdl": {
     "publisher": "Ruhr-Universität Bochum",
     "title": "subexponential-ecdl"
@@ -370,6 +422,10 @@
   "https://github.com/mupq/pqm4": {
     "publisher": "mupq",
     "title": "pqm4: Post-quantum crypto library for the ARM Cortex-M4"
+  },
+  "https://github.com/nginx/nginx-acme/issues/248": {
+    "publisher": "nginx",
+    "title": "Issue #248: Add support for MTCs (Merkle Tree Certificates)"
   },
   "https://github.com/openssh/openssh-portable/commit/0b47a8f6137c5ac87f1c5b1df18870571770394c": {
     "publisher": "OpenSSH",
@@ -387,9 +443,25 @@
     "publisher": "mlkem-native",
     "title": "SOUNDNESS.md"
   },
+  "https://github.com/tyche-institute/eatf-verifier/blob/main/CHANGELOG.md": {
+    "publisher": "eatf-verifier",
+    "title": "CHANGELOG.md"
+  },
+  "https://github.com/tyche-institute/eatf-verifier/blob/main/docs/hybrid-test-matrix.md": {
+    "publisher": "eatf-verifier",
+    "title": "hybrid-test-matrix.md"
+  },
+  "https://github.com/wolfSSL/wolfssl-examples/tree/master/X9.146": {
+    "publisher": "wolfSSL",
+    "title": "wolfssl-examples/X9.146"
+  },
   "https://gizmodo.com/here-are-the-best-guesses-about-the-undisclosed-encryption-flaws-found-by-anthropic-and-openai-2000849470": {
     "publisher": "Gizmodo",
     "title": "Here Are Possible Cryptography Weaknesses Big AI May Have Found"
+  },
+  "https://googlechrome.github.io/chromerootprogram/cqrp/policy": {
+    "publisher": "Google",
+    "title": "Chrome Quantum-resistant Root Program Policy, Version 1.0.0"
   },
   "https://googlechrome.github.io/chromerootprogram/crp/policy/": {
     "publisher": "Google",
@@ -398,6 +470,10 @@
   "https://groups.google.com/a/list.nist.gov/g/pqc-forum/c/2kfyUnLObWQ/m/Iyw8s89pAAAJ": {
     "publisher": "pqc-forum",
     "title": "Quasipolynomial attack on Classic McEliece"
+  },
+  "https://groups.google.com/a/mozilla.org/g/dev-security-policy/c/Hz2eddjL68c": {
+    "publisher": "Mozilla",
+    "title": "Mozilla’s PQ Transition and Intent to Distrust P-256 CA Certificates for TLS in Firefox on March 15, 2027"
   },
   "https://infoscience.epfl.ch/record/149461": {
     "publisher": "EPFL",
@@ -410,6 +486,10 @@
   "https://letsencrypt.org/2026/12/03/crypto-algorithms": {
     "publisher": "Let’s Encrypt",
     "title": "Cryptographic Algorithm Plans and Recommendations"
+  },
+  "https://letsencrypt.org/docs/profiles/": {
+    "publisher": "Let’s Encrypt",
+    "title": "Profiles"
   },
   "https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html": {
     "publisher": "WireGuard",
@@ -434,6 +514,14 @@
   "https://neilmadden.blog/2026/12/04/is-elliptic-curve-crypto-broken/": {
     "publisher": "Neil Madden",
     "title": "Is elliptic curve crypto broken?"
+  },
+  "https://nginx.org/en/docs/http/ngx_http_core_module.html#large_client_header_buffers": {
+    "publisher": "nginx",
+    "title": "Module ngx_http_core_module, large_client_header_buffers"
+  },
+  "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_ssl_verify": {
+    "publisher": "nginx",
+    "title": "Module ngx_http_proxy_module, proxy_ssl_verify"
   },
   "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf": {
     "publisher": "NIST",
@@ -602,6 +690,10 @@
     "publisher": "BSI",
     "title": "Entwicklungsstand Quantencomputer"
   },
+  "https://www.chromium.org/Home/chromium-security/post-quantum-auth-roadmap/": {
+    "publisher": "Chromium",
+    "title": "Post-Quantum HTTPS Authentication Roadmap"
+  },
   "https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities": {
     "publisher": "CISA",
     "title": "Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities"
@@ -612,6 +704,10 @@
   },
   "https://www.cyber.gov.au/business-government/secure-design/quantum/post-quantum-questions-to-ask-your-vendors": {
     "publisher": "ASD"
+  },
+  "https://www.eff.org/deeplinks/2026/12/how-eff-and-certbot-are-working-protect-websites": {
+    "publisher": "Electronic Frontier Foundation",
+    "title": "How EFF and Certbot Are Working to Protect Websites"
   },
   "https://www.federalregister.gov/documents/2026/06/25/2026-12909/securing-the-nation-against-advanced-cryptographic-attacks": {
     "publisher": "Federal Register",
@@ -628,6 +724,10 @@
   "https://www.icann.org/en/system/files/files/root-zone-algorithm-rollover-study-23may24-en.pdf": {
     "publisher": "ICANN",
     "title": "Root Zone Algorithm Rollover Study Report, May 2024"
+  },
+  "https://www.ietf.org/blog/iab-pq-workshop-impressions/": {
+    "publisher": "IETF",
+    "title": "Post-Quantum Authentication: Lessons from Prague"
   },
   "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines": {
     "publisher": "NCSC",
@@ -712,6 +812,10 @@
   "https://www.rfc-editor.org/rfc/rfc9763.html": {
     "publisher": "IETF",
     "title": "RFC 9763: Related Certificates for Use in Multiple Authentications within a Protocol"
+  },
+  "https://www.rfc-editor.org/rfc/rfc9846": {
+    "publisher": "IETF",
+    "title": "RFC 9846: The Transport Layer Security (TLS) Protocol Version 1.3"
   },
   "https://www.rfc-editor.org/rfc/rfc9881.html": {
     "publisher": "IETF",
