@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       publishedTime: goLiveDate(article),
       modifiedTime: article.updatedAt,
       authors: article.author?.name ? [article.author.name] : undefined,
-      images: [{ url: '/og-default.png', width: 1200, height: 630, alt: 'Beyond Shor: Post-Quantum Cryptography' }],
+      // no images here: they would replace opengraph-image.tsx, the picture of this article's signature
     },
   };
 }
