@@ -160,6 +160,8 @@ describe('Q-Day: protection only comes from rejecting classical chains', () => {
   const expectations: Record<string, { legit: boolean[]; forged: boolean[]; impersonated: boolean[] }> = {
     classical:         { legit: [true, true, false], forged: [true, true, false], impersonated: [true, true, false] },
     pqParallel:        { legit: [true, true, true], forged: [true, true, false], impersonated: [true, true, false] },
+    // PQ CA, classical leaf key: only the CA signatures are quantum-safe, so the computed server key works everywhere
+    pqCaClassicalLeaf: { legit: [true, true, true], forged: [true, true, false], impersonated: [true, true, true] },
     compositeParallel: { legit: [true, true, true], forged: [true, true, false], impersonated: [true, true, false] },
     // ITU-T: even the strict client accepts the genuine certificate with the computed server key
     catalyst:          { legit: [true, true, true], forged: [true, true, false], impersonated: [true, true, true] },

@@ -571,8 +571,8 @@ export async function runQDay(deployment: QDayDeployment, now = new Date()): Pro
   let anchors: Record<'legacy' | 'modern' | 'strict', TrustAnchor[]>;
   let legitChain: Record<'legacy' | 'modern' | 'strict', Bytes[]>;
   let forged: Bytes[];
-  // the server's genuine classical certificate and its key, which Mallory computes as well
-  let server: { chain: Bytes[]; key: KeyPair };
+  // the server's genuine certificates with a classical key, which Mallory computes as well
+  const servers: { chain: Bytes[]; key: KeyPair }[] = [];
   let compositeForgeryRejected: boolean | undefined;
 
   if (deployment === 'catalyst') {
@@ -580,7 +580,7 @@ export async function runQDay(deployment: QDayDeployment, now = new Date()): Pro
     const h = hierarchy('ecdsa-p256', 'Hybrid', now, 'mldsa65');
     const leaf = leafFrom(h.issuing, 'ecdsa-p256', now, { catalyst: true });
     const legit = [leaf.der, h.issuing.der];
-    server = { chain: legit, key: leaf.key };
+    servers.push({ chain: legit, key: leaf.key });
     anchors = { legacy: [h.anchor], modern: [h.anchor], strict: [h.anchor] };
     legitChain = { legacy: legit, modern: legit, strict: legit };
     recordBreak(h.root.name.CN!, h.root.key); recordBreak(h.issuing.name.CN!, h.issuing.key);
@@ -591,7 +591,7 @@ export async function runQDay(deployment: QDayDeployment, now = new Date()): Pro
     recordBreak(classical.root.name.CN!, classical.root.key); recordBreak(classical.issuing.name.CN!, classical.issuing.key);
     const leaf = leafFrom(classical.issuing, 'ecdsa-p256', now);
     const classicalLegit = [leaf.der, classical.issuing.der];
-    server = { chain: classicalLegit, key: leaf.key };
+    servers.push({ chain: classicalLegit, key: leaf.key });
     forged = [leafFrom({ ...classical.issuing, key: shor(classical.issuing.key) }, 'ecdsa-p256', now).der, classical.issuing.der];
 
     if (deployment === 'classical') {
@@ -604,6 +604,12 @@ export async function runQDay(deployment: QDayDeployment, now = new Date()): Pro
       if (deployment === 'dual') {
         // RFC 9763: the PQ leaf references the classical leaf of the same server
         pqLeaf = leafFrom(pq.issuing, 'mldsa65', now, { related: classicalLegit[0] }).der;
+      } else if (deployment === 'pqCaClassicalLeaf') {
+        // The PQ CA certifies whatever key the request contains, here still an ECDSA key. Path
+        // validation (RFC 5280 §6.1) looks at the CA signatures, not at the type of the leaf key.
+        const mixed = leafFrom(pq.issuing, 'ecdsa-p256', now);
+        pqLeaf = mixed.der;
+        servers.push({ chain: [mixed.der, pq.issuing.der], key: mixed.key });
       } else {
         pqLeaf = leafFrom(pq.issuing, pqAlg, now).der;
       }
@@ -625,14 +631,17 @@ export async function runQDay(deployment: QDayDeployment, now = new Date()): Pro
   }
 
   // Mallory answers as the server: genuine certificate, CertificateVerify with the computed key
-  recordBreak(PRIVATE_HOST, server.key);
-  const tls = await runHandshake(PRIVATE_HOST, server.chain, shor(server.key), server.key.publicKey, true);
-  const tlsOk = tls.clientChecks.certificateVerify === 'pass' && tls.clientChecks.serverFinished;
+  const usable: Bytes[][] = [];
+  for (const s of servers) {
+    recordBreak(PRIVATE_HOST, s.key);
+    const tls = await runHandshake(PRIVATE_HOST, s.chain, shor(s.key), s.key.publicKey, true);
+    if (tls.clientChecks.certificateVerify === 'pass' && tls.clientChecks.serverFinished) usable.push(s.chain);
+  }
 
   const cells: QDayCell[] = (['legacy', 'modern', 'strict'] as const).map((c) => {
     const legit = validateChain(legitChain[c], PRIVATE_HOST, now, anchors[c], QDAY_POLICIES[c]);
     const forgedChecks = validateChain(forged, PRIVATE_HOST, now, anchors[c], QDAY_POLICIES[c]);
-    const impersonated = tlsOk && validateChain(server.chain, PRIVATE_HOST, now, anchors[c], QDAY_POLICIES[c]).ok;
+    const impersonated = usable.some((chain) => validateChain(chain, PRIVATE_HOST, now, anchors[c], QDAY_POLICIES[c]).ok);
     return { client: c, legit: legit.ok, forged: forgedChecks.ok, impersonated, forgedChecks };
   });
   return { deployment, cells, brokenKeys, compositeForgeryRejected };

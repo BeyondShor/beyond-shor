@@ -97,8 +97,8 @@ export const FAILURE_VARIANTS: Variant[] = ['expired', 'wrongHost', 'missingInte
 export type AttackId = 'ownCa' | 'swapKey' | 'stolenKey' | 'misissuance';
 export const ATTACKS: AttackId[] = ['ownCa', 'swapKey', 'stolenKey', 'misissuance'];
 
-export type QDayDeployment = 'classical' | 'pqParallel' | 'compositeParallel' | 'catalyst' | 'dual';
-export const QDAY_DEPLOYMENTS: QDayDeployment[] = ['classical', 'pqParallel', 'compositeParallel', 'catalyst', 'dual'];
+export type QDayDeployment = 'classical' | 'pqParallel' | 'pqCaClassicalLeaf' | 'compositeParallel' | 'catalyst' | 'dual';
+export const QDAY_DEPLOYMENTS: QDayDeployment[] = ['classical', 'pqParallel', 'pqCaClassicalLeaf', 'compositeParallel', 'catalyst', 'dual'];
 
 // ── Protocol limits ───────────────────────────────────────────────────────────
 

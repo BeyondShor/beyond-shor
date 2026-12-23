@@ -1101,8 +1101,8 @@
       },
       "strict": {
         "name": "Strikter Client",
-        "short": "nur quantensicher",
-        "desc": "Akzeptiert nur quantensichere CA-Signaturen, verlangt bei ITU-T-Zertifikaten die alternative Signatur und lehnt ab, wenn die Sperrauskunft fehlt."
+        "short": "nur quantensichere CA-Signaturen",
+        "desc": "Akzeptiert nur quantensichere CA-Signaturen, verlangt bei ITU-T-Zertifikaten die alternative Signatur und lehnt ab, wenn die Sperrauskunft fehlt. Welchen Schlüssel das Serverzertifikat selbst trägt, prüft er nicht."
       },
       "browserToday": {
         "name": "Browser heute",
@@ -1411,7 +1411,7 @@
       }
     },
     "qday": {
-      "intro": "Angenommen, ein kryptografisch relevanter Quantencomputer existiert. Mallory berechnet mit Shors Algorithmus aus jedem klassischen öffentlichen Schlüssel den privaten. Damit fälscht sie eine Kette für portal.muster.example und versucht außerdem, mit dem echten Zertifikat und dem berechneten Serverschlüssel als Server aufzutreten. Die Demo simuliert die Berechnung, indem sie Mallory die echten privaten ECDSA-Schlüssel übergibt. Fälschung, Handshake und Prüfungen sind echt. Szenario: eine private PKI im Übergang, fünf Arten, sie zu betreiben.",
+      "intro": "Angenommen, ein kryptografisch relevanter Quantencomputer existiert. Mallory berechnet mit Shors Algorithmus aus jedem klassischen öffentlichen Schlüssel den privaten. Damit fälscht sie eine Kette für portal.muster.example und versucht außerdem, mit dem echten Zertifikat und dem berechneten Serverschlüssel als Server aufzutreten. Die Demo simuliert die Berechnung, indem sie Mallory die echten privaten ECDSA-Schlüssel übergibt. Fälschung, Handshake und Prüfungen sind echt. Szenario: eine private PKI im Übergang, sechs Arten, sie zu betreiben.",
       "run": "Q-Day durchspielen",
       "deployment": "Betriebsart",
       "classical": {
@@ -1421,6 +1421,10 @@
       "pqParallel": {
         "name": "ML-DSA, klassisch parallel",
         "desc": "Neue ML-DSA-65-Hierarchie. Für Altgeräte läuft die klassische weiter, aktuelle Clients vertrauen beiden Roots."
+      },
+      "pqCaClassicalLeaf": {
+        "name": "ML-DSA-CA, Server mit ECDSA",
+        "desc": "Wie zuvor, aber die ML-DSA-CA zertifiziert für den Server noch einen ECDSA-Schlüssel. Das passiert, wenn die CA jeden Schlüsseltyp aus dem Antrag übernimmt."
       },
       "compositeParallel": {
         "name": "Composite, klassisch parallel",
@@ -1439,7 +1443,7 @@
       "forgedRejected": "Fälschung abgelehnt",
       "impersonated": "echtes Zertifikat mit berechnetem Schlüssel akzeptiert",
       "compositeAttempt": "Zusätzlich hat Mallory versucht, eine Composite-Signatur zu fälschen. Den ECDSA-Teil kann sie berechnen, den ML-DSA-Teil nicht, und die Composite-Prüfung verlangt beide.",
-      "lesson": "Kein Format schützt für sich allein. Bei ML-DSA, Composite und doppelten Zertifikaten legt Mallory eine rein klassische Kette vor, und sicher ist nur der Client, der solche Ketten ablehnt. Bei den ITU-T-Erweiterungen genügt es auch nicht, die alternative Signatur der CA zu verlangen: Der Server weist sich in TLS 1.3 weiter mit seinem klassischen Schlüssel aus. Mallory berechnet ihn und verwendet das echte Zertifikat. Dagegen hilft, die alternative Signatur auch im Handshake zu verlangen, wie es X9.146 vorsieht.",
+      "lesson": "Kein Format schützt für sich allein. Bei ML-DSA, Composite und doppelten Zertifikaten legt Mallory eine rein klassische Kette vor, und sicher ist nur der Client, der solche Ketten ablehnt. Bei den ITU-T-Erweiterungen genügt es auch nicht, die alternative Signatur der CA zu verlangen: Der Server weist sich in TLS 1.3 weiter mit seinem klassischen Schlüssel aus. Mallory berechnet ihn und verwendet das echte Zertifikat. Dagegen hilft, die alternative Signatur auch im Handshake zu verlangen, wie es X9.146 vorsieht. Dieselbe Lücke bleibt, wenn eine ML-DSA-CA einen ECDSA-Schlüssel zertifiziert: Die Pfadprüfung nach RFC 5280 bewertet die Signaturen der CAs und nicht den Schlüsseltyp des Servers. Hier hilft, dass die CA solche Anträge ablehnt und der Client im Handshake nur noch ML-DSA als Signaturverfahren anbietet.",
       "brokenKeys": "Welche Schlüssel Mallory berechnet hat",
       "simulated": "Simuliert: Einen Quantencomputer dieser Größe gibt es nicht. Die Demo übergibt die privaten Schlüssel, die er aus den öffentlichen berechnen könnte.",
       "whyStrict": "Warum der strikte Client die ITU-T-Fälschung ablehnt"
