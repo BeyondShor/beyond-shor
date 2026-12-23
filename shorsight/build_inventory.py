@@ -1,18 +1,11 @@
 #!/usr/bin/env python3
 """Build the self-contained ShorSight inventory page that /cbom embeds.
 
-Produces ONE static HTML file with the scan result and the risk analysis baked in:
-no server, no fetch; only its two fonts are separate files. It is ShorSight's own UI, reduced to the two
-tabs that are worth showing on a public site — Inventory and Risk Management.
+Produces ONE static HTML file with the scan result baked in: no server, no fetch; only
+its two fonts are separate files. It is ShorSight's own UI, reduced to the inventory.
 
-    python shorsight/build_inventory.py \
-        frontend/public/cbom.json shorsight/governance.beyond-shor.json \
-        -o frontend/public/shorsight/inventory.html \
-        --risk-out frontend/data/governance.json
-
-The risk part of the governance result is also written to frontend/data/governance.json:
-below desktop width /cbom shows a React rendering of the same data instead of this UI,
-and computing both from one run keeps them from drifting apart.
+    python shorsight/build_inventory.py frontend/public/cbom.json \
+        -o frontend/public/shorsight/inventory.html
 
 Run it with the interpreter ShorSight is installed into (pipx:
 ~/.local/share/pipx/venvs/shorsight/bin/python), and AFTER scripts/sign-cbom.mjs, so
@@ -41,9 +34,9 @@ try:
 except Exception as exc:                                  # noqa: BLE001
     sys.exit(f"cannot read ShorSight's UI template ({exc}); is shorsight installed?")
 
-TABS = ("const TABS = [['inventory','Inventory'],['risk','Risk&nbsp;Management']];\n"
-        "// beyond-shor.eu: Compliance / Maturity / Governance / How-to are dropped — this page\n"
-        "// is a showcase of a scan result, not the working tool.\n")
+TABS = ("const TABS = [['inventory','Inventory']];\n"
+        "// beyond-shor.eu: the governance tabs are dropped — this page is a showcase of a scan\n"
+        "// result, not the working tool.\n")
 
 # beyond-shor.eu only: the glue for living inside the /cbom iframe. Standalone (opened
 # directly) the page behaves exactly like ShorSight's UI.
@@ -55,6 +48,8 @@ EMBED = """<style>
   /* the site around the frame already has a header, a footer and a theme switch */
   html.embedded header,html.embedded footer{display:none}
   html.embedded main{padding:4px 0 0;max-width:none}
+  /* a tab bar with a single tab says nothing */
+  #tabs{display:none}
 </style>
 <script>
 (function(){
@@ -125,61 +120,19 @@ def fonts_to_files(html: str, folder: Path) -> str:
     return html
 
 
-def source_labels(cbom: dict) -> set[str]:
-    """The asset keys `shorsight govern` matches against: the provenance labels."""
-    labels = set()
-    for prop in cbom.get("metadata", {}).get("properties", []):
-        if prop.get("name") == "crypto:provenance":
-            labels.add(json.loads(prop["value"]).get("label"))
-    return labels
-
-
-def drop_deadlines_of_accepted_risks(risk: dict) -> None:
-    """An accepted risk has no migration deadline.
-
-    ShorSight still computes shelf life X, migration time Y and a replacement
-    deadline for risks whose treatment is 'accept'. For an item whose risk tuples
-    are all accepted, the deadline and the Mosca reasoning are dropped; for an
-    asset whose risks are all accepted, X, Y and the deadline as well. The item or
-    asset is marked riskAccepted so the page can say why the values are missing.
-    Move this into ShorSight itself, then delete the function.
-    """
-    tuples = [tp for cat in ("acute", "quantum")
-              for cell in risk.get("riskMatrix", {}).get(cat, {}).get("cells", [])
-              for tp in cell.get("tuples", [])]
-    by_component: dict[str, list] = {}
-    by_asset: dict[str, list] = {}
-    for tp in tuples:
-        by_component.setdefault(tp["component"], []).append(tp)
-        by_asset.setdefault(tp["asset"], []).append(tp)
-    accepted = lambda tps: bool(tps) and all(tp.get("treatment") == "accept" for tp in tps)  # noqa: E731
-    for item in risk.get("items", []):
-        if accepted(by_component.get(item["component"], [])):
-            item.update(deadlineYear=None, startByYear=None, mosca="", riskAccepted=True)
-    for a in risk.get("assets", []):
-        if accepted(by_asset.get(a["asset"], [])):
-            a.update(shelfLifeYears=None, migrationYears=None, deadlineYear=None, riskAccepted=True)
-
-
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cbom", type=Path, nargs="?", default=ROOT / "frontend/public/cbom.json")
-    ap.add_argument("governance", type=Path, nargs="?",
-                    default=ROOT / "shorsight/governance.beyond-shor.json",
-                    help="governance.json — the human risk input (owner, security "
-                         "objectives, economic damage, treatments)")
     ap.add_argument("-o", "--output", type=Path,
                     default=ROOT / "frontend/public/shorsight/inventory.html")
-    ap.add_argument("--risk-out", type=Path, default=ROOT / "frontend/data/governance.json",
-                    help="where the risk analysis for the small-screen rendering goes")
     ap.add_argument("--title", default="Crypto inventory, beyond-shor.eu")
     args = ap.parse_args()
 
     cbom = json.loads(args.cbom.read_text("utf-8"))
     html = TEMPLATE
 
-    # 1) two tabs instead of six
+    # 1) the inventory only
     html, n = re.subn(r"const TABS = \[.*?\];\n", TABS, html, count=1, flags=re.S)
     if n != 1:
         sys.exit("could not find the TABS declaration in the template")
@@ -189,27 +142,8 @@ def main() -> int:
     if n != 1:
         sys.exit("could not find ALWAYS_TABS in the template")
 
-    # 2) the data. Governance is computed here, not in the browser: the page ships the
-    #    verdicts, so it needs neither the engine nor a server.
+    # 2) the data. Without a governance result ShorSight shows no risk or compliance tab.
     html = embed(html, "cbom-data", cbom)
-    if args.governance:
-        from shorsight.governance import GovernanceConfig, run   # noqa: PLC0415
-        raw = json.loads(args.governance.read_text("utf-8"))
-        # a key that matches no source is dropped by `govern` without a word, and every
-        # impact silently falls back to 'provisional' — refuse instead
-        unknown = set(raw.get("assets", {})) - source_labels(cbom)
-        if unknown:
-            sys.exit(f"governance asset key(s) {sorted(unknown)} match no source in the CBOM "
-                     f"(known: {sorted(source_labels(cbom))}) — use the label without "
-                     "the '(local)' kind suffix")
-        cfg = GovernanceConfig.from_dict(raw)
-        result = run(cbom, cfg).to_dict()
-        drop_deadlines_of_accepted_risks(result["risk"])
-        html = embed(html, "governance-data", result)
-        html = embed(html, "governance-config", raw)
-        args.risk_out.write_text(json.dumps({"risk": result["risk"]}, ensure_ascii=False,
-                                            indent=2) + "\n", encoding="utf-8")
-        print(f"wrote {args.risk_out}")
 
     html = re.sub(r"<title>.*?</title>", f"<title>{args.title}</title>", html, count=1, flags=re.S)
     html = html.replace("</head>", EMBED + "</head>", 1)

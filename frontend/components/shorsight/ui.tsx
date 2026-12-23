@@ -33,21 +33,6 @@ export const CONFIDENCE_STYLE: Record<string, string> = {
   'name-only': STATUS_STYLE.weak,
 };
 
-/** Risk category rank 1–4 → low · medium · high · very high. */
-export const RANK_STYLE: Record<number, string> = {
-  1: 'border-safe bg-pan text-safe',
-  2: 'border-warn   bg-pan   text-warn',
-  3: 'border-vul  bg-pan  text-vult',
-  4: 'border-vul     bg-pan     text-vult',
-};
-
-export const RANK_FILL: Record<number, string> = {
-  1: 'color-mix(in srgb, var(--safe) 14%, var(--bg))',
-  2: 'color-mix(in srgb, var(--warn) 18%, var(--bg))',
-  3: 'color-mix(in srgb, var(--vul) 22%, var(--bg))',
-  4: 'color-mix(in srgb, var(--vul) 42%, var(--bg))',
-};
-
 /* ─── primitives ──────────────────────────────────────────────────────────── */
 
 export function Badge({ tone, children, title }: {

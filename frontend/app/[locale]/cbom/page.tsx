@@ -14,7 +14,7 @@ import cbomData from '@/public/cbom.json';
  * From lg upwards the inventory is ShorSight's own UI, built into a static page by
  * shorsight/build_inventory.py and embedded below. It does not fit a phone (its asset
  * table collapses), so smaller screens get ShorSightReport, a React rendering of the
- * same data: the signed cbom.json plus the risk analysis in data/governance.json.
+ * same data: the signed cbom.json.
  */
 const SHORSIGHT_PAGE = '/shorsight/inventory.html';
 

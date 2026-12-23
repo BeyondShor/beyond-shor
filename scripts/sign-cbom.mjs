@@ -6,7 +6,7 @@
  *
  *   shorsight scan . -o shorsight/cbom.raw.json
  *   node scripts/sign-cbom.mjs shorsight/cbom.raw.json
- *   python shorsight/build_inventory.py   # risk analysis for /cbom
+ *   python shorsight/build_inventory.py   # the page /cbom embeds
  *
  * Passing a source file re-publishes it to frontend/public/cbom.json first
  * (normalised to JSON.stringify(…, null, 2) + a trailing newline, which is what

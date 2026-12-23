@@ -49,7 +49,7 @@ Unter [/pki](https://beyond-shor.eu/de/pki) zeigen zwei weitere Demos, was eine 
 - **Registration-Based Encryption (RBE):** Die gitterbasierte Basiskonstruktion nach Zhang, Ding, Malavolta und Döttling. Jede Person erzeugt ihr Schlüsselpaar selbst, ein Key Curator ohne Geheimnis fasst die öffentlichen Schlüssel zusammen, und es gibt kein Key Escrow. Die Demo rechnet exakt nach der Konstruktion aus dem Paper, mit kleineren Parametern; eine Tabelle stellt beide gegenüber.
 
 ### 📋 Signiertes Kryptografie-Inventar (ShorSight)
-Das vollständige Scan-Ergebnis von **ShorSight** als Cryptography Bill of Materials nach [CycloneDX v1.7](https://cyclonedx.org). ShorSight durchsucht die Codebase nach kryptografischen Assets, belegt jedes mit Datei und Zeile, vergibt einen Evidenzgrad (literal / abgeleitet / nur Name) und bewertet Quantum- wie klassischen Status. Ergänzt wird das um eine Risikoanalyse nach **BSI-Standard 200-3** mit **Mosca** als Dringlichkeitsmaß — inklusive Impact-Bewertung, zweier Risikomatrizen und der dokumentierten Risikobehandlung je Objekt. Auf [beyond-shor.eu/cbom](https://beyond-shor.eu/cbom) ist dafür auf Desktop-Breite die Originaloberfläche von ShorSight eingebunden, reduziert auf Inventar und Risikomanagement; auf kleineren Bildschirmen zeigt eine kompakte React-Darstellung dieselben Daten. Die CBOM selbst wird mit ML-DSA-65 signiert; die Signatur lässt sich direkt im Browser prüfen.
+Das vollständige Scan-Ergebnis von **ShorSight** als Cryptography Bill of Materials nach [CycloneDX v1.7](https://cyclonedx.org). ShorSight durchsucht die Codebase nach kryptografischen Assets, belegt jedes mit Datei und Zeile, vergibt einen Evidenzgrad (literal / abgeleitet / nur Name) und bewertet Quantum- wie klassischen Status. Auf [beyond-shor.eu/cbom](https://beyond-shor.eu/cbom) ist dafür auf Desktop-Breite die Originaloberfläche von ShorSight eingebunden, reduziert auf das Inventar; auf kleineren Bildschirmen zeigt eine kompakte React-Darstellung dieselben Daten. Die CBOM selbst wird mit ML-DSA-65 signiert; die Signatur lässt sich direkt im Browser prüfen.
 
 ShorSight ist Open Source (Apache 2.0): Quellcode auf [GitHub](https://github.com/BeyondShor/ShorSight), Installation über [PyPI](https://pypi.org/project/shorsight/) mit `pipx install "shorsight[all]"`.
 
@@ -114,7 +114,7 @@ beyond-shor.eu/
 │   ├── app/                # App Router — Seiten und Layouts
 │   ├── components/         # UI-Komponenten (Playground, ShorSight-Einbettung und -Report, Signatur-Badge)
 │   ├── lib/                # Utilities, API-Clients, Autolinker, ShorSight-Modell
-│   ├── data/               # governance.json (Risikoanalyse), Timeline-Quellen
+│   ├── data/               # Timeline-Quellen
 │   └── public/             # Statische Assets, cbom.json, cbom.sig, shorsight/ (eingebettete ShorSight-UI)
 ├── src/
 │   ├── api/                # Strapi Content Types inkl. Lifecycle Hooks (Signierung)

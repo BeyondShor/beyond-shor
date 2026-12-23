@@ -75,6 +75,11 @@ describe('signature pattern', () => {
       expect(signaturePattern(changed, 'small').solid).not.toBe(base);
     }
   });
+
+  it('has 6 to 17 dimensions, as the texts say', () => {
+    const seen = new Set(Array.from({ length: 400 }, (_, i) => signaturePattern(i.toString(16).padStart(64, '0'), 'small').dimensions));
+    expect([Math.min(...seen), Math.max(...seen)]).toEqual([6, 17]);
+  });
 });
 
 describe('figures inside an article', () => {

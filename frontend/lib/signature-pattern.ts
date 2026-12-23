@@ -1,6 +1,7 @@
 /**
- * Turns a signature into its pattern: a flat slice through a function that is
- * periodic on a lattice in 5 to 12 dimensions, i.e. a quasicrystal. The same
+ * Turns a signature into its pattern: a sum of 6 to 17 plane waves. Such a sum is
+ * a flat slice through a function that is periodic on a lattice with one dimension
+ * per wave, i.e. a quasicrystal. The same
  * signature always gives the same picture, a different one a different picture.
  */
 
@@ -18,8 +19,8 @@ export interface SignaturePattern {
   hatched: string;
   /** Direction of the hatching in degrees */
   angle: number;
-  /** Rotational symmetry of the underlying lattice projection */
-  symmetry: number;
+  /** Number of waves, i.e. dimensions of the lattice the picture is a slice through */
+  dimensions: number;
 }
 
 /** 64 parameters from the whole signature: one flipped bit changes all of them. */
@@ -57,7 +58,7 @@ function waves(p: Uint8Array, scale: number) {
       });
     }
   }
-  return { list, symmetry: n, cx: 0.5 + (unit(2) - 0.5) * 0.44, cy: 0.5 + (unit(3) - 0.5) * 0.44 };
+  return { list, cx: 0.5 + (unit(2) - 0.5) * 0.44, cy: 0.5 + (unit(3) - 0.5) * 0.44 };
 }
 
 /** Outlines of { z > level } as closed loops (marching squares on a padded grid). */
@@ -138,7 +139,7 @@ function outlines(z: Float64Array, side: number, level: number, sign: 1 | -1): s
  */
 export function signaturePattern(signatureHex: string, detail: 'full' | 'small'): SignaturePattern {
   const p = parameters(signatureHex);
-  const { list, symmetry, cx, cy } = waves(p, detail === 'full' ? 5.2 : 2.9);
+  const { list, cx, cy } = waves(p, detail === 'full' ? 5.2 : 2.9);
   const side = (detail === 'full' ? 88 : 34) + 3;
   const norm = Math.sqrt(list.reduce((s, w) => s + w.weight ** 2, 0) / 2);
   const z = new Float64Array(side * side);
@@ -156,6 +157,6 @@ export function signaturePattern(signatureHex: string, detail: 'full' | 'small')
     solid: above(0.75) + above(1.5) + above(2) + outlines(z, side, 1.45, -1),
     hatched: above(-0.55) + above(0.45),
     angle: Math.round((p[7] / 255) * 180),
-    symmetry,
+    dimensions: list.length,
   };
 }

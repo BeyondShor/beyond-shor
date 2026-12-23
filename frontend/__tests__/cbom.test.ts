@@ -5,11 +5,6 @@
  * frontend/public/cbom.json against the CycloneDX 1.7 structure ShorSight emits,
  * and check that the ML-DSA-65 signature next to it covers those exact bytes.
  *
- * The risk analysis is read from the ShorSight page /cbom embeds on desktop
- * (frontend/public/shorsight/inventory.html), which carries the governance
- * result as a JSON island next to its copy of the CBOM. The small-screen
- * rendering reads frontend/data/governance.json; both must agree.
- *
  * To regenerate:
  *   shorsight scan . -o shorsight/cbom.raw.json
  *   node scripts/sign-cbom.mjs shorsight/cbom.raw.json
@@ -26,7 +21,6 @@ const __dirname   = dirname(fileURLToPath(import.meta.url));
 const CBOM_PATH   = join(__dirname, '../public/cbom.json');
 const SIG_PATH    = join(__dirname, '../public/cbom.sig');
 const PAGE_PATH   = join(__dirname, '../public/shorsight/inventory.html');
-const GOV_PATH    = join(__dirname, '../data/governance.json');
 
 interface Property { name: string; value: string }
 
@@ -63,23 +57,8 @@ interface Cbom {
   dependencies: { ref: string; dependsOn?: string[]; provides?: string[] }[];
 }
 
-interface Governance {
-  risk: {
-    params: { crqcYear: number; crqcYearSignatures: number; yearsUntilCrqc: number };
-    buckets: { acute: number; quantum: number; none: number };
-    items: { component: string; category: string }[];
-    assets: { asset: string; owner: string; riskOwner: string; impactState: string }[];
-    riskMatrix: {
-      axes: Record<string, string[]>;
-      acute: { cells: { impact: number; urgency: number; count: number; tuples: unknown[] }[] };
-      quantum: { cells: { impact: number; urgency: number; count: number; tuples: { component: string; treatment: string }[] }[] };
-    };
-  };
-}
-
 let rawText: string;
 let cbom: Cbom;
-let gov: Governance;
 let page: string;
 let cryptoAssets: Component[];
 let libraries: Component[];
@@ -100,7 +79,6 @@ beforeAll(() => {
   rawText = readFileSync(CBOM_PATH, 'utf8');
   cbom = JSON.parse(rawText) as Cbom;
   page = readFileSync(PAGE_PATH, 'utf8');
-  gov  = island(page, 'governance-data') as Governance;
   cryptoAssets = cbom.components.filter(c => c.type === 'cryptographic-asset');
   libraries    = cbom.components.filter(c => c.type === 'library');
   bomRefs      = new Set(cbom.components.map(c => c['bom-ref']));
@@ -296,57 +274,8 @@ describe('Embedded ShorSight page', () => {
     expect(island(page, 'cbom-data')).toEqual(cbom);
   });
 
-  it('shares its risk analysis with the small-screen rendering', () => {
-    const compact = JSON.parse(readFileSync(GOV_PATH, 'utf8')) as Governance;
-    expect(compact.risk).toEqual(gov.risk);
-  });
-
-  it('is reduced to the inventory and risk tabs', () => {
-    expect(page).toContain("const TABS = [['inventory','Inventory'],['risk','Risk&nbsp;Management']];");
-  });
-});
-
-// ── Governance / risk analysis ────────────────────────────────────────────────
-
-describe('Risk analysis', () => {
-  it('covers every crypto asset exactly once', () => {
-    expect(gov.risk.items.length).toBe(cryptoAssets.length);
-    const names = new Set(gov.risk.items.map(i => i.component));
-    for (const c of cryptoAssets) expect(names.has(c.name), `${c.name} unassessed`).toBe(true);
-  });
-
-  it('has buckets that add up to the asset count', () => {
-    const { acute, quantum, none } = gov.risk.buckets;
-    expect(acute + quantum + none).toBe(cryptoAssets.length);
-  });
-
-  it('puts the quantum-unsafe assets in the quantum bucket', () => {
-    const quantum = gov.risk.items.filter(i => i.category === 'quantum').map(i => i.component).sort();
-    expect(quantum).toEqual(['EC-P256', 'X25519']);
-  });
-
-  it('resolves the asset key, so the human input is not silently dropped', () => {
-    // The governance config addresses the asset as `beyond-shor`. A mismatched key
-    // is ignored without error, which leaves owner/objectives empty and every
-    // impact provisional — this test is what makes that failure loud.
-    const asset = gov.risk.assets[0];
-    expect(asset.asset).toBe('beyond-shor');
-    expect(asset.owner).toBeTruthy();
-    expect(asset.riskOwner).toBeTruthy();
-    expect(asset.impactState).toBe('confirmed');
-  });
-
-  it('carries a treatment decision for every object in a matrix', () => {
-    const tuples = gov.risk.riskMatrix.quantum.cells.flatMap(c => c.tuples);
-    expect(tuples.length).toBe(gov.risk.buckets.quantum);
-    for (const t of tuples) {
-      expect(['avoid', 'reduce', 'transfer', 'accept'], `${t.component} untreated`).toContain(t.treatment);
-    }
-  });
-
-  it('labels all four axes of the risk matrices', () => {
-    for (const axis of ['impact', 'urgencyAcute', 'urgencyQuantum', 'category']) {
-      expect(gov.risk.riskMatrix.axes[axis]).toHaveLength(4);
-    }
+  it('is reduced to the inventory, without a risk analysis', () => {
+    expect(page).toContain("const TABS = [['inventory','Inventory']];");
+    expect(island(page, 'governance-data')).toBeNull();
   });
 });

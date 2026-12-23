@@ -9,8 +9,7 @@
 #   ~/.local/share/pipx/venvs/shorsight/bin/python shorsight/build_inventory.py
 #
 # The scan runs on a fresh clone of HEAD, not on the working tree:
-# - the clone directory is named beyond-shor, which becomes the source label —
-#   the asset key in governance.beyond-shor.json has to match it
+# - the clone directory is named beyond-shor, which becomes the source label
 # - its origin points at GitHub, so the CBOM records the web URL and the commit
 #   and every finding deep-links to its line (push the commit before publishing)
 # - ignored and untracked files (node_modules, .next, "Infos für dich") stay out

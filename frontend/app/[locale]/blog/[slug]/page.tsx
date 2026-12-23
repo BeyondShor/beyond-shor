@@ -162,7 +162,7 @@ export default async function ArticlePage({ params }: PageProps) {
             <div className="flex max-w-[340px] flex-col gap-2.5">
               <SignatureSeal signature={article.pqcSignature} id="article" detail="full" label={t('sealLabel')} className="aspect-square w-full" />
               <p className="note">
-                {t('sealNote', { n: signaturePattern(article.pqcSignature, 'full').symmetry })}{' '}
+                {t('sealNote', { n: signaturePattern(article.pqcSignature, 'full').dimensions })}{' '}
                 <a href="#signatur" className="link">{t('sealLink')}</a>
               </p>
             </div>

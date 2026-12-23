@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
+import SignatureSeal from '@/components/design/SignatureSeal';
 import type { ContentBlock, MediaBlock, SliderBlock } from '@/lib/types';
 
 type StepStatus = 'done' | 'error';
@@ -30,6 +31,9 @@ function bytesToHex(bytes: Uint8Array): string {
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
 }
+
+// ML-DSA-65 signatures are always 3309 bytes long (FIPS 204, table 2)
+const SIGNATURE_HEX = /^[0-9a-f]{6618}$/i;
 
 function truncateHex(hex: string, start = 20, end = 12): string {
   if (hex.length <= start + end + 3) return hex;
@@ -389,6 +393,8 @@ export default function SignatureVerifier({
 
   // ── Render ────────────────────────────────────────────────────────────────
 
+  const cleanSig = sig.replace(/\s+/g, '');
+
   return (
     <section aria-labelledby="verifier-heading">
 
@@ -636,6 +642,26 @@ export default function SignatureVerifier({
             </div>
           ))}
         </div>
+      )}
+
+      {/* ── The pictures of the articles are computed from their signatures ── */}
+      {mode === 'article' && (
+        <section id="bilder" aria-labelledby="pictures-heading" className="mt-16 border-t-2 border-ink pt-6">
+          <h2 id="pictures-heading" className="mb-5 text-[1.75rem] leading-tight tracking-[-0.02em]">{t('picturesTitle')}</h2>
+          <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_260px] md:gap-12">
+            <div className="max-w-3xl space-y-3 leading-relaxed">
+              <p>{t('picturesWhat')}</p>
+              <p>{t('picturesHow')}</p>
+              <p>{t('picturesWhy')}</p>
+            </div>
+            {SIGNATURE_HEX.test(cleanSig) && (
+              <figure className="max-w-[260px]">
+                <SignatureSeal signature={cleanSig} id="verifier" detail="full" label={t('picturesCaption')} className="aspect-square w-full" />
+                <figcaption className="note mt-2.5">{t('picturesCaption')}</figcaption>
+              </figure>
+            )}
+          </div>
+        </section>
       )}
 
     </section>
