@@ -756,7 +756,7 @@
       "aes-256-gcm": "Authenticated encryption; the 256-bit key keeps at least 128-bit security under Grover.",
       "aes-gcm": "AES-GCM authenticated encryption; the key size (128/192/256) is not statically determinable.",
       "classic-mceliece": "Code-based post-quantum KEM with very large public keys. New structural attacks from 2026 put its estimated security below the claimed levels, and since October 1, 2026, the BSI has advised against new deployments. It stays in the playground for comparison only.",
-      "ec-p256": "ECDSA over the NIST P-256 curve (signing and verification in the signature and PKI playgrounds); broken by Shor’s algorithm.",
+      "ec-p256": "ECDSA over the NIST P-256 curve, today’s reference value in the signature and PKI playgrounds. Broken by Shor’s algorithm. Rated classically weak as a precaution, because Chrome and Edge plan to stop accepting CA keys on P-256 on March 15, 2027; no attack has been published.",
       "ec-p384": "ECDSA over the NIST P-384 curve as the classical half of the composite certificates in the PKI playground; broken by Shor’s algorithm, the ML-DSA half is not.",
       "frodokem-1344-aes": "Conservative lattice-based (LWE) post-quantum KEM, 1344 parameter set with AES as the internal PRF; NIST level 5.",
       "hkdf": "HMAC-based key derivation (RFC 5869); sound for deriving keys from high-entropy input.",

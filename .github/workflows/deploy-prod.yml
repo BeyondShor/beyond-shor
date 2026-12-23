@@ -7,23 +7,44 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      DEPLOY_SCRIPT: |
+        set -e
+        cd /var/www/beyond-shor
+        # package-lock.json is rewritten by npm install / npm audit on the server;
+        # the repo's lockfile wins, otherwise git pull aborts when a commit changes it.
+        git checkout -- frontend/public/cbom.json frontend/public/cbom.sig package-lock.json
+        git pull origin main
+        cd frontend
+        pnpm install --frozen-lockfile
+        pnpm build
+        pm2 reload beyond-shor-prod --update-env
     steps:
       - uses: actions/checkout@v4
 
+      # The SSH connection from GitHub's runners sometimes times out, so a failed
+      # first attempt is repeated once. The script is safe to run again.
       - name: Deploy to VPS (production)
+        id: first
+        continue-on-error: true
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          script: |
-            set -e
-            cd /var/www/beyond-shor
-            # package-lock.json is rewritten by npm install / npm audit on the server;
-            # the repo's lockfile wins, otherwise git pull aborts when a commit changes it.
-            git checkout -- frontend/public/cbom.json frontend/public/cbom.sig package-lock.json
-            git pull origin main
-            cd frontend
-            pnpm install --frozen-lockfile
-            pnpm build
-            pm2 reload beyond-shor-prod --update-env
+          timeout: 60s
+          script: ${{ env.DEPLOY_SCRIPT }}
+
+      - name: Wait before the second attempt
+        if: steps.first.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to VPS (production), second attempt
+        if: steps.first.outcome == 'failure'
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          timeout: 60s
+          script: ${{ env.DEPLOY_SCRIPT }}
