@@ -261,6 +261,7 @@
     "stepVerify": "ML-DSA-65",
     "resultValid": "Signature valid: content matches the signature.",
     "resultInvalid": "Signature invalid: content may have been modified.",
+    "resultNotCurrent": "Signature invalid: it does not belong to the current version of the article. If the article was just updated, reload its page in about a minute and start the check from there.",
     "resultError": "Verification failed: public key missing or input invalid.",
     "cbomStepFetchData": "Fetch cbom.json",
     "cbomStepFetchSig": "Fetch cbom.sig",

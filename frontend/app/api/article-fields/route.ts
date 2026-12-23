@@ -53,6 +53,7 @@ export async function GET(req: NextRequest) {
   url.searchParams.set('filters[documentId][$eq]', documentId);
   url.searchParams.set('locale', locale);
   url.searchParams.set('fields[0]', 'title');
+  url.searchParams.set('fields[1]', 'pqcSignature');
   url.searchParams.set('populate[0]', 'blocks');
   url.searchParams.set('populate[1]', 'blocks.file');
   url.searchParams.set('populate[2]', 'blocks.files');
@@ -62,9 +63,8 @@ export async function GET(req: NextRequest) {
 
   let res: Response;
   try {
-    // Cache article data for 60 s — article content rarely changes mid-session,
-    // and each unique documentId+locale URL gets its own cache entry.
-    res = await fetch(url.toString(), { headers, next: { revalidate: 60 } });
+    // Never cached: right after an update, old text would not match the new signature.
+    res = await fetch(url.toString(), { headers, cache: 'no-store', signal: AbortSignal.timeout(10_000) });
   } catch {
     return NextResponse.json({ error: 'Strapi unreachable' }, { status: 502 });
   }
@@ -81,7 +81,9 @@ export async function GET(req: NextRequest) {
   }
 
   return NextResponse.json({
-    title:  article.title  ?? '',
-    blocks: article.blocks ?? [],
-  });
+    title:     article.title  ?? '',
+    blocks:    article.blocks ?? [],
+    // Lets the verifier tell an outdated signature from changed content.
+    signature: article.pqcSignature ?? '',
+  }, { headers: { 'Cache-Control': 'no-store' } });
 }

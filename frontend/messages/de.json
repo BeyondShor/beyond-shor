@@ -261,6 +261,7 @@
     "stepVerify": "ML-DSA-65",
     "resultValid": "Signatur gültig: Inhalt stimmt mit der Signatur überein.",
     "resultInvalid": "Signatur ungültig: Inhalt wurde möglicherweise verändert.",
+    "resultNotCurrent": "Signatur ungültig: Sie gehört nicht zur aktuellen Fassung des Artikels. Wurde er gerade aktualisiert, laden Sie die Artikelseite in etwa einer Minute neu und starten Sie die Prüfung von dort.",
     "resultError": "Prüfung fehlgeschlagen: öffentlicher Schlüssel fehlt oder Eingabe ungültig.",
     "cbomStepFetchData": "cbom.json laden",
     "cbomStepFetchSig": "cbom.sig laden",

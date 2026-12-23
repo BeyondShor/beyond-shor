@@ -154,7 +154,7 @@ export default function SignatureVerifier({
         setStatus('error');
         return;
       }
-      const { title, blocks }: { title: string; blocks: ContentBlock[] } = await res.json();
+      const { title, blocks, signature }: { title: string; blocks: ContentBlock[]; signature?: string } = await res.json();
       setSteps([{ label: t('stepFetch'), value: title, status: 'done' }]);
 
       // Step 2 — hash any media files in blocks
@@ -202,7 +202,7 @@ export default function SignatureVerifier({
         ...s,
         {
           label:  t('stepVerify'),
-          value:  valid ? t('resultValid') : t('resultInvalid'),
+          value:  valid ? t('resultValid') : t(signature && signature.toLowerCase() !== sigClean.toLowerCase() ? 'resultNotCurrent' : 'resultInvalid'),
           status: valid ? 'done' : 'error',
         },
       ]);
