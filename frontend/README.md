@@ -5,7 +5,7 @@ Inhalte kommen aus Strapi; Playground, PKI-Playground, RBE-Demo und Verifier lau
 
 | Ordner | Inhalt |
 |---|---|
-| `app/[locale]/` | Seiten: Blog, Playground, PKI und RBE, PQC-Lagebild, CBOM, Newsletter, Verifier |
+| `app/[locale]/` | Seiten: Blog, Playground, PKI und RBE, PQC-Lagebild, CBOM, Timeline, Newsletter, Verifier |
 | `components/` | UI-Komponenten |
 | `lib/` | API-Clients, Kryptografie-Helfer, Signaturprüfung, ShorSight-Modell |
 | `messages/` | Texte (`de.json`, `en.json`) |
